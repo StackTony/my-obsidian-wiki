@@ -12048,6 +12048,22 @@
         "concepts/virtual-memory-and-paging.md",
         "concepts/page-cache-vs-buffer-cache.md"
       ]
+    },
+    "Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux SMMU的软硬件交互过程.md": {
+      "ingested_at": "2026-11-24",
+      "size_bytes": 3843,
+      "content_hash": "sha256:b1e5475beec25208f2439c9546449bcedcc7d8821f6434c668c74809024ffdb6",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-smmu-hw-sw-interaction.md",
+        "concepts/iommu-command-event-queue.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-iommu-subsystem.md",
+        "summaries/linux-iommu-smmu-illustrated.md",
+        "summaries/linux-iommu-deep-dive.md"
+      ]
     }
   },
   "projects": {
@@ -12062,16 +12078,16 @@
       ]
     }
   },
-  "last_ingest": "2026-11-17",
+  "last_ingest": "2026-11-24",
   "created": "2026-06-01",
   "stats": {
-    "total_sources_ingested": 993,
-    "total_pages": 224,
-    "total_concepts": 99,
-    "total_summaries": 60,
+    "total_sources_ingested": 994,
+    "total_pages": 226,
+    "total_concepts": 100,
+    "total_summaries": 61,
     "total_entities": 20,
     "total_skills": 22,
     "total_synthesis": 7,
-    "last_updated": "2026-11-17"
+    "last_updated": "2026-11-24"
   }
 }

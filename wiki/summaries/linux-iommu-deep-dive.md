@@ -26,7 +26,8 @@ source_files:
   - Linux x86-64 IOMMU详解（4）——启用Intel IOMMU的配置_bios iommu.md
   - Linux x86-64 IOMMU详解（5）——Intel IOMMU初始化流程_noiommu.md
   - Linux x86-64 IOMMU详解（6）——Intel IOMMU参与下的DMA Coherent Mapping.md
-  - "Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux IOMMU、SMMU(ARM)技术图解.md"
+  - Linux IOMMU、SMMU(ARM)技术图解.md
+  - Linux SMMU的软硬件交互过程.md
 summary: IOMMU是DMA地址翻译环节：SWIOTLB用memcpy做bounce（软件），Intel VT-d用I/O页表重映射（硬件）。两者不可共存，Intel IOMMU初始化后释放SWIOTLB buffer。适用Linux 5.5.4/x86-64。
 provenance:
   extracted: 0.72
@@ -37,7 +38,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-10
 tier: supporting
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-11-24
 ---
 
 # Linux x86-64 IOMMU详解（六部曲）
@@ -148,7 +149,7 @@ IO_TLB_SEGSIZE=128由x86 PCIe规范决定（每次DMA有效数据≤128字节）
 - IOMMU页表的large page支持（`hardware_largepage_caps`）在什么条件下启用？
 - `intel_no_bounce` 禁用bounce后，不可信设备的DMA如何处理？^[inferred]
 - 中断重映射表（IRT）的具体结构与MSI/MSI-X消息的关系？
-- IOMMU的invalidation队列（QI）机制细节？
+- IOMMU的invalidation队列（QI）机制细节？VT-d 侧的 QI 本系列未展开；ARM SMMU 侧的对应物（CMDQ 失效化命令 + `CMD_SYNC` + `PROD` 门铃）已明确，见 [[summaries/linux-smmu-hw-sw-interaction]]，同构对比见 [[concepts/iommu-command-event-queue]]
 
 ## 来源
 
@@ -159,3 +160,4 @@ IO_TLB_SEGSIZE=128由x86 PCIe规范决定（每次DMA有效数据≤128字节）
 - `raw/sources/Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux x86-64 IOMMU详解（5）——Intel IOMMU初始化流程_noiommu.md` — pci_iommu_alloc/init调用树、二虎相争时序、swiotlb_exit释放
 - `raw/sources/Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux x86-64 IOMMU详解（6）——Intel IOMMU参与下的DMA Coherent Mapping.md` — intel_dma_ops、iommu_need_mapping分流、IOVA/IOMMU页表、__intel_map_single
 - `raw/sources/Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux IOMMU、SMMU(ARM)技术图解.md` — 多厂商IOMMU统一抽象层背景（本页引言补充）
+- `raw/sources/Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux SMMU的软硬件交互过程.md` — ARM SMMU 侧的失效化队列（CMDQ + `CMD_SYNC` + `PROD` 门铃）与事件队列（2026-11-24 补充，仅用于改写「未解问题」中的 QI 一条；VT-d 侧仍缺）

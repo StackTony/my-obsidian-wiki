@@ -43,6 +43,7 @@ updated: 2026-11-17
 - [linux-iommu-deep-dive](summaries/linux-iommu-deep-dive.md) — IOMMU六部曲：SWIOTLB软件bounce(memcpy)与Intel VT-d硬件I/O页表重映射互斥、初始化流程、DMA Coherent Mapping实践(Linux 5.5.4/x86-64) — `linux` `iommu` `vt-d` `swiotlb` `dma`
 - [linux-iommu-smmu-illustrated](summaries/linux-iommu-smmu-illustrated.md) — IOMMU/SMMU图解综述：IOMMU与MMU对偶、内核框架五层、ARM SMMU、SVA共享页表、Group/Domain、VFIO MAP_DMA、GPA/HVA/HPA地址链与透传一致性 — `linux` `IOMMU` `SMMU` `虚拟化` `ARM`
 - [linux-smmu-io-bypass](summaries/linux-smmu-io-bypass.md) — SMMU的STE级旁路：硬件照常开启，仅该SID的DMA直通PA(不经S1/S2、不查IOTLB、不查权限)；与BIOS关闭SMMU的区别、三模式对比、iommu.passthrough/smmu.bypassdev/disable_bypass — `linux` `smmu` `iommu` `arm` `dma`
+- [linux-smmu-hw-sw-interaction](summaries/linux-smmu-hw-sw-interaction.md) — SMMU软硬件交互三通道与四阶段：MMIO寄存器/STE-CD-页表/CMDQ-EVENTQ-PRIQ三环；初始化→绑定建映射→DMA翻译→异常上报与刷新；SID定位STE、SSID/PASID定位CD — `linux` `SMMU` `IOMMU` `ARM` `命令队列`
 - [linux-pci-subsystem](summaries/linux-pci-subsystem.md) — PCIe子系统四层架构与pci_dev/pci_driver/pci_bus三结构体；BDF三元组寻址、ACPI根节点→pci_scan_child_bus递归枚举、配置空间256B→4096B、6个BAR、MSI 32 vs MSI-X 2048、ASPM/CLKREQ/DBI/AER/TLP与Root Complex拓扑 — `linux` `pcie` `内核` `驱动` `总线`
 - [linux-scsi-subsystem](summaries/linux-scsi-subsystem.md) — SCSI三层架构(较高层/中间层/较低层)与Initiator-Target-LUN模型；CDB 6/10/16字节命令族及READ_10(0x28)/WRITE_10(0x2A)/SYNCHRONIZE_CACHE(0x35)等操作码 — `linux` `scsi` `内核` `存储` `驱动`
 - [linux-block-subsystem](summaries/linux-block-subsystem.md) — 块设备子系统：扇区/块/bio/request/调度器五概念、blk-mq软队列(每CPU)+硬队列双层模型、gendisk/blk_mq_ops.queue_rq/bio_vec结构体链与submit_bio到blk_mq_end_request骨架 — `linux` `block` `内核` `blk-mq` `存储`
@@ -95,7 +96,8 @@ updated: 2026-11-17
 - [linux-io-models](concepts/linux-io-models.md) — 五种IO模型、select/poll/epoll对比(epoll红黑树+就绪链表O(1))、缓存IO vs 直接IO(O_DIRECT绕过Page Cache) — `linux` `io` `epoll` `多路复用` `direct-io`
 - [page-cache-vs-buffer-cache](concepts/page-cache-vs-buffer-cache.md) — Page Cache(页/逻辑层)与Buffer Cache(块/物理层)：2.4前双重缓存问题、统一后buffer_head的b_page指向Page Cache页、Buffer Cache成为子集 — `linux` `page-cache` `buffer-cache` `缓存` `内核`
 - [linux-dma-mapping](concepts/linux-dma-mapping.md) — DMA映射两类：Coherent(一致性/长期映射)与Streaming(流式/按需map，可触发SWIOTLB bounce)；Intel IOMMU启用后DMA地址为IOVA经I/O页表翻译；IOMMU可把分散物理页聚合为连续IOVA — `linux` `dma` `iommu` `iova` `内存`
-- [linux-iommu-subsystem](concepts/linux-iommu-subsystem.md) — Linux内核统一IOMMU抽象层：屏蔽Intel VT-d/AMD/ARM SMMU差异；框架五层(DMA-MAP API/IOVA+RCACHE/IO页表/驱动回调/VFIO接口)；SVA让CPU与设备共享页表 — `linux` `IOMMU` `SMMU` `ARM` `内核`
+- [linux-iommu-subsystem](concepts/linux-iommu-subsystem.md) — Linux内核统一IOMMU抽象层：屏蔽Intel VT-d/AMD/ARM SMMU差异；框架五层(DMA-MAP API/IOVA+RCACHE/IO页表/驱动回调/VFIO接口)；SVA让CPU与设备共享页表；SMMU三通道与四阶段交互 — `linux` `IOMMU` `SMMU` `ARM` `内核`
+- [iommu-command-event-queue](concepts/iommu-command-event-queue.md) — 硬件"内存环+MMIO门铃"通用接口模型：环/双指针/门铃三要素、方向决定生产者、同步命令作屏障；SMMU CMDQ/EVENTQ/PRIQ与VT-d QI、NVMe SQ/CQ、virtio vring同构 — `linux` `IOMMU` `SMMU` `队列` `硬件接口`
 - [linux-driver-model](concepts/linux-driver-model.md) — Linux驱动总纲：字符/块/网络三类访问模型、LDM的bus-device-driver三角与probe匹配、platform/PCI/I2C/SPI/USB/AMBA总线框架、DTS与六大基础设施、devm托管范式 — `linux` `内核` `驱动` `设备模型` `设备树`
 - [copy-on-write](concepts/copy-on-write.md) — COW延迟复制策略：fork页级共享+写保护缺页、do_wp_page复用/复制判定，以及与mmap私有映射/OverlayFS copy-up的粒度差异 — `linux` `内存` `COW` `fork` `虚拟内存`
 

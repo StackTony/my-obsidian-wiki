@@ -1,6 +1,6 @@
 ---
 title: Hot Cache
-updated: 2026-11-17
+updated: 2026-11-24
 ---
 
 # Hot Cache
@@ -9,6 +9,7 @@ updated: 2026-11-17
 
 ## Recent Activity
 
+- [2026-11-24] INGEST — Linux SMMU 软硬件交互（2 新建 / 3 更新）：新建 [[summaries/linux-smmu-hw-sw-interaction]]（三通道：MMIO 寄存器 / STE-CD-页表 / CMDQ-EVENTQ-PRIQ；四阶段：初始化→绑定建映射→DMA 翻译→异常与刷新；SID 定位 STE、SSID/PASID 定位 CD）与 [[concepts/iommu-command-event-queue]]（"内存环 + 双指针 + MMIO 门铃"通用模型、方向决定生产者、同步命令作屏障、与 VT-d QI / NVMe SQ-CQ / virtio vring 同构）；更新 [[concepts/linux-iommu-subsystem]]（补「三通道 + 四阶段」整节与 SVA 两个硬件支点，入链 21 → 升 `tier: core`）、[[summaries/linux-iommu-smmu-illustrated]]（消解"正文为空"缺口）、[[summaries/linux-iommu-deep-dive]]（QI 未解问题改写为 ARM 侧已明确）。manifest 993→994 来源、224→226 页
 - [2026-11-17] INGEST — Linux 内核 tick 定时器（5 新建 / 4 更新）：新建 [[summaries/linux-tick-timer]]（HZ 与三层结构、clocksource/clockevent、timer_list 三段生命周期、NO_HZ）、[[concepts/linux-tick-and-hz]]（jiffies、tick 三职责、tickless 三形态、USER_HZ 混淆）、[[concepts/clocksource-and-clockevent]]（读计数 vs 生中断、rating 选型、ARM 定时器家族）、[[concepts/kernel-timer-wheel]]（五级时间轮、TIMER_SOFTIRQ 执行链、del_timer_sync 约束）、[[skills/linux-kernel-timer-template]]（六步骨架 + 六个坑）；更新 [[concepts/linux-process-scheduling]]（调度决策挂 tick）、[[concepts/kernel-lockup-detection]]（tick 从哪来）、[[concepts/linux-interrupt-system]]（TIMER_SOFTIRQ 链接）、[[concepts/linux-os-virtualization-landscape]]（导航树加时钟分支、修重复节点）。manifest 992→993 来源、219→224 页
 - [2026-11-17] WIKI_UPDATE — 项目页同步（1 新建 / 3 更新）：新建 [[skills/ingest-integrity-verification]]（源文件对账三步法 + 五类判定 + 四类症状）；更新 [[projects/my-obsidian-wiki]]（992 来源 / 218 页 / 83 提交，两条 ingest 运维教训，待办按扫盘重写）。扫盘发现 15 个非空源未入库（最大 50.9KB 内核 tick 定时器）、12 个 0 字节占位、2 条 manifest 残留键、真实断链 0
 - [2026-11-13] INGEST — 软锁/硬锁对比（2 新建 / 4 更新）：新建 [[summaries/linux-softlockup-hardlockup]]（七维对比、watchdog 线程 + tick、PMU→NMI 查 tick、2×/1× 阈值）与 [[concepts/kernel-lockup-detection]]（判定条件、阈值旋钮、hung_task/RCU stall 边界、dmesg 特征串）；更新 [[concepts/linux-interrupt-system]]（NMI 硬死锁小节）、[[concepts/linux-process-scheduling]]（watchdog 线程小节）、[[concepts/linux-lock-mechanisms]]（长持锁与 lockup）、[[skills/linux-kernel-debugging]]（第 8 步 lockup 排查）。manifest total_pages 215→217
@@ -31,7 +32,7 @@ updated: 2026-11-17
 - **时钟与定时器域已成篇** ^[inferred]：[[concepts/linux-tick-and-hz]] 讲 HZ/jiffies 与 tickless，[[concepts/clocksource-and-clockevent]] 讲硬件抽象，[[concepts/kernel-timer-wheel]] 讲 timer_list 执行链，向上接调度（[[concepts/linux-process-scheduling]]）与 lockup 检测（[[concepts/kernel-lockup-detection]]），向下接中断（[[concepts/linux-interrupt-system]] 的 TIMER_SOFTIRQ）。仍缺口：hrtimer 专题、timekeeping/timekeeper、jiffies 回绕、broadcast 与虚拟化时钟
 - **待入库积压 14 个非空源**（2026-11-17 扫盘，tick 定时器已入库）：11-12 Learn 流程下载的 Harness / ACP 8 篇（`credibility: low`）、`逆向+反代工程/` 3 篇、`Raid卡缓存策略`、AIGC 2 篇；`Linux VFS 虚拟文件系统.md` 仅 180 B 存根，等同未入库。清单与扫描法见 [[projects/my-obsidian-wiki]]、[[skills/ingest-integrity-verification]]
 - **子系统解析下一步缺口**：SCSI 的 ULD（sd/sr/st）与 LLD 具体驱动、Block 的 io_uring 直通路径（当前源仅讲 bio/blk-mq 与 libaio）、网络 NAPI 与 XDP 的分界、DTS 中断/clk/reset 属性全集
-- **DMA/IOMMU 域双轴完备**：x86 轴（SWIOTLB 软件 bounce vs Intel VT-d 硬件 I/O 页表，互斥）+ ARM/框架轴（统一抽象层、Group/Domain 隔离、SVA、STE 级 bypass）
+- **DMA/IOMMU 域双轴完备，且协议面已补到寄存器级**：x86 轴（SWIOTLB 软件 bounce vs Intel VT-d 硬件 I/O 页表，互斥）+ ARM/框架轴（统一抽象层、Group/Domain 隔离、SVA、STE 级 bypass）；2026-11-24 补上 SMMU 软硬件交互面（[[summaries/linux-smmu-hw-sw-interaction]]）后，域内问题从"是什么"落到"寄存器/表/队列怎么配合"。仍缺口：VT-d 侧 QI 与中断重映射表、STE/CD 位域编码、`arm-smmu-v3` 驱动源码路径
 - **待人工审核**：几乎全库 `lifecycle: draft`；manifest 顶层 `vault_path` 仍为旧机器路径（`C:\Users\23363\Data\code\...`），实际在 `D:\lkj_Data\`——多次上报待老板决策；manifest 残留 2 条（`Linux 缓存IO和直接IO.md` 旧键、ClickHouse 源已删）
 
 ## Key Takeaways
@@ -59,6 +60,11 @@ updated: 2026-11-17
 - **内存屏障两层根源**：编译器重排（`barrier()`）与 CPU 乱序（体系结构屏障）；x86-TSO 只允许 StoreLoad 重排，故 x86 全屏障=StoreLoad 屏障
 - **IOMMU 本质是 DMA 地址翻译环节**：无 IOMMU 时 32-bit 设备够不到高地址→SWIOTLB 用预留 bounce 池 memcpy 中转；Intel VT-d 用 I/O 页表做硬件重映射后 DMA 地址=IOVA
 - **IO Bypass≠关闭 SMMU**：SMMU 上电即工作，把设备对应 STE 配成 Bypass 才令该 SID 直通 PA（不经 S1/S2、不查 IOTLB 与页表权限）；BIOS 关闭才是硬件不工作
+- **SMMU 三条通道分工是一条分界线** ^[inferred]：配置走内存表（STE/CD/页表，软件写硬件读）、控制走 MMIO 寄存器（开关、基址、队列指针）、异步事件走环（CMDQ 下行、EVENTQ/PRIQ 上行）。表是静态数据、环是动态命令流、MMIO 只负责指路与开门（[[summaries/linux-smmu-hw-sw-interaction]]）
+- **两把钥匙：SID 认设备、SSID 认地址空间**：SID（PCIe 下即 BDF）索引 STE，决定该设备走 S1/S2/Bypass；SSID/PASID 索引 CD，指向具体地址空间（进程），只有 SVA 场景才真正用到（[[concepts/linux-iommu-subsystem]]）
+- **失效命令只是"请求"，`CMD_SYNC` 才是屏障**：`CMD_CFGI_STE`/`CMD_TLBI_*` 发出后硬件何时落地不确定，必须靠 `CMD_SYNC` 等齐；少了它会陷入"STE 已改、硬件仍用旧配置"的错觉，症状是时序随机、压测更易复现（[[concepts/iommu-command-event-queue]]）
+- **改映射不够，还得失效 TLB**：TLB 项自带权限位，所以权限变更同样必须失效；这条约束统一解释了 `iommu_flush_iotlb_all`、SMMU 的 `CMD_TLBI_*` 与 VT-d QI 的存在理由
+- **"内存环 + MMIO 门铃"是跨领域同一范式** ^[inferred]：环放系统内存、双指针各持一端、门铃只表达"新条目就位"；由此命令流向下、事件流向上，EVENTQ/PRIQ 可视为"设备侧的 CMDQ"。同构物：VT-d Queued Invalidation、NVMe SQ/CQ、virtio vring、io_uring 的 SQ/CQ
 - **BAR 大小是探测出来的**：向 BAR 写全 1 再读回，最低非零位定 2^n，按对齐分配后基址写入高位
 - **Group 是隔离粒度、Domain 是地址空间粒度**：同 group 设备共享 domain 页表，必须整体直通同一 VM
 - **Lockup 的分界线是中断能否进入**：softlockup 时 tick 仍跑、watchdog 线程被饿死（2×`watchdog_thresh`=20s 报警）；hardlockup 时本地 IRQ 关闭、tick 停摆，只有 PMU 触发的 NMI 能探查（10s 报警）；判定对象是 tick 是否推进，不是 hrtimer 计数（[[concepts/kernel-lockup-detection]]）

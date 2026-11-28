@@ -849,3 +849,19 @@ title: Wiki Log
 - 标记推断：4.15 后 `timer_setup`/8 级 timer_base 演进、`getconf CLK_TCK` 为 USER_HZ、hrtimer 精度边界、deferrable 用途
 - Manifest：新增来源键 content_hash=`sha256:c9bd7b3c…`、size_bytes=52153、ingested_at=2026-11-17；stats total_sources_ingested 992→993、total_pages 219→224、total_concepts 96→99、total_summaries 59→60、total_skills 21→22、last_updated=2026-11-17
 - 工具降级：`obsidian-wiki` CLI 不可用（cache-check/ingest-guard/memory sync 跳过，改手工哈希比对）；QMD 未配置，跳过索引刷新
+
+## [2026-11-24] INGEST | Linux SMMU 软硬件交互（三通道 + 四阶段，2 新建 + 3 更新）
+
+- [2026-11-24T19:26] INGEST mode=append source="Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux SMMU的软硬件交互过程.md" pages_created=2 pages_updated=3
+- 来源状态：3,843 B / 37 行结构化笔记，manifest 无记录 → 新增来源；`sha256:b1e5475b…` 记录入账
+- 新建 summaries/linux-smmu-hw-sw-interaction：三大核心通道（MMIO 控制寄存器 / STE-CD-多级页表三层内存表 / CMDQ-EVENTQ-PRIQ 三环）、四个运行阶段（初始化→绑定建映射→DMA 翻译→异常上报与刷新）、`CMD_CFGI_STE`/`CMD_TLBI_NH_ALL`/`CMD_SYNC`/`PROD` 门铃、SID 定位 STE 与 SSID/PASID 定位 CD 的分工、PRIQ 对应 PCIe ATS/PRI 缺页
+- 新建 concepts/iommu-command-event-queue：把三队列抽象为通用"内存环 + 双指针 + MMIO 门铃"模型；三个要素表、方向决定谁是生产者（含 NVMe SQ/CQ、virtio vring 对照）、为何不逐条 MMIO 下发（顺序/开销/异步完成三坑）、同步命令作缺省屏障、环承载数据而中断只做唤醒（NAPI 类比）、条目定长/coherent 内存/Bypass 不改队列模型
+- 更新 concepts/linux-iommu-subsystem：删除"原文以图为主、待补 ^[ambiguous]"占位，新增「SMMU 的软硬件交互：三通道 + 四阶段」整节；SVA 小节补两个硬件支点（SSID/PASID 索引 CD、PRIQ 承载缺页）；source_files 增列、base_confidence 0.61→0.68、provenance 0.58/0.37/0.05
+- 更新 summaries/linux-iommu-smmu-illustrated：SMMU 位置段落的"正文为空"改为指向新页面；未解问题中"SMMU 软硬件交互"划除并标 **已补齐**，SVA 问题细化到缺页驱动流程；base_confidence 0.44→0.58
+- 更新 summaries/linux-iommu-deep-dive：未解问题的"invalidation 队列（QI）"改写——VT-d 侧仍未展开、ARM SMMU 侧对应物已明确；source_files 增列
+- 层级调整：concepts/linux-iommu-subsystem 入链 21 条 / 13 个文件引用 ≥5，按 tier 规则 `supporting` → `core`
+- 标记推断：三通道/四阶段的命名与表格归整、"环+门铃"与 VT-d QI / NVMe / virtio vring 的同构、TLB 命中仍带权限位、环满只由双指针追尾判定、EVENTQ 中断+批量消费均标 `^[inferred]`
+- 标记歧义：`PROD` 在寄存器侧因而需批量提交优化（`arm_smmu_cmdq_batch`）标 `^[ambiguous]`；STE/CD 位域布局 SMMUv2 与 v3 差异来源未给
+- Manifest：新增来源键 content_hash=`sha256:b1e5475b…`、size_bytes=3843、ingested_at=2026-11-24；stats total_sources_ingested 993→994、total_pages 224→226、total_concepts 99→100、total_summaries 60→61、last_updated=2026-11-24
+- 工具降级：`obsidian-wiki` CLI 不可用（cache-check/ingest-guard/memory sync 跳过，改手工 sha256 比对）；`QMD_WIKI_COLLECTION` 未配置，跳过索引刷新；未启用 staged writes
+- 遗留：manifest 顶层 `vault_path` 仍指向旧路径 `C:\Users\23363\Data\code\my-obsidian-wiki`（与当前 `D:\lkj_Data\my-obsidian-wiki` 不符），历史遗留，未擅自改写

@@ -14,20 +14,22 @@ relationships:
     type: related_to
   - target: "[[concepts/linux-device-passthrough]]"
     type: related_to
+  - target: "[[summaries/linux-smmu-hw-sw-interaction]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU
 
-source_files: [Linux IOMMU、SMMU(ARM)技术图解.md]
+source_files: [Linux IOMMU、SMMU(ARM)技术图解.md, Linux SMMU的软硬件交互过程.md]
 summary: 知乎图解文蒸馏：IOMMU与MMU对偶、内核IOMMU框架五层、ARM SMMU、SVA共享页表、Group/Domain隔离、VFIO Group/Container与MAP_DMA流程、GPA/HVA/HPA地址链与设备透传映射一致性(HPA1==HPA2)。
 provenance:
-  extracted: 0.68
-  inferred: 0.27
-  ambiguous: 0.05
-base_confidence: 0.44
+  extracted: 0.69
+  inferred: 0.28
+  ambiguous: 0.03
+base_confidence: 0.58
 lifecycle: draft
 lifecycle_changed: 2026-11-10
 tier: supporting
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-11-24
 ---
 
 # Linux IOMMU、SMMU(ARM)技术图解
@@ -67,7 +69,7 @@ Linux内核将IOMMU分为五层（详见[[concepts/linux-iommu-subsystem]]）：
 - 硬件上能完成设备IOVA→PA转换的有Intel IOMMU、AMD IOMMU、ARM SMMU等多种实现
 - 这些不同硬件架构不会各自作为独立子系统——Linux内核**抽象出一层统一的iommu层**，向各外部设备驱动提供结构，隐藏底层架构差异
 - SVA（Share Virtual Address）：CPU和Device**共享同一份页表**，是IOMMU能力的延伸方向 ^[inferred]
-- SMMU位于SoC中设备与内存之间，是master侧的地址翻译单元；其软硬件交互过程原文以图为主，文字未展开 ^[ambiguous]
+- SMMU位于SoC中设备与内存之间，是master侧的地址翻译单元；其软硬件交互过程原文以图为主、文字未展开，**已由另一来源补齐**：三通道（MMIO 寄存器 / STE-CD-页表 / CMDQ-EVENTQ-PRIQ）与四阶段生命周期，见 [[summaries/linux-smmu-hw-sw-interaction]]
 
 ### Group与Domain
 
@@ -115,11 +117,13 @@ Linux内核将IOMMU分为五层（详见[[concepts/linux-iommu-subsystem]]）：
 
 ## 未解问题
 
-- 原文多节（SMMU软硬件交互、SVA、SMMU位置）以外部图为主、正文为空，图的语义未能蒸馏——需要后续来源补充
-- SVA的具体实现机制（页表如何共享、缺页如何处理）？
+- 原文多节（SVA、SMMU位置）以外部图为主、正文为空，图的语义未能蒸馏 ^[ambiguous]
+- ~~SMMU 软硬件交互~~ → **已补齐**，见 [[summaries/linux-smmu-hw-sw-interaction]]（三通道 + 四阶段）
+- SVA的具体实现机制（页表如何共享、缺页如何处理）？机制侧的两个硬件支点（SSID/PASID 索引 CD、PRIQ 承载缺页请求）现已明确，端到端的驱动流程仍未展开 ^[inferred]
 - SMMU与Intel VT-d在页表结构上的具体差异？
 - 中断重映射（IRT）与BDF索引的关系细节？
 
 ## 来源
 
 - `raw/sources/Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux IOMMU、SMMU(ARM)技术图解.md` — 知乎图解文（原文链接 https://zhuanlan.zhihu.com/p/1940345916113548209 ），IOMMU/SMMU/VFIO/虚拟化地址转换全景
+- `raw/sources/Linux 操作系统/Linux 内核 IO 栈/Linux IOMMU/Linux SMMU的软硬件交互过程.md` — 三通道与四阶段交互（2026-11-24 补充，消解本页"SMMU 交互待补"缺口）
