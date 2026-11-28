@@ -5,17 +5,17 @@ tags: [linux, 内核, TLB, 分页, PCID]
 aliases: [TLB原理, 转换检测缓冲区, TLB shootdown, PCID, ASID]
 source_dir: Linux 操作系统/Linux 内存管理
 source_files: [Linux TLB（页表项Cahce）.md]
-summary: TLB作为MMU内的页表缓存：表项结构(标识区+数据区)、ARM Cortex-A72两级TLB、进程切换刷新的global/local权衡、多核TLB shootdown与PCID(CR4.PCID/4.15全面启用)、ARM的ASID对应机制。
+summary: TLB作为MMU内的页表缓存：表项结构(标识区+数据区)、ARM Cortex-A72两级TLB、进程切换刷新的global/local权衡、多核TLB shootdown与PCID(CR4.PCID/4.15全面启用)、ARM ASID的位数与回绕回收。
 provenance:
-  extracted: 0.88
-  inferred: 0.10
+  extracted: 0.86
+  inferred: 0.12
   ambiguous: 0.02
-base_confidence: 0.442
+base_confidence: 0.61
 lifecycle: draft
 lifecycle_changed: 2026-10-21
 tier: supporting
 created: 2026-10-21
-updated: 2026-11-10
+updated: 2026-11-28
 ---
 
 # Linux 内存管理 TLB
@@ -81,7 +81,19 @@ TLB（Translation Lookaside Buffer，转换检测缓冲区）是 MMU 内部用�
 - **Westmere 引入 PCID**（Process-Context ID）：TLB 表项从 (虚拟地址 → 物理地址) 扩展为 (虚拟地址 + 进程上下文 ID → 物理地址)。
 - 内核设置 `CR4.PCID = 1` 后，**加载 CR3（切换页表）不再触发 TLB 刷新**，进程切换的 TLB 成本大幅下降。
 - 代价：PCID 长度有限，**最多同时区分 4096 个进程 ID**，超出后仍需回收；同时全局生效的映射变更要依赖 IPI 做 TLB shootdown。
-- ARM 架构上与之对应的机制是 **ASID（Address Space ID）**。
+- ARM 架构上与之对应的机制是 **ASID（Address Space ID）**，细节见下节。
+
+### ARM ASID：位数与回收策略
+
+2026-11-28 ingest 补入（linux-5.0 / arm64 源码视角，来源可信度 low）：
+
+- **硬件 ASID 可选 8 位或 16 位**（由 `TCR_EL1.AS` 与硬件能力决定，内核用 `asid_bits` 记录）。8 位时 0 保留，可分配 1–255，最多同时标识 255 个进程；16 位时对应 1–65535。
+- **软件 ASID 是 64 位**，存放在 `mm_struct.context.id`：低 8 位是硬件 ASID，高 56 位是**版本号**；进程创建时初始化为 0。全局变量 `asid_generation` 标识当前分配批次。
+- **回收靠"换批次"而不是逐个回收**：当 `new_context` 需要分配硬件 ASID 而 `asid_map` 位图已满（全 1）时，内核把 `asid_generation` 加 1（**ASID 回绕**）、清空所有 CPU 的 TLB（置位 per-CPU `tlb_flush_pending`）、清空 `asid_map`，再重新分配。旧批次的进程下次被调度时会发现版本号不符，重新走分配流程——原硬件 ASID 若仍空闲就沿用（策略 3），已被新批次占用才换号（策略 2）。
+- **由此，TLB 刷新的频率从"每次进程切换"降到"每次 ASID 耗尽"**：这是 ASID 相对"切换即刷全表"的核心收益。 ^[inferred]
+- TLB 表项用**非全局位（nG）**区分内核页表项与用户页表项，命中由虚拟地址 + ASID + nG 共同决定。 ^[inferred]
+
+完整推导（四条分配策略、版本 800→801 回绕实例、`cpu_do_switch_mm` 汇编）见 [[summaries/linux-process-context-switch]]。
 
 ### Linux 的采纳时间线
 
@@ -94,7 +106,8 @@ TLB（Translation Lookaside Buffer，转换检测缓冲区）是 MMU 内部用�
 
 - TLB shootdown 在高核数服务器上的开销如何量化？原文只说明了机制，未给出 IPI 风暴的实测数据。 ^[ambiguous]
 - PCID 只有 4096 个可用 ID，进程数远超该值时内核如何做 PCID 回收（striping 策略）——原文未展开。 ^[inferred]
-- ARM ASID 与 x86 PCID 在位数、回收策略、与虚拟化（嵌套页表/EL2）的交互差异，需要额外来源补充。 ^[ambiguous]
+- ~~ARM ASID 的位数与回收策略~~ —— **已补齐**（2026-11-28，见上文「ARM ASID：位数与回收策略」）；仍缺**虚拟化侧**：ASID 在 EL2 嵌套页表（stage-2）下如何与 VMID 分工，无来源。 ^[ambiguous]
+- 8 位与 16 位 ASID 的运行时选择依据未给出（推测与 `ID_AA64MMFR0_EL1.ASIDBits`、KASAN/vHE 需求有关）。 ^[inferred]
 
 ## 来源
 
@@ -102,3 +115,4 @@ TLB（Translation Lookaside Buffer，转换检测缓冲区）是 MMU 内部用�
 - [[concepts/linux-memory-management]] — Linux 内存管理总览
 - [[summaries/linux-memory-cpu-relationship]] — 教材视角的分页与 TLB
 - `raw/sources/Linux 操作系统/Linux 内存管理/Linux TLB（页表项Cahce）.md`（原文：developer.aliyun.com/article/1479067）
+- `raw/sources/Self learn/cpp_blog/【NO.625】Linux内核进程上下文切换深入理解.md`（ASID 位数与回收策略一节，`credibility: low`，2026-11-28 补入）

@@ -1,11 +1,11 @@
 ---
 title: Wiki Index
-updated: 2026-11-17
+updated: 2026-11-28
 ---
 
 # Wiki Index
 
-*自动维护。上次更新：2026-11-17 (INGEST：Linux 内核 tick 定时器 50.9KB —— 新建 tick/HZ、clocksource/clockevent、timer_list 时间轮三概念页与定时器模块模板；lockup/调度/中断三页补 tick 链路)*
+*自动维护。上次更新：2026-11-28 (INGEST：`算子` → 新建 summaries/ai-operator-explained 与 concepts/ai-operator；cuda-software-stack 补入「算子层：图节点→算子→kernel」一节，gpu-computing-architecture 与 llm-inference-engine 各补一段算子视角的交叉引用；1 条新源登账 + 1 条 0 字节占位登账)*
 
 ## Summaries (数据结构与算法)
 
@@ -16,6 +16,8 @@ updated: 2026-11-17
 
 ## Summaries (Linux)
 
+- [linux-interrupt-context-vs-process-context](summaries/linux-interrupt-context-vs-process-context.md) — 进程/中断上下文的判定标准与 API 白名单：有 task_struct 可睡眠、不属于任何进程只能自旋；softirq/tasklet 属中断上下文而 workqueue 属进程上下文 — `linux` `内核` `中断` `上下文` `锁`
+- [linux-thread-five-states-java](summaries/linux-thread-five-states-java.md) — 文件名写 Linux 进程五态、正文实为 Java 线程五态教学模型（新建/就绪/运行/阻塞/死亡）；标注其不可用于 Linux TASK_* 状态，纯术语勘误留档 — `java` `线程` `状态机` `术语勘误`
 - [linux-softirq-detail](summaries/linux-softirq-detail.md) — Linux软中断完整实现：注册与raise触发、__do_softirq预算控制、ksoftirqd兜底、tasklet串行保证与临界区保护选择 — `linux` `kernel` `softirq` `interrupt` `ksoftirqd`
 - [linux-fs-mount-process](summaries/linux-fs-mount-process.md) — mount系统调用逐函数分析：mountpoint/mount/vfsmount三结构体、do_mount五分支、vfs_kern_mount+do_add_mount两步挂载 — `linux` `内核` `mount` `VFS` `文件系统`
 - [linux-meminfo-params](summaries/linux-meminfo-params.md) — /proc/meminfo 40+字段全景：MemAvailable三因子估算、内存黑洞、LRU五类、HugePages与THP、Slab/SReclaimable、Bounce/SwapCached语义 — `linux` `kernel` `memory` `meminfo` `page-cache`
@@ -35,7 +37,7 @@ updated: 2026-11-17
 - [virtio-vring-data-sharing](summaries/virtio-vring-data-sharing.md) — vring三大表(desc/avail/used)组成的生产者-消费者数据共享机制 — `linux` `虚拟化` `virtio` `vring` `数据共享`
 - [linux-live-migration-flow](summaries/linux-live-migration-flow.md) — 虚拟机热迁移三阶段流程：内存迭代拷贝、停机拷贝、网络恢复与关键参数 — `linux` `虚拟化` `热迁移` `QEMU` `libvirt`
 - [linux-memory-cpu-relationship](summaries/linux-memory-cpu-relationship.md) — 教材式虚拟内存原理：地址空间→空闲内存五种适配算法→分页与页表项→TLB→多级/倒排页表→九种页面置换算法(最优为老化+WSClock) — `linux` `内存` `虚拟内存` `分页` `页面置换`
-- [linux-tlb-management](summaries/linux-tlb-management.md) — TLB作为MMU内的页表缓存：表项结构、ARM Cortex-A72两级TLB、global/local刷新策略、多核TLB shootdown与PCID(4.15全面启用)/ASID — `linux` `内核` `TLB` `分页` `PCID`
+- [linux-tlb-management](summaries/linux-tlb-management.md) — TLB作为MMU内的页表缓存：表项结构、ARM Cortex-A72两级TLB、global/local刷新策略、多核TLB shootdown与PCID(4.15全面启用)/ASID(8-16位与回绕回收) — `linux` `内核` `TLB` `分页` `PCID`
 - [linux-zero-copy-impl](summaries/linux-zero-copy-impl.md) — 零拷贝机制推导：CPU COPY vs DMA COPY分工、read+send四次拷贝/四次上下文切换、sendfile(2.1)三次拷贝、sendfile+SG-DMA(2.4)零CPU拷贝 — `linux` `零拷贝` `sendfile` `DMA` `性能优化`
 - [linux-cfs-scheduler-impl](summaries/linux-cfs-scheduler-impl.md) — CFS实现细节：vruntime换算公式、调度周期/粒度(6ms与0.75ms、多核×(1+log2(ncpus)))、rq/cfs_rq/sched_entity结构、五个调度类优先级与六种策略枚举 — `linux` `内核` `调度器` `CFS` `vruntime`
 - [kernel-devmem-register-access](summaries/kernel-devmem-register-access.md) — devmem命令用法与/dev/mem依赖、内核配置项、open+mmap映射物理地址的实现原理——无需写驱动即可验证寄存器行为 — `linux` `内核调试` `devmem` `寄存器` `物理地址`
@@ -57,6 +59,7 @@ updated: 2026-11-17
 - [linux-memory-reclaim-triggers](summaries/linux-memory-reclaim-triggers.md) — 内存回收全景：zone 三水位与分配慢路径、文件页/匿名页/页表回收、swap cache 与 page cache 对偶、shrink_zone→lruvec→list→page_list 执行链，以及快速/直接/kswapd 三种回收差异与 swappiness/zone_reclaim_mode 调参 — `linux` `内核` `内存` `回收` `kswapd`
 - [linux-softlockup-hardlockup](summaries/linux-softlockup-hardlockup.md) — 软锁与硬锁对比：软锁=中断可响应但调度器切不走（watchdog 线程 + tick，2×watchdog_thresh=20s）、硬锁=关中断死循环只有 NMI 能探（watchdog_thresh=10s）、检测链路与 panic 旋钮 — `linux` `内核` `死锁` `watchdog` `NMI`
 - [linux-tick-timer](summaries/linux-tick-timer.md) — tick 定时器全景：HZ/节拍定义、tick 与用户态定时器的边界、clocksource/clockevent 硬件抽象与 rating 选型、timer_list 五级时间轮注册-触发-销毁链路、NO_HZ 与 HZ 取舍 — `linux` `内核` `定时器` `tick` `中断`
+- [linux-process-context-switch](summaries/linux-process-context-switch.md) — arm64/linux-5.0 源码拆解进程切换：pt_regs（内核栈）与 cpu_context（task_struct）两层保存、switch_mm_irqs_off 写 ttbr0_el1、cpu_switch_to 换内核栈与执行流、三条 mm 切换规则、ASID 四条分配策略与版本号回绕回收 — `linux` `内核` `进程` `上下文切换` `ARM64`
 
 ## Entities (Linux)
 
@@ -83,9 +86,9 @@ updated: 2026-11-17
 - [linux-fs-mount](concepts/linux-fs-mount.md) — 文件系统与Mount机制：mount/mountpoint/vfsmount三大结构+sys_mount五分支+do_new_mount两步挂载+lookup_mnt穿越挂载点 — `linux` `内核` `mount` `VFS` `文件系统`
 - [linux-boot-shutdown](concepts/linux-boot-shutdown.md) — Linux启动与关机：10步启动流程、关机多子系统协调、systemd与架构差异 — `linux` `kernel` `boot` `shutdown` `systemd`
 - [linux-network-stack](concepts/linux-network-stack.md) — Linux网络栈：TCP/IP四层模型、ARP/MAC/路由三张表与MAC老化、IP分片与PMTU、sk_buff零拷贝、NAPI混合模式 — `linux` `kernel` `network` `tcp` `ip` `sk_buff`
-- [linux-lock-mechanisms](concepts/linux-lock-mechanisms.md) — Linux内核13种同步机制全景：qspinlock/Mutex/信号量/读写锁/WW Mutex/seqlock/RCU等演进与选择指南 — `linux` `kernel` `synchronization` `lock` `spinlock` `mutex` `rcu`
+- [linux-lock-mechanisms](concepts/linux-lock-mechanisms.md) — Linux内核13种同步机制全景：qspinlock/Mutex/信号量/读写锁/WW Mutex/seqlock/RCU等演进与选择指南，含 Spinlock 与 Mutex 是否让出 CPU 的边界 — `linux` `kernel` `synchronization` `lock` `spinlock` `mutex` `rcu`
 - [linux-namespace-cgroups](concepts/linux-namespace-cgroups.md) — Linux内核资源隔离双引擎：Namespace实现视图隔离，Cgroups实现资源限制 — `linux` `kernel` `namespace` `cgroups` `container` `isolation`
-- [linux-process-scheduling](concepts/linux-process-scheduling.md) — Linux内核进程调度核心：CFS的vruntime红黑树机制、五个调度类优先级体系(stop>dl>rt>fair>idle)与六种调度策略 — `linux` `kernel` `scheduler` `CFS` `process` `scheduling`
+- [linux-process-scheduling](concepts/linux-process-scheduling.md) — Linux内核进程调度核心：CFS的vruntime红黑树机制、五个调度类优先级体系(stop>dl>rt>fair>idle)与六种调度策略；上下文切换的pt_regs/cpu_context两层保存与三条mm切换规则 — `linux` `kernel` `scheduler` `CFS` `process` `scheduling`
 - [linux-system-v-ipc](concepts/linux-system-v-ipc.md) — System V IPC三大机制：信号量集合、共享内存、消息队列的原理与API — `linux` `ipc` `semaphore` `shared-memory` `message-queue` `system-v`
 - [linux-tracing-frameworks](concepts/linux-tracing-frameworks.md) — 内核追踪框架对比：ftrace(静态)/kprobe(动态)/perf(采样)/bpftrace(eBPF)/dynamic debug(源码级调试打印) — `linux` `内核` `tracing` `ftrace` `kprobe` `perf`
 - [linux-cpu-performance-analysis](concepts/linux-cpu-performance-analysis.md) — CPU性能分析三大场景：perf采样/kvmtop VM-Exit/%ST抢占率 — `linux` `cpu` `性能分析` `虚拟化` `perf`
@@ -198,12 +201,13 @@ updated: 2026-11-17
 
 ## Concepts (AI)
 
-### LLM基础设施 (训练/推理/服务化)  — 15条
+### LLM基础设施 (训练/推理/服务化)  — 16条
 
 - [llm-infra-landscape](concepts/llm-infra-landscape.md) — 大模型基础设施五层工程栈：硬件、系统软件、框架、应用、运营的系统化视角 — `AI` `LLM` `基础设施` `训练` `推理` `Agent`
 - [gpu-computing-architecture](concepts/gpu-computing-architecture.md) — GPU与CPU架构差异：海量弱核+延迟隐藏，Roofline模型解释Prefill/Decode瓶颈 — `AI` `GPU` `CUDA` `HBM` `NVLink`
 - [gpu-interconnect-networks](concepts/gpu-interconnect-networks.md) — GPU互联两层架构：Scale-up(NVLink/NVSwitch/NVL72)+Scale-out(IB/RoCEv2)；NVLink5达1.8TB/s；GPUDirect RDMA带宽增30-50% — `AI` `GPU` `NVLink` `InfiniBand` `RoCE` `网络`
-- [cuda-software-stack](concepts/cuda-software-stack.md) — CUDA栈分工：cuBLAS/cuDNN/NCCL/Triton/CUTLASS，上层框架性能最终落到kernel和算子库 — `AI` `CUDA` `GPU` `cuBLAS` `cuDNN` `NCCL`
+- [cuda-software-stack](concepts/cuda-software-stack.md) — CUDA栈分工：cuBLAS/cuDNN/NCCL/Triton/CUTLASS，上层框架性能最终落到kernel和算子库；含算子层视图（图节点→算子→kernel） — `AI` `CUDA` `GPU` `cuBLAS` `cuDNN` `NCCL`
+- [ai-operator](concepts/ai-operator.md) — 算子（AI Operator）：最小可执行计算单元+抽象与硬件的桥梁，五段式链路（剧本→计算图→映射→kernel→硬件），"xxx 算子不支持"=目标硬件缺实现而非 bug — `AI` `算子` `kernel` `GPU` `编译`
 - [llm-training-pipeline](concepts/llm-training-pipeline.md) — LLM四阶段训练栈：Pre-train→中训→SFT→对齐，数据是第一生产力 — `AI` `LLM` `训练` `Pre-train` `SFT` `RLHF`
 - [llm-parallelism-strategies](concepts/llm-parallelism-strategies.md) — 3D并行策略组合：DP/TP/PP/SP/EP/ZeRO按瓶颈组合——内存、计算、通信三个约束 — `AI` `LLM` `并行` `3D并行` `ZeRO` `训练`
 - [llm-inference-engine](concepts/llm-inference-engine.md) — 推理两阶段(Prefill+Decode)心智模型：推理优化首先是资源调度问题 — `AI` `LLM` `推理` `KV cache` `batching`
@@ -258,6 +262,7 @@ updated: 2026-11-17
 
 ## Summaries (AI)
 
+- [ai-operator-explained](summaries/ai-operator-explained.md) — 算子＝最小可执行计算单元＋抽象与硬件的桥梁；torch.relu(x) 只是点菜，真正执行的是硬件 kernel；含 Attention/MLP 的算子→kernel 膨胀与 FlashAttention＝算子融合 — `AI` `算子` `kernel` `编译` `GPU`
 - [agent-system-architecture-design](summaries/agent-system-architecture-design.md) — Agent执行循环Observe-Think-Act架构+Skill vs Tool+三层Memory+Sub-agent+声明式设计 — `AI` `Agent` `执行循环` `Skill` `Memory`
 - [agent-message-bus-architecture](summaries/agent-message-bus-architecture.md) — 消息总线解耦Channel-Agent+四层架构+同Session串行不同并发+LLM Provider统一接口 — `AI` `Agent` `消息总线` `多渠道` `解耦`
 - [a2a-protocol](summaries/a2a-protocol.md) — A2A协议：Google推出的Agent间开放协议——Agent Card+Task+Message/Part+Artifact，HTTP/JSON-RPC/SSE，异步+模态无关 — `AI` `Agent` `A2A` `协议` `互操作性`
@@ -358,6 +363,6 @@ updated: 2026-11-17
 
 ## Projects
 
-- [my-obsidian-wiki](projects/my-obsidian-wiki.md) — 本 vault 自身的项目知识枢纽：三层架构、架构决策索引、运营模式（重叠合并/稀薄折叠/backup 流/链接清洗/键迁移/源文件对账）、992来源219页快照、知识域扩张史与待办 — `obsidian` `wiki` `知识管理` `llm`
+- [my-obsidian-wiki](projects/my-obsidian-wiki.md) — 本 vault 自身的项目知识枢纽：三层架构、架构决策索引、运营模式（重叠合并/稀薄折叠/backup 流/链接清洗/键迁移/源文件对账）、994来源227页快照、知识域扩张史与待办 — `obsidian` `wiki` `知识管理` `llm`
 
 ## Journal

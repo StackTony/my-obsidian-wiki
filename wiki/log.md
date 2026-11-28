@@ -865,3 +865,95 @@ title: Wiki Log
 - Manifest：新增来源键 content_hash=`sha256:b1e5475b…`、size_bytes=3843、ingested_at=2026-11-24；stats total_sources_ingested 993→994、total_pages 224→226、total_concepts 99→100、total_summaries 60→61、last_updated=2026-11-24
 - 工具降级：`obsidian-wiki` CLI 不可用（cache-check/ingest-guard/memory sync 跳过，改手工 sha256 比对）；`QMD_WIKI_COLLECTION` 未配置，跳过索引刷新；未启用 staged writes
 - 遗留：manifest 顶层 `vault_path` 仍指向旧路径 `C:\Users\23363\Data\code\my-obsidian-wiki`（与当前 `D:\lkj_Data\my-obsidian-wiki` 不符），历史遗留，未擅自改写
+
+## [2026-11-28] CAPTURE | Spinlock 与 Mutex 是否让出 CPU（0 新建 + 2 更新）
+
+- [2026-11-28T14:20] CAPTURE type=concept page="wiki/concepts/linux-lock-mechanisms.md" pages_updated=2 pages_created=0
+- 触发：boss 提问「Spinlock 和互斥锁会让出 CPU 吗？」→ 确认后沉淀
+- 更新 concepts/linux-lock-mechanisms：在「Mutex 设计」之后新增「让出 CPU 的边界：Spinlock 与 Mutex 的本质差别」整节——spinlock 原地重试 + 隐含 `preempt_disable` → CPU 所有权永不转移；不关中断（`_irq/_irqsave/_bh` 才屏蔽）、`WFE` 只降功耗、MCS 只解缓存争用三点澄清；mutex 挂 `wait_list` + `TASK_UNINTERRUPTIBLE` + `schedule()`，但先经 `osq_lock` 乐观自旋、owner 离开 CPU 立即睡眠；六维对照表 + 两个例外（PREEMPT_RT 下 `spinlock` 编译为 `rt_mutex_base`、`CONFIG_SMP=n` 空展开）
+- 更新 concepts/linux-lock-mechanisms 核心观点：补一条"能否让出 CPU 是分水岭"
+- 更新 skills/linux-lock-selection 常见陷阱：补「误以为 Spinlock 会让出 CPU」「误以为 Spinlock 期间不会被打断」两行
+- 标记推断：`preempt_disable` 作为"同核切不走"的机制根源、`WFE` 不转移 CPU 所有权、spinlock 等待上界=持锁者执行时间（因此仅宜微秒级）、`CONFIG_SMP=n` 空展开
+- provenance：concepts 页 0.80/0.15/0.05 → 0.76/0.19/0.05；base_confidence 0.85 → 0.86
+- 索引/日志：index.md 条目描述与 update 标注、log.md 本条，手工写入
+- 工具降级：`obsidian-wiki` CLI 不可用（`memory sync` / `memory log` 跳过，改手工编辑 index/log）；`QMD_WIKI_COLLECTION` 未配置，跳过索引刷新；未启用 staged writes
+- 来源：本次会话对话，无 raw 源文件变更，故 manifest 不变（total_sources_ingested 994、total_pages 226 保持）
+
+## [2026-11-28] INGEST | Linux 进程上下文切换（NO.625，1 新建 + 3 更新）
+
+- [2026-11-28T16:05] INGEST mode=append source="Self learn/cpp_blog/【NO.625】Linux内核进程上下文切换深入理解.md" pages_created=1 pages_updated=3
+- 来源状态：23,385 B / 270 行，manifest 已有记录但 `pages_created: []` 且 `note: "registered; pending topic distillation"`（2026-09-16 只登记未蒸馏）。`sha256sum` = `sha256:11e41281…` 与 manifest `content_hash` **一致**——严格 append 模式下"哈希未变即跳过"，但该条目的"已登记待蒸馏"标记优先：登记≠蒸馏，故本次补齐主题蒸馏而非跳过
+- 新建 summaries/linux-process-context-switch：`__schedule → context_switch → {switch_mm_irqs_off, switch_to}` 三段链；`pt_regs`（进程内核栈，中断/异常入口压全寄存器，`kernel_exit` 弹出）与 `cpu_context`（`task_struct.thread`，x19–x28+fp+sp+pc）两层保存对照表与三段接力恢复链；`cpu_do_switch_mm` 的 `bfi`/`msr ttbr0_el1` 汇编与 `ttbr1_el1` 永不切换；`cpu_switch_to` 保存/恢复+`mov sp`+`msr sp_el0`+`ret`；三条 mm 切换规则（`mm==NULL` / 内核线程借 `active_mm` / 同线程组共享 `mm`）与四类切换结论表、`Uc→Ua1→Ua2→Ub→Ka→Kb→Ub` 场景验证；ASID 四条分配策略与版本 800→801 回绕实例；全景一句话总结
+- 更新 concepts/linux-process-scheduling（`tier: core`）：「上下文切换」小节整段重写——原表述"保存寄存器状态到 task_struct 的内核栈"把 `pt_regs` 与 `cpu_context` 混为一层，改为两层对照表 + `^[ambiguous]` 纠正注、切换动作实质、三条 mm 规则、ASID 一段；relationships 增 `related_to → [[summaries/linux-process-context-switch]]`；来源增列
+- 更新 summaries/linux-tlb-management：新增「ARM ASID：位数与回收策略」一节（8/16 位硬件 ASID、64 位软件 ASID = 低 8 位号 + 高 56 位版本号、`asid_generation` 换批次回收、`asid_map`/`asid_bits`/per-CPU `active_asids`、nG 位）；未解问题划除"ASID 位数与回收"并标 **已补齐**，仅留 EL2/VMID 虚拟化侧未解；base_confidence 0.442→0.61、provenance 0.88/0.10/0.02→0.86/0.12/0.02；来源增列 raw 路径
+- 更新 concepts/virtual-memory-and-paging：`PCID / ASID` 段补 ASID 位数、软件 ASID 组成、`asid_generation` 批次与"仅回绕才刷全系统 TLB"，并挂两页 wikilink
+- 标记推断：`ttbr1_el1` 永不切换推出"内核线程天然无用户地址空间"、比较的是 `prev->active_mm` 而非 `prev->mm`、`sp_el0` 承载 `task_struct` 是 `current` 的前提、nG 位参与 TLB 命中判定、"TLB 刷新频率从每次切换到每次耗尽"、`pgd` 虚拟地址需 `virt_to_phys` 后才能进 `ttbr0_el1`
+- 标记歧义：来源仅覆盖 arm64 + linux-5.0，x86 侧 `__switch_to_asm`/TSS/CR3+PCID 未展开；CNP 位与 `CONFIG_ARM64_SW_TTBR0_PAN` 两条 alternative patch 只给代码未释语义；8 vs 16 位 ASID 的运行时选择依据未给；1–10 μs 切换开销缺测量方法与机器规格；`fpsimd_context` 懒加载被源码"..."省略
+- 可信度：`credibility: low`（`raw/sources/Self learn/`，AI 自主收集、未经人工审核），页首加来源可信度提示块；base_confidence 0.44（source_count 1/3 + blog 0.55 质量分）
+- Manifest：NO.625 条目 `ingested_at` 2026-09-16→2026-11-28、`pages_created` 填 `summaries/linux-process-context-switch.md`、`pages_updated` 填三页、`note` 改为蒸馏完成说明；**在原条目上就地更新，未新增第 995 条来源键**；stats total_pages 226→227、total_summaries 61→62、last_updated=2026-11-28；last_ingest=2026-11-28；total_sources_ingested 保持 994
+- 索引/日志：index.md 在 `## Summaries (Linux)` 末新增条目、同步 tlb-management 与 process-scheduling 的描述、更新页首自动维护行；log.md 本条；hot.md 追加
+- 工具降级：`obsidian-wiki` CLI 不可用（cache-check/cache-update/ingest-guard/memory sync/log 全部跳过，改 `sha256sum` 手工比对 + 手工编辑 index/log/hot/manifest）；`QMD_WIKI_COLLECTION` 未配置，跳过索引刷新；未启用 staged writes（无 `.env`，`WIKI_STAGED_WRITES` 不可解析，按历史条目约定视为关闭）
+- 遗留：manifest 顶层 `vault_path` 仍指向旧路径 `C:\Users\23363\Data\code\my-obsidian-wiki`（实际 `D:\lkj_Data\my-obsidian-wiki`），历史遗留未擅改；来源 4 张 `zhimg.com` 外链图未下载到 `raw/resources/`（raw 区只读）
+
+## [2026-11-28] WIKI_UPDATE | my-obsidian-wiki 项目页同步（c17eaef..1b66772，3 提交）+ manifest 键卫生
+
+- [2026-11-28T18:30] WIKI_UPDATE project=my-obsidian-wiki pages_created=0 pages_updated=4
+- delta 校验：`git merge-base --is-ancestor c17eaef HEAD` 退出 0（安全）。3 个提交——`d60b427`（vault backup 11-18，tick 五页成套）、`86e8f72`（vault backup 11-19）、`1b66772`（SMMU 软硬件交互）；**零删除**，4 处重命名。`git log --name-status c17eaef..HEAD -- wiki/` 显示 wiki 侧 8 个新页 + 6 个改动页，全部已在盘上核验存在
+- 更新 projects/my-obsidian-wiki：规模快照改为「11 域 / 994 来源 / 227 内容页 / 86 提交」；关键模式新增 4 条（原子域成篇、跨领域同构优于领域内细节、来源"两层混淆"靠源码对照纠正、对账先辨改名再谈新增）；待办按 2026-11-28 扫盘重写（22 个未登账 = 17 真新增 + 1 空占位 + 4 改名/移动；空占位 13 个；新增"文件名与内容不符"一条——`Linux 进程的五种状态.md` 实为 Java 线程状态）
+- 更新 concepts/linux-lock-mechanisms、skills/linux-lock-selection、synthesis/linux-kernel-subsystem-interactions：`source_files` 同步两个改名后的文件名（`Linux SpinLock锁（自旋锁）.md`、`Linux Mutex锁（互斥锁 ）.md`，注意 Mutex 的 `）` 前有空格）；concepts 页另增列 `Linux rwLock锁（读写锁）.md`
+- manifest 键卫生（本轮重点）：**迁移 2 条**改名键（保留 `ingested_at`/`pages_created`，**刷新** `size_bytes`+`content_hash`——Mutex 17,259→16,893 B、SpinLock 28,664→28,208 B，改名同提交里各删数百字节 padding 并加一条定义 bullet，故早期"连哈希一起搬"的规则是错的）；**同步 2 条未改名键的哈希**（`1 Linux 锁机制全景介绍.md` 74,169→75,264 B，`git diff --numstat` 显示 +78/−68 行且含 Spinlock 三代演进图与两处新 wikilink；`Linux RCU锁.md` 78,013→76,360 B，14 行改动全是制表框线重排，纯格式）；**未动 2 条待确认键**（`Linux 缓存IO和直接IO.md` 的删除提交 `d605389` 早于上次同步点，属长期遗留；`【NO.358】ClickHouse` 源在 `raw/sources` 下已完全不存在）——按「raw/manifest 清理需用户确认」保留待决
+- 项目条目：`last_synced` 2026-11-17→2026-11-28、`last_commit_synced` c17eaef→1b66772、`pages_in_vault` 3→10 条（补 7 个 delta 页面）
+- 索引/日志：index.md 项目条目 992来源219页→994来源227页；log.md 本条；hot.md 追加
+- 工具降级：`obsidian-wiki` CLI 未安装 → **Step 3b 跳过**（`code-understand` 不可用）、Step 6 的 `memory sync` 降级为手工编辑 manifest/index/log/hot；**Step 7 跳过**（`QMD_WIKI_COLLECTION` 未配置，且 vault 根目录无 `.env`/`.env.local`）；未启用 staged writes
+- 遗留：manifest 顶层 `vault_path` 仍为 `C:\Users\23363\Data\code\my-obsidian-wiki`（实际 `D:\lkj_Data\my-obsidian-wiki`），多次上报未擅改；工作树在 delta 之外还有一批未提交改动（`raw/` 与 10 个 wiki 文件），**未提交任何内容**
+
+## [2026-11-28] INGEST | `Linux 操作系统` 目录增量（2 新建 + 3 更新 + 4 新源登账 + 2 哈希重同步）
+
+- [2026-11-28T20:10] INGEST mode=append source="Linux 操作系统" pages_created=2 pages_updated=3
+- delta 判定（85 个 `.md` 全量扫 + sha256 比对 manifest，仅 6 个文件不在账或哈希不符）：
+  - `Linux 内存管理/Linux CPU Cache缓存一致性：从理论到实战.md` 57,232 B — 仅格式变更（提交 `86e8f72`，7 行增删）→ **哈希重同步**，不重新蒸馏
+  - `Linux 文件系统/Linux 文件系统mount过程.md` 28,051 B — 仅格式变更（提交 `57921df`，7 处代码块补 ```c 标注）→ **哈希重同步**，不重新蒸馏
+  - `Linux 中断系统/Linux 中断上下文和进程上下文.md` 1,052 B — **强化型来源**（增量是「上下文 → 可用 API」白名单表述）→ 1 新建 summary + 3 页更新
+  - `Linux 进程调度/Linux 进程的五种状态.md` 2,700 B — 文件名与内容不符（正文为 Java 线程五态）→ 1 新建 summary（术语勘误留档）
+  - `Linux 锁机制/Linux rwLock锁（读写锁）.md` 172 B — 短条目 → 仅 manifest 登账（内容已在 concepts/linux-lock-mechanisms 的 `source_files` 中，未单独成页）
+  - `Linux 锁机制/Linux MCS锁.md` 0 B — **第 13 个零字节占位**，按既有约定登记（`e3b0c442…` 空哈希）
+  - `Linux 锁机制/1 Linux 锁机制全景介绍.md` 75,264 B — **不在 delta**（哈希已于 2026-11-28 的 WIKI_UPDATE 同步）
+- 新建 summaries/linux-interrupt-context-vs-process-context：三行上下文判定表（判定依据/能否睡眠/典型入口）、禁止清单（睡眠·阻塞·`schedule()`·mutex·semaphore·rwsem）与允许清单（spinlock·rwlock·bit spinlock·seqlock·MCS·原子操作）、softirq/tasklet ∈ 中断上下文 vs workqueue ∈ 进程上下文这一高频踩坑点、同 CPU 自旋死锁四步链条与 `_irqsave` 解法；并明确标注「spinlock 提供跨 CPU 互斥，`_irqsave` 只解决同 CPU 被自己打断，两者不可互相替代」以及「分界线不是『在不在下半部』，而是『背后有没有一个可被调度的执行实体』」
+- 新建 summaries/linux-thread-five-states-java：页首 ⚠️ 文件名与内容不符提示块；五态表（新建/就绪/运行/阻塞/死亡）与 `isAlive()` 语义；「为什么不能当 Linux 状态用」三条理由（术语层级不同——Java「阻塞」合并了四种内核处境、缺僵尸态、不是 `java.lang.Thread.State` 六值枚举）；处理建议记为**重命名/删除建议**（`raw/` 只读，AI 不擅改）
+- 更新 concepts/linux-interrupt-system：`source_files` 增列第 8 条；`updated` 2026-11-17→2026-11-28；`preempt_count` 位域表下新增 **⚠️ 位宽口径冲突** 注（本页 32 位 `HARDIRQ_MASK 16-27`/`NMI_MASK 28-31` vs synthesis 页 24 位）；来源段增列新 summary
+- 更新 synthesis/linux-kernel-subsystem-interactions：§1 `preempt_count` 代码块补 `PREEMPT_NEED_RESCHED` 说明 + **⚠️ 位宽口径冲突** 注；开放问题「24bit 已满」改写为依赖该前提待核；`source_files` 增列；`updated` 2026-11-10→2026-11-28
+- 更新 skills/linux-lock-selection：`source_files` 增列（指向中断上下文白名单作为决策树第一道分叉）；来源段增列新 summary。**未重复**既有「误以为 Spinlock 会让出 CPU / 期间不会被打断」两行陷阱
+- 标记推断：分界线是「有无可调度执行实体」、`_irqsave` 与跨核互斥不可互替、位宽差异源于内核版本/架构（`HARDIRQ_BITS` 与 `PREEMPT_NEED_RESCHED` 借位）、Java 源文件归档位置错误
+- 标记歧义：`preempt_count` 24 位 vs 32 位（两页并存标注）、Java 五态模型对应的 JDK 版本区间、`Pasted image 20261118143236.png` 配图未核对、线程化中断 threaded handler 的上下文归属
+- provenance / confidence：新 summary 分别为 0.80/0.15/0.05（`base_confidence` 0.59）与 0.70/0.10/0.20（`base_confidence` 0.44、`tier: peripheral`）
+- Manifest：新增 4 条来源键（rwLock 172 B、MCS 0 B、中断上下文 1,052 B、五种状态 2,700 B）；2 条就地哈希重同步并追加 2026-11-28 `note`；stats `total_sources_ingested` 994→**998**、`total_pages` 227→**229**、`total_summaries` 62→**64**、`last_updated`=2026-11-28
+- 索引/日志：index.md 在 `## Summaries (Linux)` 块首新增 2 条（markdown 链接 + 反引号尾随标签），更新页首自动维护行；log.md 本条；hot.md 追加
+- 工具降级：`obsidian-wiki` CLI 未安装 → **Step 0 batch-plan 跳过**（按 fallback 顺序处理）、`ingest-guard` 跳过、`memory sync` 降级为手工编辑 manifest/index/log/hot；`QMD_WIKI_COLLECTION` 未配置，跳过索引刷新；未启用 staged writes
+- 遗留：manifest 顶层 `vault_path` 仍为旧路径（未擅改）；待老板确认 `Linux 进程的五种状态.md` 的重命名/删除；rwLock 与 MCS 两条键为本轮新登账，`Linux VFS 虚拟文件系统.md`（180 B）仍在待入库积压清单中
+
+## [2026-11-28] INGEST | `算子` 概念成篇（2 新建 + 3 更新 + 1 新源登账 + 1 零字节占位）
+
+- [2026-11-28T21:40] INGEST mode=append source_dir="AI 人工智能/AI infra" pages_created=2 pages_updated=3
+- delta 判定（2 个目标文件，均不在 manifest）：
+  - `AI 人工智能/AI infra/算子.md` 26,825 B — sha256 `9d8fdefe…` — **真新增**（首次入库）→ 1 新建 summary + 1 新建 concept + 3 页传播更新
+  - `到底什么是算子？大模型的底层动力单元详解.md` 0 B — sha256 `e3b0c442…`（空文件规范哈希）→ **零字节占位**，仅登账不蒸馏，为第 14 个此类条目
+- 新建页面（2 个）：
+  - concepts/ai-operator — 算子（AI Operator）：本体是「被硬件执行的计算核」而非 Python 函数（`torch.relu(x)` 只是点菜）；五段式链路 剧本→计算图→映射→kernel→硬件；一个算子背后拆几十个 kernel（Attention 的 3 个算子 / MLP 的 2 个算子 → 上千次 kernel 执行）；FlashAttention 本质是算子融合；三类高频表述对应性能调优 / 后端可用性 / 跨硬件迁移三个不同问题
+  - summaries/ai-operator-explained — 原文六段式提炼（两个本质 / 点菜比喻 / 五段链路 / 算子内部开销 / 算子融合 / 为何这层最值得关注）
+- 已有页面更新（3 个）：
+  - concepts/cuda-software-stack — 新增「算子层：图节点怎么落到栈上」整节（4 行映射表：MatMul→cuBLAS GEMM、Conv→cuDNN、Softmax/BN/Pooling→cuDNN 或 element-wise、ReLU/Add→原生 kernel；算子≠kernel 一对多；算子融合落点），并补「按库切 vs 按编译链路切」两套视图互补的说明；`source_files` 增列 `算子.md`
+  - concepts/gpu-computing-architecture — 新增「算子：框架与硬件之间的最后一跳」（SM/Warp/Tensor Core 执行的是 kernel 不是概念；ReLU 属 Roofline「中」档、实现质量取决于访存而非算力；FlashAttention 是带宽优化）；`source_files` 增列
+  - concepts/llm-inference-engine — 新增「优化手段最终落在算子上」（FlashAttention=算子融合、量化→低精度算子、Chunked Prefill→变长 kernel 调度；引擎决定「怎么排」、算子决定「排完之后每次计算快不快」）；`source_files` 增列
+  - 三页均补 `related_to → [[concepts/ai-operator]]` 类型化关系、`updated` → 2026-11-28、来源段增列新 summary
+- 蒸馏决策：
+  - **未新建 entities 页**：原文是概念性科普，无独立人物/组织/工具实体可承载，避免为凑分类造页
+  - **未新建 synthesis 页**：单来源，跨领域连接（CUDA 栈 / GPU 架构 / 推理引擎）已在各 concept 页内以小节形式落地，符合「交叉引用优先于另立综合页」
+  - **按编译链路切而非按库切**：cuda-software-stack 已有「按库」视图，算子层以新节补入形成互补，未重复既有 cuBLAS/cuDNN/NCCL 段落
+  - **原文编辑缺陷合并**：原文第二节小节 1 与小节 2 重复介绍「框架把剧本翻成计算图」并重复贴同一 `x @ W ——> Add ——> ReLU ——> y` 代码块；summary 与 concept 页均合并为一处并在页尾以 ⚠️ 块注说明，不复制该编辑残留
+- 标记推断：算子本体是 kernel 而非 Python 实现、跨硬件迁移失败形态几乎总是「算子缺失」、两套视图（按库/按链路）互补、ReLU 属 Roofline 中档、FlashAttention 属带宽优化、引擎层与算子层的职责分界
+- 标记歧义：原文约 13 张插图托管于知乎图床（`pic*.zhimg.com`）本轮无法取图，分层图与比喻图实际画法未核对；「几千到几万个算子」「数万亿次复用」缺测算口径
+- provenance / confidence：summary 0.70/0.28/0.02、concept 0.68/0.30/0.02；两者 `base_confidence` 均为 **0.44**（单篇知乎博客，Wolf 口径 blog=0.55 → min(1/3,1)×0.5 + 0.55×0.5 = 0.4417）。`raw/sources/AI 人工智能/` 属高可信度目录（仅 `Self learn/` 为低可信度），故**不加** `credibility: low`，但 0.44 如实反映博客出身
+- Manifest：新增 2 条来源键（`AI 人工智能/AI infra/算子.md` 26,825 B；根目录 0 B 占位）；stats `total_sources_ingested` 998→**1000**、`total_pages` 229→**231**、`total_concepts` 100→**101**、`total_summaries` 64→**65**；`last_ingest`/`last_updated`=2026-11-28。JSON 往返已核验为外科式改动（`git diff --numstat` 31 增 4 删），其余 998 条条目格式未受影响
+- 索引/日志：index.md `### LLM基础设施 (训练/推理/服务化)` 15 条→**16 条**，新增 ai-operator 条目；`## Summaries (AI)` 块首新增 ai-operator-explained 条目；cuda-software-stack 描述追加「含算子层视图」；页首自动维护行重写
+- 工具降级：`obsidian-wiki` CLI 未安装 → **Step 0 batch-plan 跳过**（2 个单文件，不满足 >20 文件目录触发条件，本就不需）、`ingest-guard` 跳过、`cache-check`/`cache-update` 降级为手工 sha256 比对、`memory sync` 降级为手工编辑 manifest/index/log/hot；`QMD_WIKI_COLLECTION` 未配置 → QMD 索引刷新跳过；`WIKI_STAGED_WRITES` 无法解析（vault 无 `.env`）→ 按 `false` 直接写入；`_meta/taxonomy.md` 不存在 → 标签取自库内已在用的领域词表
+- 遗留：manifest 顶层 `vault_path` 仍为旧机器路径（未擅改）；`算子.md` 未出现在 2026-11-17 的「待入库积压」清单中（应为清点后新增的源），积压清单需重新扫盘才准；`Linux VFS 虚拟文件系统.md`（180 B 存根）等仍在积压；原文知乎图片无法转存，建议老板手动补齐配图

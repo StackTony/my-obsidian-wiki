@@ -3,7 +3,7 @@ title: Linux内核子系统交互全景
 category: synthesis
 tags: [linux, 内核, 子系统交互, preempt_count, softirq, page-cache, 锁]
 source_dir: Linux 操作系统
-source_files: ["Linux 中断系统/Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 中断系统/Linux 软中断 softirq.md", Linux 内存管理/Linux meminfo参数详细解释.md, "Linux 内存管理/Linux 页缓存 Page Cache.md", Linux 内核 IO 栈/Linux IO全景介绍.md, "Linux 系统启动关闭/Linux 关机流程深度解析：从内核机制到硬件控制的完整理论框架.md", Linux 网络/Linux 网络协议栈.md, Linux 资源隔离/Linux Namespace与Cgroups介绍.md, "Linux 资源隔离/System V IPC/Linux Namespace  -  IPC.md", "Linux 进程调度/Linux 进程调度器.md", "Linux 锁机制/1 Linux 锁机制全景介绍.md", Linux 锁机制/Linux SpinLock锁.md, Linux 锁机制/Linux Mutex锁.md, Linux 锁机制/Linux RCU锁.md]
+source_files: ["Linux 中断系统/Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 中断系统/Linux 软中断 softirq.md", Linux 内存管理/Linux meminfo参数详细解释.md, "Linux 内存管理/Linux 页缓存 Page Cache.md", Linux 内核 IO 栈/Linux IO全景介绍.md, "Linux 系统启动关闭/Linux 关机流程深度解析：从内核机制到硬件控制的完整理论框架.md", Linux 网络/Linux 网络协议栈.md, Linux 资源隔离/Linux Namespace与Cgroups介绍.md, "Linux 资源隔离/System V IPC/Linux Namespace  -  IPC.md", "Linux 进程调度/Linux 进程调度器.md", "Linux 锁机制/1 Linux 锁机制全景介绍.md", "Linux 锁机制/Linux SpinLock锁（自旋锁）.md", "Linux 锁机制/Linux Mutex锁（互斥锁 ）.md", Linux 锁机制/Linux RCU锁.md, "Linux 中断系统/Linux 中断上下文和进程上下文.md"]
 summary: Linux内核六大子系统交互机制：preempt_count统一上下文追踪、softirq跨子系统延迟分发、Page Cache作为IO/内存/文件系统交汇点、锁机制作为跨上下文协调原语、关机作为终极子系统协调测试、Namespace+Cgroup互补容器原语。
 provenance:
   extracted: 0.70
@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: core
 created: 2026-06-01
-updated: 2026-11-10
+updated: 2026-11-28
 relationships:
   - target: "[[concepts/linux-interrupt-system]]"
     type: extends
@@ -46,8 +46,10 @@ Linux 用一个 per-CPU 整数 `preempt_count` 同时追踪三个子系统的上
 bit 0-7:   preempt count  (preempt_disable层数)    ← 调度器
 bit 8-15:  softirq count   (local_bh_disable层数)   ← 软中断
 bit 16-23: hardirq count   (irq_enter层数)          ← 硬中断
-bit 24:    NMI count                                ← NMI
+bit 24:    NMI count / PREEMPT_NEED_RESCHED         ← NMI
 ```
+
+> ⚠️ **位宽口径冲突** ^[ambiguous]：本页按 24 位布局记录（`hardirq` 16-23、bit 24），[[concepts/linux-interrupt-system]] 按 32 位布局记录（`HARDIRQ_MASK` 16-27、`NMI_MASK` 28-31）。差异来自内核版本与架构差异（`HARDIRQ_BITS` 在部分配置下为 10、x86_64 上 `PREEMPT_NEED_RESCHED` 借用 NMI 位），引用位域时必须指明内核版本 ^[inferred]。下方"24bit 已满"的开放问题因此也依赖该前提。
 
 **调度器依赖它**：`preempt_count == 0` 是可抢占的必要条件——任一子系统置位，调度器就不能切走当前进程。
 
@@ -192,7 +194,7 @@ Cgroup:   你能用多少  ← 资源限制(CPU/内存/blkIO/设备/net_cls)
 
 ## 开放问题
 
-- preempt_count 的 bit-field 布局是否可能成为扩展瓶颈？（目前24bit已满 ^[ambiguous]）
+- preempt_count 的 bit-field 布局是否可能成为扩展瓶颈？（本页的"24bit 已满"前提本身待核 ^[ambiguous]——见 §1 位宽口径冲突说明；位域划分随内核版本与架构变化）
 - PREEMPT_RT 模式下 Spinlock→rt_mutex 的转换对 softirq 子系统有什么隐性影响？ ^[inferred]
 - Page Cache 与 buffer cache 的融合是否还有优化空间？例如 io_uring 的 fixed buffer 模式绕过了 Page Cache ^[inferred]
 

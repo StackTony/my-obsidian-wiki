@@ -3,8 +3,8 @@ title: GPU计算架构
 category: concepts
 tags: [AI, GPU, CUDA, HBM, NVLink]
 summary: GPU与CPU架构的本质差异：海量弱核+极简控制+以计算吞吐为主，通过延迟隐藏而非延迟避免提升性能
-source_dir: AI 人工智能/AI infra/大模型基础设施工程系列
-source_files: [【大模型基础设施工程】02：GPU 计算入门——SM、Tensor Core、HBM、NVLink.md]
+source_dir: AI 人工智能/AI infra
+source_files: [大模型基础设施工程系列/【大模型基础设施工程】02：GPU 计算入门——SM、Tensor Core、HBM、NVLink.md, 算子.md]
 provenance:
   extracted: 0.70
   inferred: 0.25
@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: core
 created: 2026-06-02
-updated: 2026-06-02
+updated: 2026-11-28
 relationships:
   - target: "[[concepts/llm-infra-landscape]]"
     type: derived_from
@@ -22,6 +22,8 @@ relationships:
     type: uses
   - target: "[[concepts/gpu-interconnect-networks]]"
     type: uses
+  - target: "[[concepts/ai-operator]]"
+    type: related_to
 ---
 
 # GPU计算架构
@@ -86,6 +88,18 @@ decode阶段的瓶颈不是算力而是**HBM带宽**：每生成一个token，�
 
 Roofline是理解GPU性能瓶颈的第一工具：算术强度低于拐点→带宽瓶颈，高于拐点→计算瓶颈。 ^[inferred]
 
+## 算子：框架与硬件之间的最后一跳
+
+GPU 的 SM/Warp/Tensor Core 不会直接执行「`torch.relu`」这样的概念，它们执行的是 **kernel**。把计算图节点翻译成 kernel 的那一层就是**算子**：一个算子（如 `BatchMatMul` 或 `ReLU`）背后往往拆成几十个 kernel——分块（tile）、thread block 调度、warp 分配、循环展开、向量化、Cache 调用。所以本页描述的硬件机制（SM 里的 warp 切换、Tensor Core 的 4×4 FMA、HBM 带宽）都是**算子实现要满足的约束**，而不是框架层可以直接感知的东西 ^[inferred]。
+
+两个与架构直接相关的推论：
+
+- **ReLU 这类 element-wise 算子属于 Roofline 表的「中」档**，实现质量取决于访存优化而非算力——这也是为什么简单的 ReLU 仍要单独写 kernel、做向量化。
+- **FlashAttention 之所以有效，是行为层面的带宽优化**：把多个算子 + 多次 HBM 往返合并成一次，缓解了 decode 阶段「带宽瓶颈而非算力瓶颈」的根本矛盾 ^[inferred]。
+
+算子的完整定义与五段式链路见 [[concepts/ai-operator]]。
+
 ## 来源
 
 - 大模型基础设施工程系列02：GPU计算入门（raw/sources/AI 人工智能/AI infra/大模型基础设施工程系列/）
+- [[summaries/ai-operator-explained]] — 算子→kernel 的翻译层（2026-11-28 ingest，本页「算子」一节由它补入）

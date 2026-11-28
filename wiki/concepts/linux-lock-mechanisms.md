@@ -19,18 +19,18 @@ relationships:
   - target: "[[concepts/kernel-lockup-detection]]"
     type: related_to
 source_dir: Linux 操作系统/Linux 锁机制
-source_files: ["1 Linux 锁机制全景介绍.md", Linux SpinLock锁.md, Linux Mutex锁.md, Linux RCU锁.md]
-summary: Linux内核同步机制完整框架：从Spinlock到RCU的演进与选择指南。Spinlock忙等(微秒级/qspinlock+MCS队列)、Mutex睡眠锁(乐观自旋+PI/owner编码)、RWLock/Seqlock读写分离、RCU读零开销(宽限期机制)、WW Mutex/Local Lock/Bit Spinlock等扩展。决策树指导锁选择。
+source_files: ["1 Linux 锁机制全景介绍.md", "Linux SpinLock锁（自旋锁）.md", "Linux Mutex锁（互斥锁 ）.md", Linux RCU锁.md, "Linux rwLock锁（读写锁）.md"]
+summary: Linux内核同步机制完整框架：从Spinlock到RCU的演进与选择指南。Spinlock忙等不让出CPU(隐含preempt_disable/qspinlock+MCS)、Mutex先乐观自旋后schedule睡眠让路、RWLock/Seqlock读写分离、RCU读零开销(宽限期机制)、WW Mutex/Local Lock/Bit Spinlock等扩展。决策树指导锁选择。
 provenance:
-  extracted: 0.80
-  inferred: 0.15
+  extracted: 0.76
+  inferred: 0.19
   ambiguous: 0.05
-base_confidence: 0.85
+base_confidence: 0.86
 lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: core
 created: 2026-06-01
-updated: 2026-11-13
+updated: 2026-11-28
 ---
 
 # Linux锁机制全景
@@ -47,6 +47,7 @@ Linux内核同步机制是理解内核并发控制的核心框架，涵盖忙等
 - RCU的核心设计是读侧零开销（不加锁、不原子、不屏障），通过宽限期（grace period）保证读者完成后才释放旧数据。RCU读侧临界区也可用于链表遍历（list_for_each_entry_rcu），写侧用spinlock保护修改。变体包括Classic/SRCU/RCU-sched/Tasks RCU（rcu_read_lock_trace）。
 - WW Mutex（Wound-Wait）用于GPU/DRM等多锁场景，通过ww_acquire_ctx事务化锁获取避免死锁；Local Lock封装preempt_disable/irq_disable语义；Bit Spinlock在单bit上实现锁（如page->flags），极低内存开销。
 - 锁选择决策树：中断上下文→spinlock+irqsave；进程上下文→看临界区时长，<微秒用spinlock、>微秒用mutex、读多写少短CS用RWLock/长CS用RW Semaphore、读极多用RCU。
+- 能否让出 CPU 是两者的分水岭：spinlock 取锁失败原地空转且隐含 `preempt_disable`，CPU 所有权永不转移；mutex 先乐观自旋、确定久等才 `schedule()` 睡眠让路。详情见「让出 CPU 的边界」一节。
 
 ## 关键细节
 
@@ -143,6 +144,39 @@ Mutex 是内核主要的睡眠锁，相比 semaphore 有多项改进（`struct m
 - mutex有明确owner，只有持有者才能释放（`mutex_unlock`）
 - 不允许递归获取同一mutex（会死锁）
 - 嵌套不同锁时需保持全局统一的获取顺序
+
+### 让出 CPU 的边界：Spinlock 与 Mutex 的本质差别
+
+一句话：**两者都不会主动"礼让"，但 Mutex 在确定要久等时把等待者挂进 `wait_list` 并 `schedule()` 睡过去，Spinlock 永远原地空转、CPU 所有权不转移。**
+
+**Spinlock 为何不可能让出**
+
+- 取锁失败只有一条路：原地重试原子操作（qspinlock 快速路径 `atomic_try_cmpxchg_acquire`、慢速路径在自己的 MCS 节点上自旋）。任务仍在 CPU 上，只是不推进临界区。
+- 根本原因是 `spin_lock()` 隐含 `preempt_disable()`：持锁期间同 CPU 不允许抢占，调度器没有机会把当前任务换下；自旋的等待者也跑在抢占关闭的上下文里。 ^[inferred]
+- 中断把自旋中的 CPU 打断、处理完再返回同一自旋循环——"被打断"不等于"让出 CPU"。
+- spinlock **不关中断**：只有 `_irq` / `_irqsave` / `_bh` 变体才屏蔽对应上下文，所以"spinlock 期间不会被打断"是误解；真正关掉一切的是 `raw_spinlock` 与 `local_irq_disable` 的组合。
+- ARM64 `WFE` 让 CPU 进入低功耗等待、释放方发 `SEV` 唤醒，但 **CPU 所有权没有转移**；qspinlock/MCS 让每个 CPU 自旋自己的本地变量，解决的也只是缓存行争用。 ^[inferred]
+- 代价是直接升级为可用性问题：持锁/等锁过久会触发 softlockup（tick 仍在跑，watchdog 线程被饿死），见 [[concepts/kernel-lockup-detection]]。
+
+**Mutex 为何会让出**
+
+- 取锁失败先把当前任务挂进 `wait_list`、置 `TASK_UNINTERRUPTIBLE`，再 `schedule()` —— 这才是真正把 CPU 交给其他任务；唤醒前收到信号也不响应，这正是 `D` 状态杀不掉的原因。
+- 但它有一个短路：**先乐观自旋、再睡眠**。`CONFIG_MUTEX_SPIN_ON_OWNER` 下用 `osq_lock` 短暂自旋，条件是 owner 仍 `on_cpu` + 只有一个等待者 + 无更高优先级等待 + 未超自旋上限；**owner 一旦离开 CPU 立即 `schedule()`**。目的是省掉 5–10μs 的上下文切换开销。
+- 因此准确表述是：无竞争直接拿到 → 短竞争先自旋 → 确定要久等才睡眠让路。
+- 持锁者可被抢占（进程上下文），等待时长没有硬上界——这是引入优先级继承 / `rt_mutex` 的动因；spinlock 持有者不可被抢占，等待上界就是持锁者的执行时间，这也是"spinlock 只宜用于微秒级临界区"的结构性原因，而不只是经验法则。 ^[inferred]
+
+| 维度 | Spinlock | Mutex |
+|------|----------|-------|
+| 取锁失败 | 原地重试，持续占用 CPU | 挂 `wait_list` + `schedule()` |
+| 隐含 `preempt_disable` | 是 | 否 |
+| 等待者状态 | 同一任务仍在 CPU 上运行（循环重试） | `TASK_UNINTERRUPTIBLE`，移出 runqueue |
+| 被中断后 | 返回同一自旋循环 | 唤醒后重新竞争锁 |
+| 低功耗等待 | ARM64 `WFE`（不释放 CPU） | 真正让出 CPU |
+
+**两个例外**
+
+- PREEMPT_RT 下 `spinlock` 编译为 `rt_mutex_base`，**可睡眠、会让出 CPU**；只有 `raw_spinlock` 保持真忙等。RT 语境里问"spinlock 会让出吗"，答案取决于带不带 `raw_` 前缀。
+- `CONFIG_SMP=n` 且无抢占时，spinlock 退化为近乎空的编译器屏障，谈不上让不让出。 ^[inferred]
 
 ### RCU 机制
 
@@ -265,3 +299,4 @@ RCU（Read-Copy-Update）是读侧零开销的同步机制：
 - [[summaries/linux-rcu-lock]] — RCU机制详解
 - [[summaries/linux-softirq-detail]] — softirq与RCU-bh的关系
 - [[summaries/linux-network-protocol-stack-impl]] — 网络栈中spinlock_bh的使用场景
+- 会话补充（2026-11-28）：「让出 CPU 的边界」一节整合自 boss 提问的追问回答，机制结论来自本文与 [[concepts/linux-process-scheduling]] 的 `preempt_disable` 语义，`TASK_UNINTERRUPTIBLE` 与 `CONFIG_SMP=n` 空展开两点为本轮推断补充 ^[inferred]

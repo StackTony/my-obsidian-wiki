@@ -19,7 +19,7 @@ relationships:
   - target: "[[concepts/kernel-timer-wheel]]"
     type: related_to
 source_dir: Linux 操作系统/Linux 中断系统
-source_files: ["1 Linux 中断分类表.md", "Linux中断所有知识点.md", "Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 软中断 softirq.md", "Linux 软中断内核线程 ksoftirqd详解.md", "Linux IPI 核间中断.md", "物理硬件/网卡/网卡中断绑定 smp irq affinity介绍.md"]
+source_files: ["1 Linux 中断分类表.md", "Linux中断所有知识点.md", "Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 软中断 softirq.md", "Linux 软中断内核线程 ksoftirqd详解.md", "Linux IPI 核间中断.md", "物理硬件/网卡/网卡中断绑定 smp irq affinity介绍.md", "Linux 中断上下文和进程上下文.md"]
 summary: Linux中断全景：同步/异步四维分类框架、上下半部两阶段设计、preempt_count上下文跟踪、三种延迟机制、GIC类型与irq_domain映射、ksoftirqd兜底。
 provenance:
   extracted: 0.75
@@ -30,7 +30,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: core
 created: 2026-06-01
-updated: 2026-11-17
+updated: 2026-11-28
 ---
 
 # Linux中断系统
@@ -78,6 +78,8 @@ Linux中断系统是内核响应硬件事件的核心机制，采用上下半部
 | SOFTIRQ_MASK | 8-15 | 软中断计数 |
 | HARDIRQ_MASK | 16-27 | 硬中断计数 |
 | NMI_MASK | 28-31 | NMI计数 |
+
+> ⚠️ **位宽口径冲突** ^[ambiguous]：本页按 32 位布局记录（`HARDIRQ_MASK` 16-27、`NMI_MASK` 28-31）；[[synthesis/linux-kernel-subsystem-interactions]] 记录的是 24 位布局（`HARDIRQ_MASK` 16-23、bit 24 为 `PREEMPT_NEED_RESCHED`，并据此提出"24bit 已满"的扩展瓶颈问题）。两处至少有一处来自旧内核版本或简化描述，以目标内核 `include/linux/preempt.h` 的 `PREEMPT_BITS`/`HARDIRQ_BITS` 定义为准——x86_64 上 `NMI_MASK` 与 `PREEMPT_NEED_RESCHED` 共用最高位是常见混淆源 ^[inferred]。
 
 关键宏：
 - `in_irq()` / `in_hardirq()` — 检查是否在硬中断上下文（HARDIRQ_OFFSET 非零）
@@ -158,6 +160,7 @@ IPI（Inter-Processor Interrupt）是跨核通信机制：
 
 ## 来源
 
+- [[summaries/linux-interrupt-context-vs-process-context]] — 进程/中断上下文的判定标准与 API 白名单（2026-11-28 ingest）
 - [[summaries/linux-interrupt-classification]] — 中断分类四维度框架与术语速查（2026-11-09 ingest）
 - [[summaries/linux-interrupt-lifecycle]] — GIC硬件、irq_domain映射、中断注册与ARM64处理全链路（2026-11-09 ingest）
 - [[summaries/linux-softirq-detail]] — softirq原理与ksoftirqd详解

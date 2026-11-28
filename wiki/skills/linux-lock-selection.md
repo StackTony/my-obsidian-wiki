@@ -3,7 +3,7 @@ title: Linux内核锁选择指南
 category: skills
 tags: [linux, 内核, 锁, spinlock, mutex, rcu, 同步]
 source_dir: Linux 操作系统/Linux 锁机制
-source_files: ["1 Linux 锁机制全景介绍.md", Linux SpinLock锁.md, Linux Mutex锁.md, Linux RCU锁.md]
+source_files: ["1 Linux 锁机制全景介绍.md", "Linux SpinLock锁（自旋锁）.md", "Linux Mutex锁（互斥锁 ）.md", Linux RCU锁.md, "Linux 中断系统/Linux 中断上下文和进程上下文.md"]
 summary: 内核锁类型选择决策树与API速查：Spinlock(忙等/任意上下文/短CS)、Mutex(睡眠/进程上下文/长CS)、RWLock/RW Semaphore(读写分离)、Seqlock(顺序锁)、RCU(读零开销/高R/W比)、WW Mutex/Local Lock/Bit Spinlock等13种锁的适用场景与常见陷阱。
 provenance:
   extracted: 0.85
@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: supporting
 created: 2026-06-01
-updated: 2026-11-10
+updated: 2026-11-28
 relationships:
   - target: "[[concepts/linux-lock-mechanisms]]"
     type: implements
@@ -190,6 +190,8 @@ rcu_read_unlock();
 | 递归获取同一 mutex | 死锁 | mutex不支持递归，重新设计 |
 | `spin_unlock_irq` 嵌套在 irqsave 中 | 过早无差别启用中断 | 内层用 `spin_unlock`，仅外层 irqrestore |
 | 持锁时间过长(Spinlock) | CPU空转浪费 | >10us 必须用 Mutex |
+| 误以为 Spinlock 会"让出 CPU" | 它只原地自旋且隐含 `preempt_disable`，CPU 所有权不转移 | 需让路就用 Mutex（`schedule` 睡眠）；见 [[concepts/linux-lock-mechanisms]] 的「让出 CPU 的边界」 |
+| 误以为 Spinlock 期间不会被打断 | 普通 `spin_lock` 不关中断，只是返回同一自旋循环 | 确需屏蔽中断用 `spin_lock_irqsave` |
 | RCU 读侧修改数据 | RCU 读区只读不写 | 修改在写侧拷贝-替换流程完成 |
 | RCU 读侧睡眠(classic) | preempt_disable 下不可睡眠 | 改用 SRCU |
 | 宽限期内释放旧数据 | 读者可能仍在访问 | 必须先 `rcu_assign_pointer` 后 `kfree_rcu` |
@@ -212,6 +214,7 @@ rcu_read_unlock();
 
 ## 来源
 
+- [[summaries/linux-interrupt-context-vs-process-context]] — 进程/中断上下文的判定标准与可用/禁用 API 白名单（2026-11-28 ingest，本页决策树的第一道分叉即由此而来）
 - [[concepts/linux-lock-mechanisms]] — 锁机制全景框架
 - [[concepts/linux-interrupt-system]] — 中断上下文与锁选择
 - [[concepts/linux-process-scheduling]] — preempt_count 机制

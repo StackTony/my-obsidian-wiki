@@ -369,10 +369,10 @@
         "concepts/linux-process-scheduling.md"
       ]
     },
-    "Linux 操作系统/Linux 锁机制/Linux Mutex锁.md": {
+    "Linux 操作系统/Linux 锁机制/Linux Mutex锁（互斥锁 ）.md": {
       "ingested_at": "2026-06-01",
-      "size_bytes": 17259,
-      "content_hash": "sha256:128312db88a55bdb0e2934e9ada08ac5c50e2bf3817a74cbeb0d07670b745400",
+      "size_bytes": 16893,
+      "content_hash": "sha256:95a64f9dcddfcc28d99076cf39b9853ed4737a03a0b258660ec16a9aa1dc4b58",
       "source_type": "document",
       "project": null,
       "pages_created": [
@@ -382,8 +382,8 @@
     },
     "Linux 操作系统/Linux 锁机制/Linux RCU锁.md": {
       "ingested_at": "2026-06-01",
-      "size_bytes": 78013,
-      "content_hash": "sha256:00052ff35c3d327237844006c374b786ec3debd729ff3d472d758710cb909198",
+      "size_bytes": 76360,
+      "content_hash": "sha256:abb6c1e1f60133854d5c41f7be49625a9ee9937d80b53b239c476b2e59a626f3",
       "source_type": "document",
       "project": null,
       "pages_created": [
@@ -393,10 +393,10 @@
         "concepts/linux-lock-mechanisms.md"
       ]
     },
-    "Linux 操作系统/Linux 锁机制/Linux SpinLock锁.md": {
+    "Linux 操作系统/Linux 锁机制/Linux SpinLock锁（自旋锁）.md": {
       "ingested_at": "2026-06-01",
-      "size_bytes": 28664,
-      "content_hash": "sha256:61bb220539216ab7567cc7b52fbec17e4ac90ba86e045dbe01dd6a4c9abc81c5",
+      "size_bytes": 28208,
+      "content_hash": "sha256:0c75a4c436adc84b21d7a7486556097c5d8a7a359dc29dc9571fca7ca52a6728",
       "source_type": "document",
       "project": null,
       "pages_created": [
@@ -2487,9 +2487,9 @@
     },
     "Linux 操作系统/Linux 文件系统/Linux 文件系统mount过程.md": {
       "ingested_at": "2026-09-15",
-      "size_bytes": 28037,
+      "size_bytes": 28051,
       "modified_at": "2026-09-15T15:18",
-      "content_hash": "sha256:0a34117579296f73b7b9c6cd7fcbf0bac789fb878f79fee8e6575696b6b49e67",
+      "content_hash": "sha256:b547c091bdf95e8df7ac708d2336eb43f7c35f7dbf42331c41f798f884b2c5a9",
       "source_type": "document",
       "project": null,
       "pages_created": [
@@ -2499,7 +2499,7 @@
       "pages_updated": [
         "concepts/linux-os-virtualization-landscape.md"
       ],
-      "note": "2026-11-11 格式规范化（追踪链接去 URL、图片改链接/嵌入）后同步哈希，语义未变，未重新蒸馏"
+      "note": "2026-11-11 格式规范化（追踪链接去 URL、图片改链接/嵌入）后同步哈希，语义未变，未重新蒸馏 | 2026-11-28 格式规范化（提交 57921df，7 处代码块补 c 语言标注）后同步哈希，语义未变，未重新蒸馏"
     },
     "Self learn/Agent范式/5大Agent范式-20张图穿透.md": {
       "ingested_at": "2026-09-16",
@@ -10086,16 +10086,22 @@
       "note": "registered; pending topic distillation"
     },
     "Self learn/cpp_blog/【NO.625】Linux内核进程上下文切换深入理解.md": {
-      "ingested_at": "2026-09-16",
+      "ingested_at": "2026-11-28",
       "size_bytes": 23385,
       "content_hash": "sha256:11e412815c71e373d58bd350228103e48300f2d7e59200b1f87794a141ac8404",
       "source_type": "document",
       "project": null,
-      "pages_created": [],
-      "pages_updated": [],
+      "pages_created": [
+        "summaries/linux-process-context-switch.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-process-scheduling.md",
+        "summaries/linux-tlb-management.md",
+        "concepts/virtual-memory-and-paging.md"
+      ],
       "modified_at": "2026-09-16T14:09",
       "credibility": "low",
-      "note": "registered; pending topic distillation"
+      "note": "2026-09-16 登记（registered; pending topic distillation），2026-11-28 完成主题蒸馏：新建进程上下文切换摘要页，并把 pt_regs/cpu_context 两层保存、三条 mm 切换规则、ASID 版本号回收传播到调度/虚拟内存/TLB 三页"
     },
     "Self learn/cpp_blog/【NO.62】百度C++研发工程师面试题（最新整理）.md": {
       "ingested_at": "2026-09-16",
@@ -11325,15 +11331,15 @@
     },
     "Linux 操作系统/Linux 内存管理/Linux CPU Cache缓存一致性：从理论到实战.md": {
       "ingested_at": "2026-11-10",
-      "size_bytes": 57248,
-      "content_hash": "sha256:f31d8ecd24bc60779f64dba57c8aac22561dc936a9ccb5b320de752f857325ec",
+      "size_bytes": 57232,
+      "content_hash": "sha256:042697eb7634825bafbfa7cf13822fbc81b05873b5969e55e77da59883a15b23",
       "source_type": "document",
       "project": null,
       "pages_created": [
         "concepts/cpu-cache-coherence.md"
       ],
       "pages_updated": [],
-      "note": "2026-11-11 格式规范化（追踪链接去 URL、图片改链接/嵌入）后同步哈希，语义未变，未重新蒸馏"
+      "note": "2026-11-11 格式规范化（追踪链接去 URL、图片改链接/嵌入）后同步哈希，语义未变，未重新蒸馏 | 2026-11-28 格式规范化（提交 86e8f72，7 行增删）后同步哈希，语义未变，未重新蒸馏"
     },
     "Linux 操作系统/Linux 内存管理/Linux CPU是如何读写内存的？.md": {
       "ingested_at": "2026-11-10",
@@ -11524,8 +11530,8 @@
     },
     "Linux 操作系统/Linux 锁机制/1 Linux 锁机制全景介绍.md": {
       "ingested_at": "2026-11-10",
-      "size_bytes": 74169,
-      "content_hash": "sha256:4a41ba371c872b81f5c14037b3c13321503922ee43bbf7885221a7674bc69523",
+      "size_bytes": 75264,
+      "content_hash": "sha256:4d083f2d1f651c270fd394c71595538360392984ad27b80eac2cbd6848d94cc7",
       "source_type": "document",
       "project": null,
       "pages_created": [],
@@ -12064,30 +12070,113 @@
         "summaries/linux-iommu-smmu-illustrated.md",
         "summaries/linux-iommu-deep-dive.md"
       ]
+    },
+    "Linux 操作系统/Linux 锁机制/Linux rwLock锁（读写锁）.md": {
+      "ingested_at": "2026-11-28",
+      "size_bytes": 172,
+      "content_hash": "sha256:39a011195a05ad6ce80ea94a58786031883ef7271072a400dca070262843fa28",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [
+        "concepts/linux-lock-mechanisms.md"
+      ],
+      "note": "172 B 短条目，已作为 source_files 增列并入 concepts/linux-lock-mechanisms.md，未单独蒸馏成页"
+    },
+    "Linux 操作系统/Linux 锁机制/Linux MCS锁.md": {
+      "ingested_at": "2026-11-28",
+      "size_bytes": 0,
+      "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [],
+      "note": "0 字节占位文件，登记待补全（MCS 锁机制内容已在 concepts/linux-lock-mechanisms.md 与 synthesis 页中由其他来源覆盖）"
+    },
+    "Linux 操作系统/Linux 中断系统/Linux 中断上下文和进程上下文.md": {
+      "ingested_at": "2026-11-28",
+      "size_bytes": 1052,
+      "content_hash": "sha256:33f947d83789f8d8322b116096db01a2249e6d33faf14cc9328bb37bd5b2fd93",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-interrupt-context-vs-process-context.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-interrupt-system.md",
+        "synthesis/linux-kernel-subsystem-interactions.md",
+        "skills/linux-lock-selection.md"
+      ]
+    },
+    "Linux 操作系统/Linux 进程调度/Linux 进程的五种状态.md": {
+      "ingested_at": "2026-11-28",
+      "size_bytes": 2700,
+      "content_hash": "sha256:690b422797c1b559f56c9fca8909553f15b1408cfbf5a581a53eabb2d4a89b15",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-thread-five-states-java.md"
+      ],
+      "pages_updated": [],
+      "note": "文件名与内容不符：正文为 Java 线程五态模型，未并入 Linux 进程状态表，仅作术语勘误留档"
+    },
+    "AI 人工智能/AI infra/算子.md": {
+      "ingested_at": "2026-11-28",
+      "size_bytes": 26825,
+      "content_hash": "sha256:9d8fdefe9354b19c07ba41922cd9787a81c96f43f77fa10f0f2a57de36d3a2d6",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/ai-operator-explained.md",
+        "concepts/ai-operator.md"
+      ],
+      "pages_updated": [
+        "concepts/cuda-software-stack.md",
+        "concepts/gpu-computing-architecture.md",
+        "concepts/llm-inference-engine.md"
+      ],
+      "note": "高可信度目录（非 Self learn）；单篇知乎博客，base_confidence 0.44；原文约13张知乎图床插图不可读"
+    },
+    "到底什么是算子？大模型的底层动力单元详解.md": {
+      "ingested_at": "2026-11-28",
+      "size_bytes": 0,
+      "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [],
+      "note": "0 字节空文件，仅登账占位，未蒸馏"
     }
   },
   "projects": {
     "my-obsidian-wiki": {
       "source_repo": "github.com/StackTony/my-obsidian-wiki",
-      "last_synced": "2026-11-17",
-      "last_commit_synced": "c17eaefbcf163b177881c01074c5fb620a46ad5c",
+      "last_synced": "2026-11-28",
+      "last_commit_synced": "1b667726330e418e07df598ca24961e0030ed6c9",
       "pages_in_vault": [
         "projects/my-obsidian-wiki.md",
         "skills/raw-source-link-sanitization.md",
-        "skills/ingest-integrity-verification.md"
+        "skills/ingest-integrity-verification.md",
+        "summaries/linux-tick-timer.md",
+        "concepts/linux-tick-and-hz.md",
+        "concepts/clocksource-and-clockevent.md",
+        "concepts/kernel-timer-wheel.md",
+        "skills/linux-kernel-timer-template.md",
+        "summaries/linux-smmu-hw-sw-interaction.md",
+        "concepts/iommu-command-event-queue.md"
       ]
     }
   },
-  "last_ingest": "2026-11-24",
+  "last_ingest": "2026-11-28",
   "created": "2026-06-01",
   "stats": {
-    "total_sources_ingested": 994,
-    "total_pages": 226,
-    "total_concepts": 100,
-    "total_summaries": 61,
+    "total_sources_ingested": 1000,
+    "total_pages": 231,
+    "total_concepts": 101,
+    "total_summaries": 65,
     "total_entities": 20,
     "total_skills": 22,
     "total_synthesis": 7,
-    "last_updated": "2026-11-24"
+    "last_updated": "2026-11-28"
   }
 }

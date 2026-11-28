@@ -3,8 +3,8 @@ title: LLM推理引擎基础
 category: concepts
 tags: [AI, LLM, 推理, KV cache, batching]
 summary: LLM推理的两阶段（Prefill+Decode）心智模型：推理优化首先是资源调度问题，而非纯粹的算法优化
-source_dir: AI 人工智能/AI infra/大模型基础设施工程系列
-source_files: [【大模型基础设施工程】11：推理引擎基础.md]
+source_dir: AI 人工智能/AI infra
+source_files: [大模型基础设施工程系列/【大模型基础设施工程】11：推理引擎基础.md, 算子.md]
 provenance:
   extracted: 0.70
   inferred: 0.25
@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: core
 created: 2026-06-02
-updated: 2026-06-11
+updated: 2026-11-28
 relationships:
   - target: "[[concepts/llm-infra-landscape]]"
     type: derived_from
@@ -24,6 +24,8 @@ relationships:
     type: uses
   - target: "[[concepts/speculative-decoding-mtp]]"
     type: uses
+  - target: "[[concepts/ai-operator]]"
+    type: related_to
 ---
 
 # LLM推理引擎基础
@@ -41,6 +43,12 @@ relationships:
 | **优化方向** | FlashAttention、Chunked Prefill | PagedAttention、Continuous Batching、量化 |
 
 Prefill是"加工原材料"，Decode是"逐个产品出库"。同一GPU上两者不能共享调参逻辑——Prefill要最大化计算吞吐，Decode要最大化带宽利用。 ^[inferred]
+
+### 优化手段最终落在算子上
+
+上表的「优化方向」虽然记在引擎层，但多数手段的实现位置是**算子**这一层。以 FlashAttention 为例：它常被理解为「算法」，本质却是**算子融合**——把原本多个算子（`Q@K.T`、`softmax`、`@V`）与中间的多次 HBM 往返合并成一个更高效的算子，因此才有推理提速 2~4 倍的效果 ^[inferred]。同理，量化要落到低精度算子实现，Chunked Prefill 要落到变长 kernel 的调度方式。
+
+这也是引擎层与硬件层对接的接口：引擎决定「怎么排」（调度、batching、显存管理），算子决定「排完之后每次计算快不快」。算子的完整定义见 [[concepts/ai-operator]]。
 
 ## KV Cache：推理显存的核心账
 
@@ -78,3 +86,4 @@ Continuous Batching是推理引擎的现代范式——所有主流引擎（vLLM
 ## 来源
 
 - 大模型基础设施工程系列11：推理引擎基础（raw/sources/AI 人工智能/AI infra/大模型基础设施工程系列/）
+- [[summaries/ai-operator-explained]] — FlashAttention 作为算子融合的解释（2026-11-28 ingest，本页「优化手段最终落在算子上」一节由它补入）
