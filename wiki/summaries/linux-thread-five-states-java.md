@@ -6,7 +6,7 @@ aliases: [Java线程五态, 线程五种状态, Linux进程的五种状态]
 relationships:
   - target: "[[concepts/linux-process-scheduling]]"
     type: contradicts
-source_dir: Linux 操作系统/Linux 进程调度
+source_dir: Linux 操作系统/Linux 进程管理
 source_files: [Linux 进程的五种状态.md]
 summary: 文件名写的是 Linux 进程五态，内容实为 Java 的经典线程五态教学模型（新建/就绪/运行/阻塞/死亡）；本页如实记录内容并标注它不能用于 Linux TASK_* 状态，纯作术语勘误留档。
 provenance:
@@ -18,12 +18,12 @@ lifecycle: draft
 lifecycle_changed: 2026-11-28
 tier: peripheral
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-02
 ---
 
 # Java 线程五种状态（文件名与内容不符）
 
-> ⚠️ **文件名与内容不符**：源文件在 `Linux 操作系统/Linux 进程调度/` 下、名为 `Linux 进程的五种状态.md`，但正文讲的是 **Java 线程**的五态模型，通篇没有出现 `task_struct`、`TASK_RUNNING` 或任何 Linux 内核状态常量。本页因此不并入 [[concepts/linux-process-scheduling]] 的 Linux 进程状态表，只作勘误留档。 ^[ambiguous]
+> ⚠️ **文件名与内容不符**：源文件在 `Linux 操作系统/Linux 进程管理/` 下、名为 `Linux 进程的五种状态.md`，但正文讲的是 **Java 线程**的五态模型，通篇没有出现 `task_struct`、`TASK_RUNNING` 或任何 Linux 内核状态常量。本页因此不并入 [[concepts/linux-process-scheduling]] 的 Linux 进程状态表，只作勘误留档。 ^[ambiguous]
 
 ## 概述
 
@@ -63,5 +63,5 @@ updated: 2026-11-28
 
 ## 来源
 
-- `raw/sources/Linux 操作系统/Linux 进程调度/Linux 进程的五种状态.md`（2.7 KB，2026-11-28 入库；内容为 Java 线程状态，标注 `^[ambiguous]`）
+- `raw/sources/Linux 操作系统/Linux 进程管理/Linux 进程的五种状态.md`（2.7 KB，2026-11-28 入库；内容为 Java 线程状态，标注 `^[ambiguous]`）
 - 原文出处（纯文本，未验证）：`https://blog.csdn.net/kzadmxz/article/details/73437926`

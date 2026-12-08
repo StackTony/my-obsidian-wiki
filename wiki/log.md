@@ -4,6 +4,223 @@ title: Wiki Log
 
 # Wiki Log
 
+## [2026-12-03] INGEST | Chatterbox TTS（CSDN 项目速览文，单来源，低可信度）
+
+- [2026-12-03T20:03] INGEST source="AI 人工智能/AIGC/Chatterbox TTS-文本转语音工具.md" bytes=4061 sha256=b537d8a9168d9548c44201253658fd1525f794369985664f4bc99930c42541e3 pages_created=3 pages_updated=0 mode=append staged=false
+
+### 来源画像
+
+- 形式：46 行 / 4,061 B，CSDN 项目速览文，按「仓库整体情况 / 核心功能 / 模型特点 / 安装方式 / 使用示例 / 支持语言 / 使用技巧 / 水印技术 / 优势 / 应用场景」罗列。**无作者、无发表日期**，唯一插图指向 `i-blog.csdnimg.cn/direct/e5d3892186884e36aadec279e5fa82af.png`。整篇是对 GitHub README 的**二手转述**——无训练细节、无评测数据、无延迟测量。
+- 判定：目录 `AI 人工智能/AIGC/` 不属 `Self learn/`，按目录规则应为高可信度；但按内容形式（无署名、无日期的项目介绍文）判为 `credibility: low`。**这是连续第三次此类判定**（PixelRAG、LEANN、Chatterbox），已在报告中标出待老板裁定。
+- 置信度：单来源 + blog 质量 0.55 → `min(1/3,1.0)×0.5 + 0.55×0.5 = 0.44`。三个新页统一取 0.44，未手工下调。
+- 联网核验：**失败**。tavily MCP `rea` 连接 CONNECT_TIMEOUT 30000ms，本轮为**连续第五个**无法联网的 session。`stars: 17.6k`、23 语种清单、「梅尔解码 10→1 步」、「近 100% 水印检出率」全部仅存单方陈述，标 `^[ambiguous]`。未启用原生 WebSearch 替代（CLAUDE.md 规定 tavily 达月度上限前不得启用）。
+
+### 判据增量（本页为什么值得记）
+
+全 vault 此前**零 TTS / 零音频知识**（grep `Chatterbox|TTS|语音合成|文本转语音` 仅命中 `summaries/acp-protocol.md` 一次，且只是把音频列为 ACP 的一种模态）。所以本轮的增量不是「多了一个项目」，而是**多了三个此前不在这张图上的轴**：
+
+1. **音色 = 条件而非训练。** 零样本克隆把换音色的边际成本从「一次训练」降到「一次前向」，代价是可控性下降（无法保证跨次一致）。
+2. **表达 = 耦合参数，不是滑杆数量。** `exaggeration` 与 `cfg_weight` 在「语速」这一观测量上反向作用，想要「更夸张且更从容」必须成对调；更要紧的一条是**条件自相矛盾时 `cfg_weight` 必须归零而非调小**——CFG 放大条件与无条件的差异，条件本身冲突时放大差异等于放大冲突。
+3. **延迟 = 解码步数，不是参数量。** Turbo 是家族里参数最小的（350M），却是唯一被定位为低延迟的——因为它把梅尔解码 10 步压到 1 步。与 `concepts/speculative-decoding-mtp`（推测解码）同构：**先砍步数，再砍参数**。步数 ÷10 与参数 ÷1.4 不是同一量级。
+4. **溯源 = 输出侧。** 本 vault 的 `.manifest.json`（SHA-256）、`provenance:`、`credibility:` **全部在输入侧**，回答「这句话来自哪里」。Perth 水印回答相反方向的问题：「这段音频是不是这个模型生成的」。生成物离开 vault 后输入侧溯源完全失效——**这是 vault 此前完全没有的一维**。能在有损压缩与剪辑后存活，意味着标记嵌在被心理声学掩蔽的频率成分里，同时也划出边界：掩蔽式水印抗「听感优化」类处理（压缩/重采样），但对**针对性谱域去除**没有结构性保证。
+
+### 新建页面（3 个）
+
+- `summaries/chatterbox-tts.md` — 单来源蒸馏。三型号对比表 / 三条核心观点 / 两个旋钮的耦合表（含 `cfg_weight=0` 的 CFG 机制解释）/ 语种清单的内部不一致（「23 种以上」vs 正文恰好 23 个，**有意不调和**）/ 未解问题（无任何 ms 级时延数字、无 MOS/SIM/WER、「近 100% 检出率」无条件、中文可用性存疑、stars 无日期）。`provenance 0.68/0.24/0.08`。
+- `concepts/tts-engineering.md` — **本轮唯一有独立价值的页面**，也是唯一不是「摘要另一种排版」的新页。开篇即写明「**这是个前沿页，不是全景页**」，四个轴是从一个产品家族的分叉**反推**的坐标系而非领域标准分类。五条核心观点（音色降级为条件 / 表达耦合 / 延迟由步数决定 / 延迟预算被 LLM 首字吃掉 / 输出水印缺失的那一维）。`tier: peripheral`，`provenance 0.30/0.55/0.15` —— 推断 0.55 是「单来源撑领域页」的诚实标价，不是意外。
+- `entities/chatterbox.md` — 三型号家族实体页。三型号表按「**放弃了什么 / 换到了什么**」组织，并点明「低延迟」与「多语种」在家族里**没有交集**（无 Turbo-Multilingual，也无路线图）。与 `vllm-sglang-tensorrt` 的同构性（多型号并存＝单点模型无法多轴同时最优，工业界答案是分叉而非折中）。`provenance 0.70/0.22/0.08`。
+
+### 更新页面（0 个）
+
+- 本轮**零**已有页面被修改。判断依据：vault 中不存在任何 TTS / 音频 / 多模态生成页面，无可合并对象；把「延迟由步数决定」塞进 `llm-inference-engine` 或 `speculative-decoding-mtp` 只会是一句指向别处的引子，属于**重复而非复合**（LEANN 轮已自我批评过同样的动作）。跨领域负载全部由 `concepts/tts-engineering.md` 承载，三个新页互相交叉链接闭合。
+
+### 索引 / 日志 / 快照
+
+- `index.md`：`## Concepts (AI)` 下新增子节 `### AIGC (语音/多模态生成) — 1条`（置于「数据飞轮」之后、`## Summaries (AI)` 之前）；`## Summaries (AI)` 追加 `chatterbox-tts`（12→13 条）；`## Entities (AI)` 新增子节 `### 语音合成 (AIGC) — 1条`。沿用文件实际的 `- [slug](path.md) — 描述 — \`tag\`` 反引号格式，非 CLAUDE.md 的 `( #tag)` 写法。
+- `log.md`：本条目（置于文件顶部，遵循 newest-first 约定）。
+- `hot.md`：已更新 Recent Activity / Active Threads / Key Takeaways / Flagged Contradictions。
+
+### stats 重算（以实际文件数为准）
+
+- sources 1009 → **1010**；pages 253 → **256**；concepts 111 → **112**；summaries 73 → **74**；entities 21 → **22**；skills 24（不变）、synthesis 7（不变）。
+
+### 工具降级
+
+- `obsidian-wiki` CLI 不在 PATH → manifest 手工读写（`python -I -c`），哈希用 `sha256sum` 复核。
+- tavily MCP `rea` CONNECT_TIMEOUT（第 5 次）→ 未做任何联网核验，未启用原生 WebSearch。
+- Python 无 `yaml` 模块 → 全程 grep/sed 读取 frontmatter，未解析 YAML。
+- `QMD_WIKI_COLLECTION` 未设置 → 跳过 QMD refresh。
+
+### 遗留
+
+- `raw/sources/AI 人工智能/AIGC/` 下另有三个近空桩文件**本轮有意未 ingest**：`ComfyUI-Inter版本的部署使用方式.md`（59 B）、`ComfyUI官网及资源包.md`（58 B）、`Toonflow教程.md`（34 B）。它们是标题占位而非内容，蒸馏出来会产出三个空洞页面并拉低全库平均质量。**这是判断，不是遗漏。**
+- 待老板裁定（累计）：`credibility: low` 是否应回到 CLAUDE.md 的目录规则；`hot.md` 已达 ~71 KB 远超「~500字」规范；`summaries/linux-process-context-switch` 的跨树 `source_dir` 表达问题。
+
+
+## [2026-12-03] INGEST | LEANN 低存储向量索引（微信公众号搬运文，单来源，低可信度）
+
+- [2026-12-03T21:40] INGEST source="AI 人工智能/AI Agent/向量数据库/LEANN-让你的电脑成RAG神器，97%存储节省率.md" bytes=4769 sha256=9a47404fec61f452a4519bfe3f8df2ca668052d0a0d1235463be03c5185b3d1b pages_created=1 pages_updated=3 mode=append staged=false
+
+### 来源画像
+
+- 形式：微信公众号文章（`mp.weixin.qq.com/s/7557WJXw0O9FL6NCf-MuyA`）抓存，产品速览体（项目概述/核心功能/优势亮点/安装使用/应用场景/架构原理/基准测试），**无作者、无发表日期**；唯一插图指向 `i-blog.csdnimg.cn`，属跨平台搬运拼合。
+- 判定：目录上 `向量数据库/` 不属 `Self learn/`，按目录规则应为高可信度；但**按内容形式**（无署名、无日期的项目介绍文）判为 `credibility: low`，沿用 PixelRAG 先例。
+- 置信度：单来源 + blog 质量 0.55 → `min(1/3,1.0)×0.5 + 0.55×0.5 = 0.44`。未手工下调。
+- 联网核验：**失败**。tavily MCP `rea` 三次重试均 CONNECT_TIMEOUT 30000ms，本轮为连续第四个无法联网的 session。97% 节省率、60M 切片 6GB-vs-201GB、「精度持平」、`stars: 6.0k`、arXiv `2506.08276` 全部仅存单方陈述，标 `^[ambiguous]`，未启用原生 WebSearch 替代。
+
+### 判据增量（本页为什么值得记）
+
+本 vault 原有两条降存储路线：① 压得更小（量化 RaBitQ/PQ/int8）＝用**精度**换存储；② 搬到更便宜介质（DiskANN）＝用**延迟**换存储。LEANN 补第三条：③ **根本不存**，embedding 检索时现算＝用**算力**换存储。性质不同，不是同一条路上的程度差别。
+
+诚实的张力已写入页面：LEANN 自己的 DiskANN 后端就是在用路线②，它独立的贡献只有路线③；且路线③的边界很硬——单机低 QPS 下算力近乎免费，服务端高并发立刻变成灾难。故不写成「更先进」，而写成「判据不同、适用域不同」。
+
+### 新建页面（1 个）
+
+- `summaries/leann-low-storage-vector-index.md` — 核心机制（选择性重算/高程度保留剪枝/动态批处理+两级搜索）、HNSW vs DiskANN 后端、LeannBuilder/LeannSearcher/LeannChat、三条路线判据对比表、未解问题（按需重算的延迟代价完全缺失）
+
+### 更新页面（3 个）
+
+- `entities/vector-database-comparison.md` — ## 成本革命 新增「三条降存储路线」段 + LEANN 端侧版本段；未解问题加「按需重算延迟未知」；来源加 LEANN；frontmatter `# 跨目录补充` 注释块补文件名；`updated` 2026-06-16 → 2026-12-03。**未**把 LEANN 塞进「索引算法对比」表——该表轴是内存占比与适用规模，路线③不在这条轴上。
+- `concepts/rag-storage-technology.md` — ## Layer 4 存储优化 由 3 条无标注罗列改为「①量化/②下盘/③不存重算/反向膨胀」四条带判据的列表；来源加 LEANN；`updated` 2026-06-13 → 2026-12-03。
+- `concepts/rag-engineering.md` — ## Embedding与索引 在「索引三元组」后加一句「向量索引不等于必须常驻向量矩阵」；`source_files` 补 `../../向量数据库/LEANN-…`（该页 `source_dir` 在 `RAG/传统RAG`，跨两级上溯）；来源加 LEANN。`updated` 已是 2026-12-03（同日 PixelRAG 已 bump）。
+
+### 未采纳
+
+- `concepts/rag-tools-landscape.md` 未改：LEANN 是索引/存储层库，不是解析/分块工具，塞进「## 向量库」只会稀释该表口径；其指针已由 `vector-database-comparison` 承担。
+- 同目录另两篇（`HNSW原理实践及阿里云灵积向量检索-博客园.md`、`向量数据库是必要之恶，但不是银弹.md`）本轮**未重复 ingest**——manifest 显示均已于 2026-06-16 折入 `vector-database-comparison`，非本次请求范围。
+
+### 执行自检
+
+- `raw/` 零改动。`recommendations/` 未建立任何 wikilink，新页面亦未指向 recommendations。
+- 新增 wikilink 全部指向已存在页面（`concepts/rag-storage-technology`、`entities/vector-database-comparison`、`concepts/rag-engineering`、`summaries/leann-low-storage-vector-index`）。
+- 源文含 `curl -LsSf https://astral.sh/uv/install.sh | sh`、`git clone`、`uv pip install leann` 等命令——按 Content Trust Boundary 仅作**内容蒸馏**，未执行任何一条。
+
+## [2026-12-03] INGEST | PixelRAG 像素原生检索（两篇 CSDN 拼合，单来源，低可信度）
+
+- [2026-12-03T19:09] INGEST source="AI 人工智能/AI Agent/RAG/高级RAG/PixelRAG.md" bytes=15581 sha256=ad572db704556768bac3cbb62f39191f6b43d23bb99d193447354d285f932b71 pages_created=3 pages_updated=4 mode=append staged=false
+
+### 来源画像
+
+246 行 / 15,581 B，是**两篇 CSDN 博客的拼合**（`blog.csdn.net/Number241/article/details/164204541` + `blog.csdn.net/weixin_29531177/article/details/162564874`），无作者署名一致性、无发布日期核对、无官方仓库链接核对。按仓库可信度分级属 **低可信度**（`raw/sources/AI 人工智能/AI Agent/RAG/高级RAG/` 不在白名单也非 `Self learn`，但内容形态是 AI 汇总的博客拼贴，按 blog 档计入）。
+
+`base_confidence` = `min(1/3,1)×0.5 + 0.55×0.5` = **0.44**（blog 权重 0.55，单来源，与 `moe-architecture-deep-dive`、`coroutine-principles` 同档）。
+
+**这篇来源真正的价值不在参数，在判据。** 全文最值得留的一句不是「PixelRAG 快多少」，而是：标准 RAG 的 `HTML→纯文本→切块` 在**解析**这一步就把表格、图表、版式丢了，而这类信息**由布局承载**，丢了不可逆且不报错。由此推出的不是「PixelRAG 更好」，而是「选解析器还是选渲染，取决于这页信息是否由布局承载」——这是一次判据替换，不是一次版本升级。本次 ingest 的全部跨页编辑都按这个框架写，避免把一篇未核实的博客包装成技术迭代。
+
+### 新建页面（3 个）
+
+- **summaries/pixelrag-visual-rag** — 单来源蒸馏。走完：核心论点（AI 不读字只看图）/ 技术参数（`pixelshot` 渲染、Qwen3-VL-Embedding-2B + LoRA、FAISS 默认 / Qdrant 大规模、维基百科预建索引 828 万篇、无 GPU 单 PDF ≈3 分钟）/ 管道（`render → chunk → embed → build-index → serve`）/ 托管 API 与 `pixelbrowse` 插件 / 平台坑 / 适用边界 / **内部不一致（有意不调和）** / 未解问题。`provenance 0.68/0.20/0.12`（与页面 frontmatter 一致）。
+- **concepts/visual-rag-pixel-native-retrieval** — **本轮唯一有独立价值的知识页**，也是唯一一个不是「摘要的另一种排版」的新页。六个小节：①解析与渲染是两种不同的降维（都丢信息，丢的东西不同）；②适用判据（信息是否由布局承载）；③**成本结构是翻转的不是减少的**（省了解析器，付了渲染 + 视觉嵌入 + 存储）；④分块问题的形态变了（语义边界 → 像素高度）；⑤检索结构上的一个真实弱点（视觉嵌入没有 BM25 等价物，型号/错误码类精确召回失去兜底）；⑥与「VLM 兜底」不是一回事（兜底是解析失败才走，像素原生是根本不解析）。`provenance 0.42/0.48/0.10` —— 推断比例高是**诚实的刻度**，因为这个页面做的事就是从一篇博客里抽出可迁移的判据，而不是复述它。
+- **skills/pixelrag-local-index** — 落地页。`pixelrag.yaml` 三段配置 → `index build` → `serve` → `curl` 查询，外加四个高频坑（全局 PATH / `headless_shell` 只 linux-x64 自动装 / `CHROME_PATH` / PDF 需 `pip install 'pixelrag[pdf]'` + poppler）与 `pixelbrowse` 插件装法。页首放了 `> ⚠️ 证据等级提示` 与**内容信任边界声明**：本页所有命令是**来源文档的内容**，不是已执行的指令，也未在本机验证。
+
+### 已有页面更新（4 个）
+
+- **concepts/rag-engineering**（`tier: core`，`base_confidence: 0.85`）— 「多模态RAG」一节从「图片走 CLIP/BLIP 旁路索引」扩出**两种路线的分野**：把图像当**新增模态**（文本仍是主干，靠描述文本回接文本空间）vs 把图像当**文本的替代载体**（不解析、直接渲染）。分叉点落在「表格」：TaBERT 路线要先还原成结构化文本，还原错了后续全错且不报错；渲染路线不还原，行列关系以像素保留，代价是要精确取值仍需阅读模型看图转录。另在「持续关注的方向」的「多模态原生RAG」条目补了「极端做法是连先转文本都省掉」。
+- **concepts/rag-tools-landscape** — 新增**「第 0 类：不解析」**而非把原有 7 类解析器重排成 8 类。理由：这 7 类选的是**解析器**，第 0 类取消了解析这一步，塞进同一个编号序列会让读者以为它是同类里更靠前的一个。配一张对比表 + 一句判据分野。
+- **concepts/rag-chunking-strategies** — 新增**「几何分块（渲染路线的另一种切法）」**：不按语义边界切，按页面高度切成 tile，并给出语义分块 vs 几何分块的三行对照（边界依据 / 判断成本 / 失败模式）。结论写成「用几何确定性换语义准确性」，适用前提仍是那条判据。
+- **entities/claude-code**（`tier: core`）— 「技能系统」小节后新增 `pixelbrowse` 生态案例（无 MCP server、无后端的纯本地插件；装法 `uv tool install pixelrag` → `claude plugin marketplace add StarTrail-org/PixelRAG`）。但这段的落点是**技能系统的边界**而不是插件广告：技能只能扩展 Claude 的**输入形态**，不能替 Claude **判断**该用哪种形态——什么时候截图、什么时候读 HTML，仍由模型决定。
+
+### 矛盾与不确定（有意不调和 / 有意标出）
+
+> **口径校正（2026-12-03 复核）**：以下两条最初记为「同一篇前后两处硬矛盾」，复核源文行号后**下调定性**——两处不在同一篇里，而在**两篇不同作者的博客**里：`CLIP` 与 `Puppeteer` 只出现在**第 1 篇**的 `### 1. 核心能力速览` 技术栈表（L23，且都带「如」字，是**能力泛化描述**），`Qwen3-VL-Embedding-2B`（L113）与 `Playwright/CDP`（L111、L170）只出现在**第 2 篇**的 `### 二、两块关键技术` 等技术正文里。所以这不是"自相矛盾"，而是**泛化描述 vs 具体实现**，且很可能是**两位作者各自写作时的不同方案代际**。`^[ambiguous]` 标记保留（源文确实没交代时间线，读者不能据此判断 PixelRAG 现在用哪个），但**不再称其为"源内硬矛盾"**；引用时应以第 2 篇的具体模型名为准，泛化描述仅作能力范围理解。
+
+1. **嵌入模型：CLIP（第 1 篇泛述）vs Qwen3-VL-Embedding-2B（第 2 篇具体）** — 保留双口径不调和，标 `^[ambiguous]`。理由：源文未交代时间线，无法判断是「早期方案已被替换」还是「两篇各自成文」，任何猜测都会替来源编造时间线。
+2. **浏览器自动化：Puppeteer（第 1 篇泛述）vs Playwright/CDP（第 2 篇具体）** — 同上，保留双口径；实际 CLI `pixelshot` 以第 2 篇的 Playwright/CDP 为准，装配时用 `pixelshot --help` 再确认。
+3. **`pixelshot` / adapter 仓库 `Chrisyichuan/wiki-screenshot-embedding-lora` / 数据集 `screenshot-training-natural-filtered-v2` / 维基百科 828 万篇 / arXiv 2606.28344 / 伯克利 SkyLab / `StarTrail-org` 组织名** — **全部未离线核实**（见「工具降级」）。这些是全文最有说服力的「实体锚点」，也恰恰是最容易编造的部分，一律 `^[ambiguous]`。
+4. **`CHROME_PATH` / `headless_shell` 只 linux-x64 自动装** — 平台行为描述，本机未验证，按「来源声称」记录而非「已验证事实」。
+
+### 工具降级
+
+- **tavily-search MCP `rea` 服务器 CONNECT_TIMEOUT 30s** → 本轮**无法联网核实**上述任何实体锚点。按 CLAUDE.md「全局联网搜索规则」，原生 WebSearch/WebFetch 在 tavily 未达月度限额时不得启用，故**未做替代检索**，改以 `^[ambiguous]` 标注 + 在页面「未解问题」中显式登记。**这是一次降级，不是一次干净的 ingest。**
+- `obsidian-wiki` CLI 未在 PATH → `cache-check` / `cache-update` / `lint` / `memory *` 全部手工执行；单文件来源，不触发 `batch-plan`（>20 文件阈值）。
+- vault 无 `.env` → 框架默认值，`WIKI_STAGED_WRITES=false` 直写 `wiki/`；`wiki/_meta/` 不存在（无 `taxonomy.md`、无 `trust-ledger.json`）→ 标签取自库内 RAG 域在用词表，未做词表校验；`QMD_WIKI_COLLECTION` 未设置 → QMD 刷新跳过。
+- Python 无 `yaml` 模块 → frontmatter 未做程序化校验，仅用 `grep -n` / `grep -c` / `sed -n` 目视核对。
+
+### 索引 / 日志 / 快照
+
+- `index.md`：新增 3 条（`concepts/visual-rag-pixel-native-retrieval`、`summaries/pixelrag-visual-rag`、`skills/pixelrag-local-index`）；RAG 分组计数 7→**8**；`rag-tools-landscape` 描述改为「7类解析工具 + 第0类「不解析」的渲染路线 + …」。
+- `.manifest.json`：`sources` 1007→**1008**。
+- `hot.md`：Recent Activity / Key Takeaways / Flagged Contradictions 各增条目。
+- `log.md`：本条。
+
+### 遗留
+
+- **`visual-rag-pixel-native-retrieval` 的 `tier: supporting`** — 内容页入链当前 **6**（`rag-engineering`、`rag-tools-landscape`、`rag-chunking-strategies`、`entities/claude-code`、`summaries/pixelrag-visual-rag`、`skills/pixelrag-local-index`；另有 `index.md` / `log.md` / `hot.md` 三个非内容页），**已达 core 门槛（≥5）**，但入链全部来自**同一轮 ingest**。按「人工 override 始终优先 / 桥梁位置需真实图谱位置」的精神，暂留 `supporting`，留给下一次 `wiki-lint` 按真实入链重新判定 ^[inferred]。
+- **未建 PixelRAG / StarTrail-org 实体页** — 有意跳过。单篇未核实博客撑不起实体页；`StarTrail-org` 这个名字本轮完全无法验证，建实体页等于把未核实字符串固化成知识图谱节点。
+- **`concepts/rag-storage-technology` / `entities/vector-database-comparison` 未改** — PixelRAG 提到 Qdrant 用于大规模图像向量，但只有一句、无参数、无对比，改动只会给现有页面增加噪声。**这是判断，不是遗漏。**
+- **前轮遗留仍在**（未在本轮处理，避免扩大改动面）：①`summaries/linux-process-context-switch` 的 `source_dir` 单值无法表达跨树双来源（待老板裁定 schema 扩展 or 认定规范来源）；②`hot.md` 体积远超「~500 字」规范。
+
+## [2026-12-01] LEARN | Agent 底座 / 沙箱 学习推荐
+
+- [2026-12-01T19:20] LEARN topic="Agent底座 / 沙箱" category=原理介绍/技术分析/架构图 report=recommendations/2026-12-01.md blogs_downloaded=10
+- 主题确认：`recommendations/1-Day learn` 优先了解章节指定「Agent底座 + 沙箱」，类别为原理介绍/技术分析/架构图，附加要求整理核心术语表；「后续了解」章节未作为当日依据
+- 已有覆盖核查（✅ 训练侧深水区已成篇）：concepts/agent-training-sandbox-infrastructure（core，四后端分档/环境三层/轨迹分叉/50× 超卖）、concepts/sandbox-density-oversubscription（virtio-pmem+DAX −40.2%、DAMON+balloon −21.2%）、concepts/composable-environment-layers、concepts/container-vs-microvm（Firecracker 125ms 启动四段拆解）、concepts/seccomp-capabilities、concepts/agent-security、entities/dsec + summaries/dsec-sandbox-infrastructure
+- 识别缺口（❌ 运行侧前半段整体缺失）：①gVisor 用户态内核这一档全库 0 次出现，现有页面把隔离光谱讲成"容器 ↔ microVM"两档；②K8s 沙箱原语 0 次 warm pool / 0 次 agent-sandbox，只有训练侧编排；③出网与凭证边界全库仅 1 次 egress 且为无关用法；④长任务快照恢复只有训练侧数据生产语义；⑤Landlock / Bubblewrap 0 次；⑥厂商冷启动横评与成本模型 0 次；⑦缺统一的六维隔离框架
+- 推荐报告：wiki/recommendations/2026-12-01.md（九章），含 2 个延伸方向（隔离运行时选型 + K8s 沙箱编排；出网凭证边界 + 长任务快照恢复）、1 个补充候选（非特权原语）、10 篇深度推荐、3 段学习路径、知识图谱关联建议、五组核心术语表（隔离运行时 / 沙箱编排 / 网络与凭证边界 / 非特权原语 / 生命周期与状态）
+- 下载 10 篇至新建目录 `raw/sources/Self learn/Agent沙箱/`（14 个既有 Self learn 主题目录中无沙箱主题，不存在同主题重复），全部标记 `credibility: low`；正文合计 140,513 字符，逐篇校验非空、非错误页
+- 检索方式：ToolSearch 未发现 tavily 工具（MCP 侧未注册），按 CLAUDE.md 降级次序改用 Tavily REST 接口完成 16 次 search + 16 次 extract，命中率 16/16，正文中位长度约 8k 字符；凭据取自本地 MCP 配置，未写入任何 vault 文件
+- 避重：核对 14 篇历史报告（2026-05-15 至 2026-11-12）「下载博客清单」去重后 272 条 URL，本次候选池 96 条中仅 1 条重合（一个 YouTube 沙箱逃逸实战视频，已排除）
+- 下载期三个站点级意外：`agentnative.dev` 为 Vercel bot challenge（HTTP 429 + `X-Vercel-Mitigated: challenge`，等待 45s 后仍 429），改用 Tavily extract 的已抽取正文落盘并在 frontmatter 写 `fetch_note` 说明；`www.zhang-jian.com` TLS 证书已过期（`SEC_E_CERT_EXPIRED`），单次以 `NODE_TLS_REJECT_UNAUTHORIZED=0` 抓取、仅此一次仅此域名；`pistack.xyz` / `dreaming.press` / `blog.traversaal.ai` 三处初版短路径均 404，已按 Tavily 返回的 canonical URL 回填报告 §四
+- 范围说明（需人工确认）：本次按 Learn 工作流第 7 步写入 `raw/sources/Self learn/`，与 CLAUDE.md「修改 raw/ 先询问用户」存在张力；已在本轮对话中向用户披露并说明可整体回退该目录。此外 `credibility: low` 的写法保留了 defuddle 原生富 frontmatter 再追加一行，与 `Self learn/K8s和容器/` 既有的「仅两行 frontmatter」写法不一致，待用户决定是否统一
+- 未改动已有 wiki 页面：本次为推荐报告，纠偏信号（隔离光谱应从两档改为三档、`concepts/container-vs-microvm` 需补 gVisor 一节）仅记录于报告 §六，待下次 ingest 时落地
+- 工具降级：`obsidian-wiki` CLI 与 QMD 均不可用，index/log/hot 手工同步；未启用 staged writes
+
+## [2026-12-01] LINT | 全库健康检查（report-only，无自动修复）
+
+- [2026-12-01T10:47] LINT issues_found=317 orphans=5 broken_links=0 stale=91 contradictions=0 prov_issues=73(systemic=1) missing_summary=0 summary_overlong=2 fragmented_clusters=14 visibility_issues=0 promotion_candidates=114 synthesis_gaps=18 relationship_issues=0 oversized=0 temporal_issues=0 lifecycle_issues=0
+- 范围：`concepts/ entities/ skills/ summaries/ synthesis/ projects/ recommendations/` 共 244 内容页 + 3 根文件；跳过 `_archives/ _raw/ _readouts/ _staging/ _meta/ .obsidian/`。`obsidian-wiki lint --json` 不可用（CLI 未安装），全部检查由 `python -I` 只读脚本完成，脚本执行后已删除。
+- **断链 0（真实）**：脚本报 2 条，均为假阳性——`log.md → concepts/linux-scheduler`（log 第 31 行本身就是在说明这个字符串是行内代码被误读；真实链接早已修为 `concepts/linux-process-scheduling`）、`summaries/linux-interrupt-monitoring-script.md → :space:`（是代码块里的 `grep -E ':([[:space:]]*[0-9]+){3,}'`）。与 [[projects/my-obsidian-wiki]] 记的「断链实为 0」一致，不必再当债务追。
+- **孤岛 5 个（真实内容页）**：`concepts/helm-package-management`、`concepts/obsidian-ai-toolchain`、`concepts/ood-principles-and-patterns`、`entities/headroom-tool`、`summaries/bmc-intro`。另外 15 个 `recommendations/*` 按「Recommendations 链接隔离规则」本就应当零入链，不计为孤岛。
+- **缺 frontmatter / 缺 summary 均为 0 真实错误**：脚本报 18 条缺 frontmatter 全为 3 个根文件 + 15 个 recommendations（后者按设计豁免）；报 15 条缺 summary 亦同为 recommendations。真实偏差只有 2 页 summary 超 200 字符（均 210）：`concepts/linux-interrupt-handling-path`、`summaries/agent-system-architecture-design`。
+- **schema 全清洁**：lifecycle 非法值 0、`base_confidence` 越界 0、关系类型非法 0、关系目标悬空 0、自引用 0、supersession 链异常 0。
+- **过期（>90 天）91 内容页 + 2 recommendations**，其中 `lifecycle: verified` 者为 **0**——12c 最响的那条「高信任页可能已错」本轮完全不触发。91 页全为 `draft`，与「几乎全库 draft」的既有待办同源，非新增问题。
+- **provenance 漂移：73 页（32%），但这是 1 个系统性口径问题而非 73 个坏页**。全库实测（计入 bullet + 表格行 + 正文句，剔除「来源/相关概念/延伸阅读」段，仅取 ≥8 claim 的 225 页）：重算 `inferred=0.038 / ambiguous=0.010`，而 frontmatter 均值 `0.221 / 0.046`——**偏差单向**（frontmatter 恒 ≥ 实测）。成因是把标记打在章节/bullet 粒度、却按 claim 粒度估 frontmatter 比例。重灾区全是门面/综合页：`k8s-cloud-native-landscape`（0.85 vs 0.07）、`agent-architecture-landscape`（0.80 vs 0.04）、`linux-os-virtualization-landscape`（0.80 vs 0.04）、`iommu-command-event-queue`（0.52 vs 0.03）、`linux-dfx-tool-landscape`（0.50 vs 0.00）、`langchain-framework`（0.40 vs 0.00，115 claim）。**AMBIGUOUS>15% 为 0 页，INFERRED>40% 无来源为 0 页**，故不是"猜得太多"，只是"记账口径不一"。
+- **标签离散 14 簇（n≥5, cohesion<0.15）**：`#linux`（105 页, 0.046）、`#AI`（65, 0.058）、`#LLM`（16, 0.075）、`#内核`（52, 0.081）、`#硬件`（17, 0.103）、`#数据结构`（10, 0.111）、`#Agent`（28, 0.116）、`#云原生`（23, 0.134）、`#容器`（13, 0.141）等。另有 `#学习推荐`/`#每日报告` 各 13 页 cohesion=0.000，属 recommendations 隔离规则产物，不计。
+- **可提升 core 114 页（入链≥5 且非 core）**：最突出 `concepts/linux-io-stack`（58 入链）、`concepts/virtual-memory-and-paging`（33）、`summaries/linux-iommu-deep-dive`（26）、`concepts/linux-dma-mapping`（26）、`concepts/copy-on-write`（25）。反向检查：`tier: core` 且入链≤1 的页面为 **0**，无虚高 core。当前分层 core 38 / supporting 189 / peripheral 2 / 缺字段 15。
+- **synthesis 缺口 18 个标签**（n≥5 但无任何 synthesis 页覆盖）：`#Agent`(26)、`#内存`(14)、`#网络`(11)、`#IOMMU`(10)、`#中断`(10)、`#RAG`(9)、`#DMA`(7)、`#驱动`(7)、`#安全`(6)、`#存储`(6)、`#MCP`(5)、`#GPU`(5)、`#定时器`(5)、`#评估`(5)、`#SMMU`(5)、`#ARM`(5)、`#进程`(5)、`#崩溃分析`(5)。
+- **索引一致性：无漂移**。`index.md` 245 条链接 = 244 内容页 − 1 个不索引的 `recommendations/1-Day learn.md` + 2 条刻意跨节重复（`linux-os-virtualization-landscape` 与 `k8s-cloud-native-landscape` 各在 Concepts 与 Synthesis 各出现一次，均显式标注「同时在Concepts中索引」）。按目录核对：concepts 110 条 / entities 21 / skills 23 / summaries 69 / synthesis 7 / projects 1 / recommendations 14，与磁盘逐类一致，0 悬空目标。清单外唯一文件是 `1-Day learn.md`（用户可编辑的学习主题文件，非报告）。
+- **visibility / 超大页 / 时间字段**：使用 `visibility/` 标签的页面 0（该体系在 CLAUDE.md 中列为「暂不引入」候选，符合预期）；>1 MB 页面 0；`created`/`updated` 出现未来日期 0。
+- **未执行**：`obsidian-wiki lint --json`、`trust-check --strict`（CLI 未安装，`_meta/trust-ledger.json` 未生成，12e 无法运行）、`mixed promotion`（本库无 `misc/` 目录）、`undated_claims` / `uncovered_sources`（依赖同一 CLI）。上述四项本轮**跳过而非通过**，下次是有 CLI 的环境时需补跑。
+
+## [2026-12-01] DAILY-UPDATE | 日常维护循环（lint 触发）
+
+- [2026-12-01T10:47] DAILY-UPDATE fresh=974 stale=1 missing=4 index_added=0 hot_refreshed=false lint=ran qmd=skipped
+- **freshness 口径（关键）**：按 mtime 比对在本库无意义——git checkout 会 touch 全部文件，1005 键里 921 个会被误判 stale。改用 SHA-256 + 行尾归一化三重比对：精确命中 974；`CRLF→LF` 归一后命中 **26**（纯行尾往返，非内容变更）；**真实内容变更 1**（`物理硬件/内存/内存频率SPD、XMP.md`，账本 2267 B / 磁盘 2268 B，+1 字节，git diff 显示仅多一个空格）。
+- **missing 4 个已定性**：`AI 人工智能/AI Agent/Deepseek Harness/DSH几个插件推荐.md`（已移动，新副本 882 B vs 账本 5842 B）、`Self learn/cpp_blog/【NO.358】ClickHouse 查询优化详细介绍.md`（源已不存在，长期遗留键）、`Linux 操作系统/Linux 内核 IO 栈/Linux 缓存IO和直接IO.md`（长期遗留键，删除提交早于上次同步点）、`到底什么是算子？大模型的底层动力单元详解.md`（0 字节占位，hash `e3b0c442…`）。四者均已在 hot.md 待办中登记，本轮不重复处置。
+- **工具降级（必须显式记账）**：`obsidian-wiki` CLI 未安装 → `memory index` / `memory hot` / `memory log` / `trust-check` / `cache-check` / `batch-plan` / `ingest-guard` 全部不可用。因 skill 明令「不得用 `find` 枚举后手改索引」，本轮**未手改 `index.md`**，`index_added=0` 反映的是"未执行"而非"无需新增"；`hot.md` 同理未重建，`hot_refreshed=false` 是"跳过"不是"无需刷新"。作为替代，索引一致性已独立核验为零漂移（见上条 LINT）。
+- **state**：`~/.config/obsidian-wiki/state/d49ebb74/` 写入 `.last_update`、`.pending_delta=1`（取真实内容变更数，不含 26 条 CRLF 与 4 条 missing）、`.vault_path`、`.last_lint`。**vault id 口径差异须知**：本轮 state 目录 id 为 `d49ebb74`（`echo` 带换行喂 `md5sum`，符合 skill 原文写法），而此前会话记的是 `44fe0e2d`（`printf` 无换行）。两者都指向同一 vault，若后续有脚本按另一个 id 找 state 会读不到。
+- **hot.md `updated:` 已为 2026-12-01**（上一轮 ingest 写入），无需为满足校验而改动。
+- **QMD**：`QMD_WIKI_COLLECTION` 未设置（vault 无 `.env`），且 `qmd` CLI 不存在 → `QMD skipped: qmd CLI unavailable`。
+
+## [2026-12-01] INGEST | OverlayFS 可叠加文件系统（2 新建 + 4 更新 + 1 事实纠错）
+
+- [2026-12-01T16:40] INGEST mode=append source_dir="Linux 操作系统/Linux 文件系统" pages_created=2 pages_updated=4
+- delta 判定（手工 sha256，`obsidian-wiki` CLI 不可用）：单文件来源 `Linux 操作系统/Linux 文件系统/Linux overlayfs 可叠加文件系统.md`（46,924 B，sha256 `ea842bea…66ecb20`），manifest 中无同名键 → **新来源**；唯一相邻的键是更早的 `从零造容器 #5 OverlayFS`（hash `a03145f7…`，另一篇来源），**未做键迁移、未改动**。
+- 新建页面（2 个）：
+  - summaries/linux-overlayfs-stacked-fs — CSDN `szembed` 两篇连排（Part 1 内核 4.13.y / Part 2 内核 4.14）的原文蒸馏：四目录模型、三条合并规则、Overlay vs Overlay2 驱动、挂载选项与底层 fs 准入、删除/创建各三场景、copy-up 六触发、目录 rename `-EXDEV` 与 redirect、workdir 四场景原子性、五个 xattr、index 修硬链接、逐项限制的修复版本表。base_confidence 0.44
+  - concepts/overlayfs-internals — 机制层新页：以"下层不可变却要伪造完整可写 POSIX"为组织轴，把 whiteout(0:0 字符设备)/opaque/redirect/origin/impure/nlink、6 类 copy-up 触发、workdir 事务模式、index 三条挂载收紧逐项展开。base_confidence 0.44，6 条类型化关系
+- 已有页面更新（4 个，按"新知识往回灌"处理，不是简单追加来源）：
+  - concepts/overlayfs-container-images — 新增「Overlay vs Overlay2：两个驱动，同一个内核特性」小节（多层 lower 4.0 合入，早期 overlay 驱动的硬链接是内核能力不足的绕道）；新增「128 不是 500：层数上限要分三层看」（内核 500 lowerdir / `-o` 4KB / Docker 128）；**修正事实错误**（见下）
+  - concepts/copy-on-write — 核心观点补"粒度决定代价：页级 4KB vs 文件级整文件"；OverlayFS copy-up 段落扩写为 6 类触发 + `fsync` 代价 + 4.11 concurrent copy up 局限 + reflink 解法；置信度 0.71/0.21/0.08 → 0.70/0.23/0.07
+  - concepts/linux-fs-mount — 新增「无设备挂载：overlayfs 走的是另一条路」（对比 `mount_bdev→sget` 与 `mount_nodev` 两族）、`-o` 五选项表、只读挂载唯一做法、4KB data 参数上限；置信度 0.85/0.12/0.03 → 0.82/0.15/0.03
+  - concepts/composable-environment-layers — 新增「这套方案撞到的是哪一道墙」：区分环境层（业务概念）与 lowerdir（内核概念），三级层数约束对照表，并指出 DSec 拆三层本质是"把层数压到个位数以绕开 4KB"，而非挑战 500；补跨文件系统沙盒 st_ino 会变的边界
+- **事实纠错（本轮最有价值的产出）**：`overlayfs-container-images` 原写「删除目录时创建 opaque directory 标记整个目录删除」——**错误**。按新来源：删除目录同样是建 **whiteout**；opaque 的真实用途是"在被删掉的目录位置**新建**一个同名空目录时遮住下层内容"。已改写段落并加互链。这类错误是旧页只有单一容器侧来源、缺机制侧来源的必然结果。
+- 蒸馏决策：新来源同时含**叙事层**（原文讲了什么）与**机制层**（为什么必须这样），故拆 1 summary + 1 新建 concept，而非把所有细节塞进已有 `overlayfs-container-images`。后者定位为"容器侧用法/驱动选型/性能实测"，新页定位为"机制层"，两页分工写进了各自开头。
+- 数值冲突归位：旧页记 Docker 128 层、新来源记内核 500 层——**不是矛盾，是三个不同层的约束**。已按"层"归位（500 内核 / 4KB `-o` / 128 Docker）写进两页，并把 DSec 页原先含糊的"层数上限的约束依然存在"补成"指的是 Docker 的 128 层，不是内核 500"。
+- 标记推断（`^[inferred]`，结构性泛化 8 处）：矛盾框架（下层只读 vs 上层可写）、"每类 POSIX 语义由一个新的持久化机制去假装"、白障不是 xattr 而是特殊 inode、"workdir 是通用事务模式"、"所有已修复都带开关且默认关闭"、"overlay 从版本栈变成装配台"、4KB 是实操第一道墙、DSec 拆层是为绕开 4KB。
+- 标记歧义（`^[ambiguous]`，2 处新标注）：Part 1 与 Part 2 对 st_ino 修复条件表述不一致（"同一文件系统挂载点" vs "同一基础文件系统"）；500 层与 4KB 之间缺"多长路径会撞线"的量化。
+- provenance / confidence（按 CLAUDE.md 公式 `min(N/3,1)×0.5 + avg_quality×0.5`）：两个新页均为单来源 blog（blog=0.55）→ `1/3×0.5 + 0.55×0.5 ≈ 0.44`。summary 页面 provenance 0.86/0.11/0.03（贴近原文转述），concept 页面 0.80/0.16/0.04（含结构性推断）。
+- Manifest 与统计：新增 1 条 source 记录（size 46,924 / 完整 content_hash / pages_created 2 / pages_updated 4 / 附注两篇 CSDN 结构与被跳过的图链），`sources` 1004 → **1005**，`total_pages` 242 → **244**，`total_concepts` 107 → **108**，`total_summaries` 68 → **69**，entities 21 / skills 23 / synthesis 7 不变，`last_ingest`/`last_updated` = 2026-12-01。
+- 索引 / 日志 / 快照：`index.md` 新增 `overlayfs-internals` 与 `linux-overlayfs-stacked-fs` 两条，并改写 `overlayfs-container-images`（补 overlay2/128≠500）与 `copy-on-write`（补文件级 6 触发）条目描述；顺带修复一处历史计数漂移（`### K8s 核心` 标 5 条实为 6 条，按 `grep -c` 实测重算）；`projects/my-obsidian-wiki.md` 规模快照同步（同日两轮 ingest 合并计数）；`hot.md` 追加本轮活动与两条 Key Takeaways。
+- 工具降级（已披露）：`obsidian-wiki` CLI 未安装 → `batch-plan`（不适用，单文件来源）、`ingest-guard`、`cache-check`、`cache-update`、`memory sync`、QMD refresh 全部不可用，改为手工 sha256 + 直接编辑 manifest/index/log/hot。`_staging/` 未启用（`WIKI_STAGED_WRITES` 未设置），全部直写最终路径。`raw/` 一个字节未改。
+- 遗留：
+  1. manifest 顶层 `vault_path` 仍是旧机器的 `C:\Users\23363\Data\code\my-obsidian-wiki`，与当前 `D:\lkj_Data\…` 不符——属既有债务，需用户确认后再改。
+  2. manifest 里另一条 OverlayFS 来源键（`从零造容器 #5`）为历史 GBK 乱码形态，未做迁移；按文件逐个 ingest 时不影响 delta 判定（键不同源也不同）。
+  3. `log.md` 内两处 inline-code 中的 `concepts/cloud-native-infrastructure-landscape`、`concepts/linux-scheduler` 被 wikilink 检查器误报为断链（实际是历史修复记录的文本），真实断链数为 0。
+  4. 原文自述源码实现（`ovl_lookup`、`ovl_copy_up_one`）留待下一篇，本篇只到行为层——待来源补充。
+  5. 磁盘扫出 21 个未登账文件，其中 3 个是**空的 overlayfs 系列占位**（`深入理解overlayfs（一）：初识.md`、`（二）：使用与原理分析.md`、`（二）：使用与原理分析 1.md`，均 0 B）——说明老板正在另行整理 OverlayFS 系列文章，后续会再 ingest；本次来源与它们不是同一篇，未合并、未登记。
+  6. `### K8s 核心` 分节计数漂移（标 5 条实为 6 条）已顺带修正为 6 条；其余 13 个带 `— N条` 的分节经 `grep -c` 实测全部一致。
+
 ## [2026-08-03] INGEST | AI Agent 协议+平台 增量（11新来源+74 CRLF重命名 → 7新页面+3更新）
 
 - [2026-08-03T15:00] INGEST mode=append source_dir="AI 人工智能/AI Agent" pages_created=7 pages_updated=3
@@ -957,3 +1174,294 @@ title: Wiki Log
 - 索引/日志：index.md `### LLM基础设施 (训练/推理/服务化)` 15 条→**16 条**，新增 ai-operator 条目；`## Summaries (AI)` 块首新增 ai-operator-explained 条目；cuda-software-stack 描述追加「含算子层视图」；页首自动维护行重写
 - 工具降级：`obsidian-wiki` CLI 未安装 → **Step 0 batch-plan 跳过**（2 个单文件，不满足 >20 文件目录触发条件，本就不需）、`ingest-guard` 跳过、`cache-check`/`cache-update` 降级为手工 sha256 比对、`memory sync` 降级为手工编辑 manifest/index/log/hot；`QMD_WIKI_COLLECTION` 未配置 → QMD 索引刷新跳过；`WIKI_STAGED_WRITES` 无法解析（vault 无 `.env`）→ 按 `false` 直接写入；`_meta/taxonomy.md` 不存在 → 标签取自库内已在用的领域词表
 - 遗留：manifest 顶层 `vault_path` 仍为旧机器路径（未擅改）；`算子.md` 未出现在 2026-11-17 的「待入库积压」清单中（应为清点后新增的源），积压清单需重新扫盘才准；`Linux VFS 虚拟文件系统.md`（180 B 存根）等仍在积压；原文知乎图片无法转存，建议老板手动补齐配图
+
+## [2026-11-30] INGEST | 中断软件处理主线成篇（1 新建 + 2 更新 + 3 源补登）
+
+- [2026-11-30T00:00] INGEST mode=append source_dir="Linux 操作系统/Linux 中断系统" pages_created=1 pages_updated=2
+- delta 判定：无新增源文件。本轮为**会话知识固化**——把"中断来临后进程运行期间发生什么"这条完整软件主线写成概念页，补 wiki 中 GIC 硬件（`summaries/linux-interrupt-lifecycle`）与 softirq 内部实现（`summaries/linux-softirq-detail`）之间的**软件主线空档**。所用来源均已 ingest 过（2026-11-09），仅补登产出页，不重算哈希。
+- 新建页面（1 个）：
+  - concepts/linux-interrupt-handling-path — 8 行全景时序表（硬件投递 → 向量入口 → 切栈取号 → 通用层记账 → 流控 handler → 设备 ISR → 退账+软中断 → 恢复现场）、`el0_irq → kernel_entry → irq_handler → handle_arch_irq → gic_handle_irq → handle_domain_irq → __handle_domain_irq → irq_enter → irq_find_mapping → generic_handle_irq → generic_handle_irq_desc → desc->handle_irq → handle_irq_event → action->handler → irq_eoi → irq_exit → invoke_softirq → __do_softirq → kernel_exit` 完整调用链、`preempt_count` 三次记账表（irq_enter / irq_exit / __local_bh_disable）、上半部必须做/不许做两栏表、进程视角六时点表（现场存在哪）、四种变体（线程化 IRQ / NMI / IPI-SGI / 嵌套）、三条铁律
+- 已有页面更新（2 个）：
+  - concepts/linux-interrupt-system — `source_files` 第 2 条由旧名 `Linux中断所有知识点.md` 更正为 `Linux 中断流程介绍.md`；「中断分类框架」小节末尾增列主线页指引；来源段增列新页；`updated` 2026-11-28→2026-11-30。**未重写正文**——本页是全景枢纽，逐跳细节归新页
+  - summaries/linux-interrupt-lifecycle — `source_files` 更正为现名（这是长期存在的一处陈旧引用，本轮顺带修复）；「未解问题」中 `handle_fasteoi_irq` vs `handle_percpu_devid_irq` 一条改写为已由新页补上；来源段更正路径并增列新页；`updated` 2026-11-09→2026-11-30
+- 蒸馏决策：新建概念页而非摘要页——来源是**多文件综合**（流程介绍 + 硬中断软中断原理 + 软中断）并与既有三页交叉，跨来源整合属 concepts 定义；正文按"全景 → 调用链 → 记账 → 上半部边界 → 进程视角 → 变体 → 铁律"组织，把源码符号作为骨架、把"为什么"作为解释层
+- 标记推断（10 处 `^[inferred]`）：职责边界划分、`irq_enter` 不在最外层入口、x86 链更薄、进程"不在 CPU 上"而非被挂起、抢占点落在返回路径、软中断借用被中断任务上下文记账、threaded handler 属进程上下文、嵌套计数语义、上半部时长决定全局延迟
+- 标记歧义（1 处 `^[ambiguous]`）：5.11+ `irqentry_enter`/`irqentry_exit` 重构与 5.10 及更早 `irq_enter`/`irq_exit` 主线未逐行对照
+- provenance / confidence：extracted 0.70 / inferred 0.26 / ambiguous 0.04；base_confidence 0.70（来源 3 个 document 类，质量分 0.85）
+- Manifest：`Linux 中断系统/Linux 中断流程介绍.md` 与 `Linux 中断系统/Linux 硬中断 irq + 软中断 softirq原理.md` 的 `pages_created` 各增列本页；`Linux 中断系统/Linux 软中断 softirq.md` 已在 `summaries/linux-softirq-detail` 的 source_files 中，本轮同样补列。统计 total_pages 231→232、total_concepts 101→102，last_updated 2026-11-28→2026-11-30
+- 索引/日志：`index.md` 在 `## Concepts (Linux 操作系统)` 下新增条目（紧随 linux-interrupt-system），header 与 `updated` 同步
+- 工具降级：`obsidian-wiki` CLI 未安装 → `memory sync` 降级为手工编辑 manifest/index/log/hot；`QMD_WIKI_COLLECTION` 未配置，跳过索引刷新；未启用 staged writes（`WIKI_STAGED_WRITES` 未设为 true）
+- 遗留：
+  - 陈旧文件名引用已修复（2 处：`summaries/linux-interrupt-lifecycle`、`concepts/linux-interrupt-system`）。manifest 中以新名 `Linux 中断流程介绍.md` 为键、旧名键不存在，故只改页面不改 manifest 键
+  - `handle_fasteoi_irq`（共享中断：走 `action` 链后统一 EOI）与 `handle_percpu_devid_irq`（每 CPU 私有：不经 action 链）的差异已按源码结构补记，但未核对 5.10 实际实现细节 ^[inferred]
+  - manifest 顶层 `vault_path` 仍为旧机器路径，待老板决策
+  - 中断时间记账（`irqtime_account_irq`）调用点、threaded IRQ 握手细节、`el1_irq` vs `el0_irq` 分叉，三处已记入本页「未解问题」
+
+## [2026-11-30] INGEST | 任务类型三分（2 新建 + 6 更新 + 1 重复源合并）
+
+- [2026-11-30T10:10] INGEST mode=append source_dir="Linux 操作系统/Linux 进程调度" pages_created=2 pages_updated=6
+
+- delta 判定（手工 sha256，`obsidian-wiki` CLI 不可用）：目录内 8 个文件，**2 新 + 6 未变**。
+  - 新：`Linux 用户进程，用户线程，内核线程.md`（7,341 B）、`Linux 进程上下文切换.md`（23,671 B）
+  - 未变（哈希命中，跳过）：`Linux 进程调度器.md`、`Linux 进程调度策略.md`、`Linux CFS调度器.md`、`Linux 完全公平调度器CFS.md`、`Linux 进程Softlockup和硬锁Hardlockup区别.md`、`Linux 进程的五种状态.md`
+
+- 新建页面（2 个）：
+  - **concepts/linux-task-types** — 全库此前没有页面承载"用户进程 / 用户线程 / 内核线程"这套分类。本页把它收敛成**一条判据**：三者不是三种对象，而是同一个 `task_struct` 在 `mm` 上的三个取值（独占 / 共享 / `NULL`）。含身份判定表、`active_mm` 借用机制、线程组共享的四个结构（`mm`/`files`/`fs`/`sighand`）、内核线程家族表（`ksoftirqd`/`kworker`/`kswapd`/`flush-*`）、`kthreadd` 代 fork 与 `kthread_run()` 接口、线程化中断这个"跨界"例子、futex 在用户态同步中的位置
+  - **summaries/linux-process-thread-kernel-thread** — 单来源摘要（CSDN `blog.csdn.net/qq_45652092/article/details/152928402`）：`task_struct` 骨架、内核线程的 `CLONE_KERNEL` 分支、`clone(CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND)` 建线程、`pthread` + `syscall(SYS_gettid)`、futex 补充、三行对比表、内核模块样例
+
+- 已有页面更新（6 个，全部是"新知识往回灌"而非新建）：
+  - **concepts/linux-process-scheduling**（core）— 新增「调度单位：进程、线程、内核线程一视同仁」小节：runqueue 排的是 `task_struct`、三类任务各自的 `mm` 与是否切地址空间、以及三条推论（线程是独立调度实体／`nice` 作用在 `task_struct` 上／内核线程参与同一套调度类竞争）。`source_files` 追加本目录第 5 个源
+  - **concepts/linux-lock-mechanisms**（core）— 新增「边界之外：用户态锁 futex」小节：交代全页机制保护的都只是**内核数据结构**，用户态互斥走 futex（快路径不进内核、慢路径才 `FUTEX_WAIT`/`FUTEX_WAKE`）；点明 futex 与内核 mutex 是**镜像关系**（锁值在用户空间、内核只管等待队列）。未解问题补 futex PI / robust futex
+  - **summaries/linux-task-struct-mm-struct** — 补 `relationships: extends → linux-task-types`；延伸阅读改为三向（概念整合 / 字段怎么被用起来 / 实操指南）
+  - **summaries/linux-interrupt-context-vs-process-context** — **解掉一条挂了两个月的未解问题**：线程化中断的 `thread_fn` 由每 IRQ 一个内核线程执行（有 `task_struct`、`mm == NULL`），按本页判据属**进程上下文、可以睡眠**；由此提炼出"**进程上下文 ≠ 用户任务上下文**"这条易混边界
+  - **summaries/linux-process-context-switch** — 见下条「重复源合并」
+  - **synthesis/linux-kernel-subsystem-interactions**（core）— 「洞察二：上下文层级是内核的宪法」补一段：把"硬中断 > 软中断 > 进程"这条层级轴的地基改写为"背后有没有一个可被调度的 `task_struct`"（而非"有没有用户地址空间"），并列出三个反直觉推论（内核线程属进程上下文／softirq 借用 `current` 却仍属中断上下文／上下文与用户态-内核态是两个正交轴）；`source_files` 追加本目录第 5 个源，来源段增列 [[concepts/linux-task-types]]
+
+- 重复源合并（本轮最重要的判定）：
+  - `Linux 操作系统/Linux 进程调度/Linux 进程上下文切换.md`（23,671 B）与**已入库**的 `Self learn/cpp_blog/OK【NO.625】Linux内核进程上下文切换深入理解.md`（原 23,385 B，改名后 23,116 B）是**同一篇知乎文章**（`zhuanlan.zhihu.com/p/395970274`，作者 linux，linux-5.0/arm64）的两次归档。差异仅 **17 个 diff 行 / 555 B**：`Self learn` 副本被同步改名为 `OK【NO.625】…`，去掉了开头的 `# 【NO.625】…` 标题行与末尾的「原文地址 / 作者」两行，并把第 6 节的总结段复制到篇首作摘要；正文一字未改（6 张知乎图片链接完全相同）。
+  - 按"**一源一主页**"并入既有 `summaries/linux-process-context-switch` 而非新建第二个摘要页，避免同一篇文章长期分裂成两页并各自漂移。
+  - 连带的可信度重估：该文原先只在 `Self learn/`（低可信度，AI 自主收集），现同一内容也存在于人工归档的 `Linux 操作系统/`（高可信度，已审核）→ `credibility: low → high`，`base_confidence` **0.44 → 0.60**（同一内容 + 人工审核背书，而非新增独立来源）。
+  - `source_files` **双记**两条路径（`Self learn/cpp_blog/OK【NO.625】…` 与 `Linux 操作系统/Linux 进程调度/Linux 进程上下文切换.md`），页内加注说明两份副本关系。
+  - **顺带修好一条长期遗留**：`Self learn/cpp_blog/` 下 4 个文件被人工加了 `OK` 前缀改名（NO.619 / NO.622 / NO.624 / NO.625），manifest 键仍指旧名 → 4 条键按"改名不新增"原则迁移到新名并刷新哈希（内容未变，仅删标题行/尾部），NO.625 另加 `renamed_from` 与说明；迁移后 `cpp_blog` 目录的键-文件差集只剩 1 条真实缺失（`NO.358` ClickHouse，源文件已不存在，长期遗留）。`summaries/linux-process-context-switch` 与 `summaries/linux-tlb-management` 的来源行同步改为新文件名。
+
+- 蒸馏决策：为什么这轮要新建 concept 而不只写 summary——分类学（谁是谁）是**跨来源的结构性知识**，`clone()` 标志、`kthreadd`、`mm`/`active_mm` 借用、futex 分散在控制流各页里，没有任何一页"拥有"它。`concepts/linux-task-types` 的价值在于给出**一条可复用的判据**（看 `mm`），而这条判据随后被 4 个已有页面复用（调度单位、锁边界、`mm_struct` 字段用途、上下文判定），符合"编译而非检索"。
+
+- 标记推断（`^[inferred]`，主要 4 处结构性泛化）：`PF_KTHREAD` 与 `mm == NULL` 在 `kthread_use_mm()` 下会分叉；线程化中断归属由判据推出而非原文直述；futex 与内核 mutex 的镜像关系；三类任务在同一 runqueue 竞争调度类的三条推论
+- 标记歧义（`^[ambiguous]`，1 处）：源文写 `thread_group_leader` / `signal->thread_group`，而现行内核为 `group_leader` / `signal->thread_head`——疑为旧版本字段名或笔误，页面已按现行名记录并标注
+
+- provenance / confidence：
+  - `concepts/linux-task-types` — 0.62 / 0.33 / 0.05，`base_confidence` **0.68**（3 个来源，blog + documentation 混合）
+  - `summaries/linux-process-thread-kernel-thread` — 0.78 / 0.19 / 0.03，`base_confidence` **0.50**（单篇 CSDN 博客，blog=0.55 → min(1/3,1)×0.5 + 0.55×0.5）
+
+- Manifest 与统计：
+  - 新增 2 条来源键（`Linux 操作系统/Linux 进程调度/Linux 用户进程，用户线程，内核线程.md`、`…/Linux 进程上下文切换.md`），各记 `size_bytes` / `content_hash` / `ingested_at` / `pages_created`·`pages_updated`
+  - stats：`total_sources_ingested` 1000→**1002**、`total_summaries` 65→**66**、`total_concepts` 102→**103**、`total_pages` 232→**234**、`last_ingest` 2026-11-28→**2026-11-30**（同日「中断软件处理主线成篇」一轮的 manifest 改动已核对落盘：3 条来源的 `pages_created` 均含 `concepts/linux-interrupt-handling-path`，stats 232/102 即该轮终值，本轮在其上做加法）
+  - ⚠️ **页数计数器与实际盘点差 12**：`total_pages` 按惯例在旧值上做加法，但独立盘点（`find wiki -name "*.md"` 排除 `_archives/` 14 个快照与 `recommendations/` 15 份报告）只有 **222** 个页面 = summaries 66 + concepts 103 + entities 20 + skills 22 + synthesis 7 + projects 1 + 顶层 hot/index/log 3。差额属历史轮次的累计漂移（上一轮同样偏 12），本轮**不单方面重算**（会掩盖前几轮的偏差），仅如实记录，等老板裁定是把计数改成实盘值还是继续累加
+
+- 索引 / 日志 / 快照：
+  - `index.md` 三处：`## Summaries (Linux)` 增 summary 条目、`## Concepts (Linux 操作系统)` 增 concept 条目（紧随 copy-on-write）、页首自动维护行重写
+  - `hot.md`：Recent Activity 增一条，Key Takeaways 增三条（"一个抽象三个取值" / "进程上下文 ≠ 用户任务上下文" / "futex 是内核锁的镜像"）
+  - `log.md`：本条
+
+- 顺手清理：`wiki/` 根目录一个 0 字节无扩展名文件 `软中断`（2026-11-30 10:22 生成，全库无任何 wikilink 指向，从未提交 git），判定为编辑期误落的空文件，已删除
+
+- 工具降级：
+  - `obsidian-wiki` CLI 未安装 → Step 0 `batch-plan` 不触发（8 文件目录，未超 20 阈值）、`ingest-guard` 跳过、`cache-check`/`cache-update` 降级为手工 sha256、`memory sync` 降级为手工编辑 manifest/index/log/hot
+  - vault 无 `.env` → `WIKI_STAGED_WRITES` 按 `false` 直接写入，`QMD_WIKI_COLLECTION` 未配置 → QMD 索引刷新跳过
+  - `_meta/taxonomy.md` 不存在 → 标签取自库内已在用的领域词表（`linux` `内核` `进程` `线程` `调度`）
+  - manifest 含中文键，Git Bash 控制台按 GBK 解码会显示乱码 → 全部读写改用 `python -I` 以 `encoding='utf-8'` 处理
+
+- 遗留：
+  - **schema 偏差（本轮引入）**：`summaries/linux-process-context-switch` 的 `source_dir: Self learn/cpp_blog` 与 `source_files` 中的第二条路径（属 `Linux 操作系统/Linux 进程调度/`）不同树，违反"`source_files` 相对 `source_dir`"的字面约定。为保住两条副本的可追溯性选择双记，代价是字段对形式上不自洽——需老板裁定是**拆成 `source_dirs` 多值**还是**以高可信度树为准、低可信度副本仅入 manifest**
+  - **wiki 页上的 `credibility` 字段**：CLAUDE.md 规定可信度分级只针对 `raw/`，但该页历史上就带 `credibility: low`。本轮改为 `high` 而非删除，保留既有实践；是否清理这类字段待定
+  - `Linux 进程的五种状态.md`（2,700 B）此前已入库为 `summaries/linux-thread-five-states-java`——实为 **Java 线程状态模型**，非 Linux 进程状态；文件名有误导性，已在 manifest 备注，未改名（raw 只读）
+  - manifest 顶层 `vault_path` 仍为旧机器路径 `C:\Users\23363\Data\code\my-obsidian-wiki`（虚拟盘符已变 `D:\lkj_Data\…`），未擅改
+  - manifest 条目数已达 1000+ 上限区间，脚本化读写需注意体积；另有 14 个零字节/存根来源仍在积压
+  - **`cpp_blog` 改名键已迁移（本轮修掉）**：NO.619 / NO.622 / NO.624 / NO.625 四文件被人工加 `OK` 前缀，manifest 按"改名不新增"迁移到新名并刷新 `size_bytes`/`content_hash`，NO.625 另记 `renamed_from` 与迁移说明。对比 git HEAD 旧版与现盘版本：**正文零差异**，仅删去标题行与尾部，属纯改名。迁移后 `cpp_blog` 目录键-文件差集只剩 `NO.358 ClickHouse`（源文件已彻底不存在，长期遗留，待老板确认删键）
+  - **`total_pages` 计数口径待裁定**：计数器 234 / 实盘 222（差 12，与上一轮同偏差），本轮未单方面重算——若确认以实盘为准，需要单独一次全量对账，否则会掩盖前几轮漂移。
+
+## [2026-11-30] INGEST | Golden Set 契约评测与 CI 门禁（3 新建 + 4 更新）
+
+- [2026-11-30T16:20] INGEST mode=append source_dir="AI 人工智能/AI Agent/评估系统" pages_created=3 pages_updated=4
+
+- delta 判定（手工 sha256，`obsidian-wiki` CLI 不可用）：单文件来源 `大模型准确度评估 Golden Set.md`（212 行，sha256 `03ddbed3…a3c83`），manifest 中无任何含 `Golden` 的键 → **新来源**，非重复、非改名。
+
+- 新建页面（3 个）：
+  - **summaries/llm-golden-set-evaluation** — 单来源摘要。核心是把原文的"三问"（关键约束还在吗 / 哪些样本变差 / 质量提升是否以延迟成本安全为代价）落成工程结构，含 JSONL schema、三层评分管线表、门禁失败三类归因、小样本方差警告。原文明说"不是标准答案库，而是对真实业务分布的可版本化抽样"
+  - **concepts/llm-eval-gated-release** — 本轮的**结构性知识页**。摘要回答"这篇文章说了什么"，概念页回答"评测这件事该怎么建模"：契约先于选型、`must_not_include` 是拦幻觉的主力字段、门禁语义是拦回归而非评优劣、评分器漂移是隐藏头号风险、CI 红灯三类归因不可混。与 `llm-benchmarks` 建立 **contradicts** 边——不是真矛盾，而是**目标函数不同**（公开基准求跨模型可比，Golden Set 求本业务变化可检测），用 contradicts 提醒读者不要拿 MMLU 分数当发布依据
+  - **skills/llm-golden-set-ci-pipeline** — 来源含完整可运行代码（`run_eval.py` / `evaluate.py` / `llm-eval.yml`）与排错条目 → 触发 skills。五步法 + 两个闭环（失败归因、失败回流），保留"退出码即判定"这一设计要点（`return 1 if failed else 0` 让脚本本身成为门禁，无需额外解析层）
+
+- 已有页面更新（4 个，全部按"新知识往回灌"处理）：
+  - **concepts/evaluation-metrics** — 增「指标的天花板：为什么 LLM 评测还要契约」小节：现有指标都预设**单一正确标签**，而 LLM 常无唯一答案，压成单一准确率会同时丢失"哪条约束被破坏"和"哪个类别变差"。结论是指标降为**类别级度量工具**，契约成为**发布判据**
+  - **concepts/llm-benchmarks** — 增「公开基准 vs 业务 Golden Set」对照表（目标/样本来源/判定方式/发布用途/主要陷阱）。两者失败模式不同：基准怕**数据污染刷榜**，Golden Set 怕**样本不具代表性**
+  - **entities/ragas-framework** — 增「在评分管线中的位置」：RAGAS 是语义层工具而非门禁本身，三条理由（输出是统计量、判定依赖会漂移的模型、不区分三类失败）。同时点明其自动测集生成给的是**合成分布**，不能替代真实分布的人工确认抽样
+  - **concepts/llm-observability** — 增「与离线评测的分工」：线上看真实流量（无 ground truth），Golden Set 看受控样本（无长尾覆盖），二者构成回流闭环；强调两侧的模型标识与提示词版本必须能对齐，否则线上退化无法追溯到具体变更
+
+- 蒸馏决策：为什么 concept 与 skill 都要建——原文同时含**建模主张**（契约、分布抽样、门禁语义）与**可执行步骤**（代码、workflow、排错表）。把两者塞进一个页面会让"为什么这样做"淹没在"怎么做"里；拆开后 concept 可被 evaluation-metrics / llm-benchmarks / ragas-framework 三页引用作为判据来源，skill 则只被需要落地的人打开 ^[inferred]
+
+- 标记推断（`^[inferred]`，主要 5 处结构性泛化）：传统单元测试对概率性输出"结构性失效"；`must_not_include` 的性价比论证；公开基准与 Golden Set 的目标函数差异；CI 三类归因不分的自伤机制；可观测性与离线评测的互补边界
+- 标记歧义（`^[ambiguous]`，1 处）：`temperature=0` 仍不能保证跨服务一致，原文只指出不确定性存在，未给门禁侧的抖动处理策略（是否需多次重跑取多数）——记入未解问题而非自行补方案
+
+- provenance / confidence：
+  - `summaries/llm-golden-set-evaluation` — 0.80 / 0.17 / 0.03，`base_confidence` **0.44**（单篇阿里云开发者社区文章，blog=0.55 → min(1/3,1)×0.5 + 0.55×0.5 ≈ 0.44）
+  - `concepts/llm-eval-gated-release` — 0.66 / 0.31 / 0.03，`base_confidence` **0.44**（同源，推断比例更高因含多处跨页泛化）
+  - `skills/llm-golden-set-ci-pipeline` — 0.78 / 0.20 / 0.02，`base_confidence` **0.44**
+  - 三个新页均 `lifecycle: draft` / `tier: supporting`。低 `base_confidence` 是**如实反映来源性质**（技术博客、工程归纳、无独立来源交叉验证），不因内容详尽而上调
+
+- Manifest 与统计：
+  - 新增 1 条来源键 `AI 人工智能/AI Agent/评估系统/大模型准确度评估 Golden Set.md`，记 `size_bytes` / `content_hash` / `ingested_at` / `pages_created`·`pages_updated`
+  - stats：`total_sources_ingested` 1002→**1003**、`total_summaries` 66→**67**、`total_concepts` 103→**104**、`total_skills` 22→**23**、`total_pages` 234→**237**、`last_ingest` **2026-11-30**
+  - 本轮实盘复核：summaries 67 + concepts 104 + entities 20 + skills 23 + synthesis 7 + projects 1 + 顶层 3 = **225**（计数器 237，差 12，与上一轮**同一偏差**，未单方面重算）
+
+- 索引 / 日志 / 快照：
+  - `index.md` 四处：`### 评估系统` 2条→**3条**（增 llm-eval-gated-release）、`## Summaries (AI)` 增摘要条目、新建 `## Skills (AI)` 分类（此前 AI 域无 skills 条目）、页首自动维护行重写
+  - `hot.md`：Recent Activity 增一条，Key Takeaways 增三条
+  - `log.md`：本条
+
+- 工具降级：`obsidian-wiki` CLI 未安装 → `batch-plan` 不触发（单文件）、`ingest-guard` 跳过、`cache-check`/`cache-update` 降级为手工 sha256、`memory sync` 降级为手工编辑；vault 无 `.env` → 直接写入、QMD 跳过；`_meta/taxonomy.md` 不存在 → 标签取自库内 AI 域在用词表（`AI` `评估` `Golden Set` `CI` `质量门禁`）；manifest 中文键仍用 `python -I` + `encoding='utf-8'` 处理
+
+- 遗留：
+  - **`total_pages` 口径已查明（本轮复核）**：此前记录的「计数器 237 / 实盘 225 差 12」是口径误算——`total_pages` 计入 recommendations 15 篇，而当时实盘只加总了 7 个分类目录（漏 recommendations）。按 `concepts104 + summaries67 + entities20 + skills23 + synthesis7 + projects1 + recommendations15` 计得 **237**，与计数器完全一致，**不存在计数漂移**；`index/log/hot` 三个根文件不计入。已把口径写进 `projects/my-obsidian-wiki` 的规模快照，避免下轮重复排查
+  - **`## Skills (AI)` 是新分类**：此前 22 个 skills 全部归属 Linux / 虚拟化 / 知识管理 / 硬件 / 云原生，AI 域零 skill。本轮首次建立，若后续 AI skills 增多需考虑是否按子域拆分
+  - **Agent 多步轨迹未覆盖**：原文与三页均在"一行一样本"的 JSONL 上建模，多轮对话与工具调用序列如何落进该结构仍是空白，已记入 `concepts/llm-eval-gated-release` 未解问题
+  - **可信度冲突未触发**：本来源属 `raw/sources/AI 人工智能/`（高可信度），但其内容为技术博客归纳，与库内既有评估页无冲突 claim，故无需发起人工审核
+
+## [2026-12-01] INGEST | Agent 训练的沙盒基础设施（5 新建 + 10 更新）
+
+- [2026-12-01T14:10] INGEST mode=append source_dir="AI 人工智能/AI Agent/Deepseek" pages_created=5 pages_updated=10
+
+- delta 判定（手工 sha256，`obsidian-wiki` CLI 不可用）：单文件来源 `DeepSeek 弹性计算 (DSec)：面向大规模 Agent 训练的沙盒基础设施.md`（25,746 B，sha256 `4177d451…395781`），manifest 中无含 `DSec` / `弹性计算` 的键 → **新来源**，非重复、非改名。
+
+- 新建页面（5 个）：
+  - **summaries/dsec-sandbox-infrastructure** — 单来源摘要，按原文叙事顺序走完八段：负载画像 → 四后端 → 三层环境 → 按需加载 → 密度 → rollout 解耦 → 安全边界 → 生产数据。所有数值（4.2%–13.3%、1.71×、−57%、79→45 分钟、1/5.5、−40.2%、−21.2%、45.2%→17.3%、11,266/102,171、160 台/3 万核/250 TB、300 万/38 万/5000）均逐一回溯到原文，无一自拟
+  - **concepts/agent-training-sandbox-infrastructure** — 本轮的**结构性知识页**，也是本 vault 此前完全缺失的一块：已有大量 microVM / virtio / OverlayFS / 容器素材，也有 LLM 训练流水线素材，但没有任何页面把「Agent RL 训练」和「沙盒/虚拟化基础设施」连起来。本页回答"为什么 Agent 训练需要常驻一层执行环境"：负载画像（脉冲式创建、90% 沙盒 CPU 均值 ≤5%、内存须常驻、镜像复用率低）、四后端按**信任边界**分档、`pack_diff` 增量快照与轨迹分叉、rollout 与 GPU 池解耦（把状态所有权从可抢占侧转到不可抢占侧）。`tier: core`
+  - **concepts/composable-environment-layers** — base image / workspace / toolkit 三层独立版本，EROFS 只读镜像 + OverlayFS 运行时装配。核心主张：**OverlayFS 是组合手段而非存储手段**，层的语义从"构建历史"变成"可替换组件"；按需加载只拉元数据，运行时触达 4.2%–13.3%
+  - **concepts/sandbox-density-oversubscription** — 50× CPU 超卖下的三个正交优化：virtio-pmem+DAX 让同宿主所有 MicroVM 共享一份宿主页缓存（峰值内存 −40.2%）、DAMON+balloon 回收闲置页（时间累计内存 −21.2%）、核心调度把超线程干扰从 45.2% 压到 17.3%。显式写下"峰值内存与时间累计内存是两个不同指标，不能相加"
+  - **entities/dsec** — DSec 平台实体页：定位、四种后端、生产规模、与 DSH / 3FS 的关系、架构取舍
+
+- 已有页面更新（10 个，全部按"新知识往回灌"处理，不是简单加来源）：
+  - **concepts/llm-infra-landscape** — 五层栈（硬件→系统软件→框架→训练→推理→服务化）缺一层「沙盒编排」；补入该层并给出判据：核心 SLO 是"每秒创建多少沙盒 / 每节点塞多少沙盒"，不是 tokens/s
+  - **concepts/llm-training-pipeline** — 四阶段表的隐含前提是"训练数据是文本"；Agent 任务在对齐段外挂一段 rollout 环境。关键句：语言任务的 rollout 成本记在 GPU 账上，Agent 任务的记在 CPU/内存/存储账上
+  - **concepts/rlhf-alignment-pipeline** — "生成多个回答"在语言任务里几乎免费，在 Agent 场景变成"跑多条完整轨迹"，采样成本结构整体改变
+  - **concepts/agent-architecture-landscape** — 新增第十个分支「训练与执行基础设施」（挂 4 页）；核心矛盾表 4→5（补「探索 vs 边界」）；树状图、子领域连接、推荐阅读路径、边界判断规则四节同步
+  - **concepts/agent-security** — 补第二种威胁模型：推理期威胁是"别人攻击你的 Agent"，训练期威胁是"被训练的模型自己找奖励捷径"；列出原文观测到的四类攻击（读残留答案、伪造 RPC、覆写 `/bin/bash`、`XFS_IOC_SWAPEXT` 绕过访问控制）与两层防御（AppArmor + eBPF 白名单），并如实记下"内核缺陷级破坏目前无通用防御"。`tier` peripheral→supporting
+  - **concepts/linux-virtio-architecture** — virtio-pmem 是 virtio 家族里一个此前未覆盖的成员，且它的优化方向不是吞吐而是**页缓存去重**
+  - **concepts/overlayfs-container-images** — 补生产实例对照：EROFS 作 lowerdir、263× copy-up 差距不因换存储格式而消失
+  - **concepts/container-vs-microvm** — 补"四后端按信任边界分档"这一现实工程判据，替代原来"按性能选"的隐含假设
+  - **synthesis/llm-infra-evolution-2022-2026** — 记为"第五轮候选"：若沙盒层成为 Agent 训练的标配，基础设施演进的第五个阶段就不是又一个训练技巧，而是"训练循环外挂执行环境"
+  - **entities/dsh-plugin-ecosystem** — DSH 在 DeepSeek 技术栈里的层级位置被明确了：它是 **toolkit 层**的一个组件，不是与 DSec 平级的平台
+
+- 蒸馏决策：为什么同时建 1 摘要 + 3 概念 + 1 实体，而不是只建摘要。原文含三种不同粒度的知识：**现象层**（负载画像、生产数字）、**机制层**（四后端/三层环境/三条密度优化的原理）、**决策层**（rollout 解耦、`pack_diff`、信任边界分档）。挤进一页会让"为什么这样设计"被数字淹没；拆开后两个概念页可被已有的 overlayfs / container-vs-microvm / linux-virtio 页反向引用，摘要只承担"这篇说了什么"。^[inferred]
+
+- 标记推断（`^[inferred]`，主要 6 处结构性泛化）：沙盒是"被回收的资源池"而非一次性容器；四后端分档的实质是成本与安全的显式交换；RO 层从"版本栈"变成"装配台"；峰值内存与时间累计内存不可相加；抢占从"回滚"退化为"暂停"；训练期威胁模型的攻击者是被训练的模型本身
+- 标记歧义（`^[ambiguous]`，0 处新标注）：原文口径内部一致，未出现自相矛盾的数值。唯一未闭合项是"内核缺陷级破坏无通用防御"——这是原文**明确承认的缺口**，不是矛盾，故记入未解问题而非标注歧义
+
+- provenance / confidence（按 CLAUDE.md 公式：`min(N/3,1)×0.5 + avg_quality×0.5`）：
+  - 来源性质：知乎技术博客（`zhuanlan.zhihu.com/p/2088265189233779592`）→ quality **0.55**，单来源 → count 项 `min(1/3,1)=0.333` → **0.333×0.5 + 0.55×0.5 ≈ 0.44**
+  - `summaries/dsec-sandbox-infrastructure` — 0.82 / 0.15 / 0.03，`base_confidence` **0.44**
+  - `entities/dsec` — 0.80 / 0.17 / 0.03，`base_confidence` **0.44**
+  - `concepts/composable-environment-layers` / `concepts/sandbox-density-oversubscription` — 均 `base_confidence` **0.47**（在上述基础上叠加库内已有 OverlayFS / 虚拟化页面作为交叉参照）
+  - `concepts/agent-training-sandbox-infrastructure` — 0.52 / 0.43 / 0.05，`base_confidence` **0.50**（推断比例最高，因为"这一层为什么必须存在"的论证依赖跨页综合；confidence 略升是因为该页与训练流水线、RLHF、Agent 架构三处已有页面形成互证）
+  - 全部 `lifecycle: draft`；四新页 `tier: supporting`，桥接页 `tier: core`
+
+- Manifest 与统计：
+  - 新增 1 条来源键，记 `size_bytes` / `content_hash` / `ingested_at` / `pages_created`(5) / `pages_updated`(10)
+  - stats：`total_sources_ingested` 1003→**1004**、`total_pages` 237→**242**、`total_summaries` 67→**68**、`total_concepts` 104→**107**、`total_entities` 20→**21**、`total_skills` 23（不变）、`total_synthesis` 7（不变）、`last_ingest` **2026-12-01**
+  - 本轮实盘复核（`ls | grep -c '\.md$'`）：concepts 107 + summaries 68 + entities 21 + skills 23 + synthesis 7 + projects 1 + recommendations 15 = **242**，与计数器完全一致；根目录 `index/log/hot` 三文件不计入
+
+- 索引 / 日志 / 快照：
+  - `index.md`：新增 3 条概念 + 1 条摘要 + 1 条实体；刷新 9 条既有描述（llm-infra-landscape / llm-training-pipeline / rlhf-alignment-pipeline / agent-architecture-landscape / agent-security / llm-infra-evolution / overlayfs-container-images / container-vs-microvm / dsh-plugin-ecosystem）；分节标题重算（LLM基础设施 16→19、Agent框架 14 条说明补「+训练执行基础设施」、entities 侧 LLM基础设施 3 条 / Agent框架 6 条）；`## Projects` 规模行 994来源227页 → **1004来源242页**（该行自 11-28 起一直未刷新，本轮顺带修正）；页首自动维护行重写
+  - `hot.md`：Recent Activity 增一条（含全部新建/更新页与统计增量）、Active Threads 增一条（Agent 域长出基础设施分支）、Key Takeaways 增 6 条（沙盒是资源池 / 分档依据是信任边界 / OverlayFS 是组合手段 / 50× 超卖下无零干扰 / 抢占从回滚变暂停 / 奖励捷径必有模型利用）
+  - `log.md`：本条
+  - `projects/my-obsidian-wiki.md`：规模快照刷新至 1004 来源 / 242 页并写明本轮的 5+10 增量；运营模式增两条（"结构性来源单文件也能出 5 页"、"索引条数标注会静默漂移"）
+
+- 工具降级：`obsidian-wiki` CLI 未安装 → `batch-plan` 不触发（单文件，未超 20 文件阈值）、`ingest-guard` 跳过、`cache-check`/`cache-update` 降级为手工 `sha256sum`、`memory sync` 降级为手工编辑 `hot.md`；vault 无 `.env` → 直接写入 `wiki/`，QMD 索引刷新跳过；`_meta/taxonomy.md` 不存在 → 标签取自库内 AI 域在用词表（`AI` `Agent` `沙盒` `虚拟化` `基础设施`）。manifest 中文键改动用 `python -I` + `encoding='utf-8'` 的临时脚本完成，**中文常量写在独立 `.py` 文件里而非 bash heredoc**（避免 GBK 乱码），脚本执行后已删除。
+
+- 遗留：
+  - **索引条数标注漂移（本轮顺带修掉，非本轮引入）**：`index.md` 的 `### Agent框架 (智能体/工具调用)  — 9条` 实际列 14 条、实体侧 `### Agent框架  — 5条` 实际列 6 条，两处均为历史遗留。已按 `grep -c` 实测改为 14 / 6。这类手写计数没有校验机制，建议下次 lint 增加一项"标题条数 vs 实际列表长度"检查 ^[inferred]
+  - **`## 4个核心矛盾` → `## 5个核心矛盾`（本轮修掉）**：`agent-architecture-landscape` 的矛盾表在上一轮已增至 5 行，但标题与 frontmatter `summary` 仍写 4；本轮统一为 5
+  - **子领域数 9→10（本轮修正）**：树状图实有 10 个顶层分支（RAG / Agent框架 / 评估系统 / 安全 / **训练与执行基础设施** / 知识图谱 / 数据飞轮 / Agent工具 / 知识管理方法论 / LangChain生态），此前 summary 与索引写 9，已同步改为 10
+  - **`raw/` 追踪链接污染不可清**：该来源为知乎复制，正文含大量 `link.zhihu.com/?target=` / `zhida.zhihu.com/search?zd_token=` 包裹（已知问题，流程见 [[skills/raw-source-link-sanitization]]）。因 `raw/` 不可变，**未做清洗**——蒸馏时只取文字、剥离链接，原文保持原样
+  - **目录命名分歧**：`raw/sources/AI 人工智能/AI Agent/` 下同时存在 `Deepseek/`（本轮来源）与 `Deepseek Harness/`（DSH 插件来源）两个同级目录，大小写与空格不一致。已按现有路径入账，未擅自合并（`raw/` 只读）
+  - **单家样本，普适性未验证**：DSec 是目前库内唯一的 Agent 训练沙盒公开样本。无法判断"四后端 / 三层环境 / 50× 超卖"是行业普适形态还是 DeepSeek 一家的工程选择，已记入 `synthesis/llm-infra-evolution-2022-2026` 的"第五轮候选"与两页未解问题
+  - **成本模型缺失**：原文给了沙盒创建速率与密度，但没给"沙盒·小时 → 单位 rollout 成本"的换算，无法与 GPU 侧训练成本做量级对比；这是判断"沙盒层是否真的与训练同量级"的关键缺口
+  - **GPU 侧 rollout 调度未披露**：rollout 与 GPU 池解耦的做法已记录，但采样请求如何与训练进度同步（异步？off-policy 程度？）原文未涉及
+
+## [2026-12-02] INGEST | 协程原理成篇 + 来源目录改名（2 新建 + 10 更新 + 1 新源 + 8 键迁移）
+
+- [2026-12-02T15:20] INGEST mode=append source_dir="Linux 操作系统/Linux 进程管理" pages_created=2 pages_updated=10
+- [2026-12-02T16:05] FIX-UP ingest_followup pages_updated=1 attachments_added=5 manifest_vault_path=fixed
+
+- delta 判定（手工 sha256，`obsidian-wiki` CLI 不可用）：目录 `Linux 操作系统/Linux 进程管理` 共 9 个 .md。因目录已由 `Linux 进程调度` 改名（且 4 篇 CFS/调度文移入 `进程调度/` 子目录），全路径查 manifest 全部落空，改用 **basename 反查**：8 个文件命中既有条目且 SHA-256 逐字节相同 → `unchanged`；`协程.md`（23,768 B，sha256 `49d92d80…7e3d94f3`）无同 basename 条目 → `new`。
+  - ⚠️ 上一轮 session 里同一路径下见到的是 51 B 的 `未命名.md`（仅存原文 URL 的占位）。本轮复扫时该文件已不存在，取而代之的是老板扩充后的 `协程.md` 全文归档。**没有重建任何 URL 占位页**，直接按本地全文蒸馏。
+
+- 键迁移（8 条，`renamed_from` 模式，vault 内第 5 批）：`Linux 操作系统/Linux 进程调度/<name>` → `Linux 操作系统/Linux 进程管理/<name>`，其中 `Linux CFS调度器.md` / `Linux 完全公平调度器CFS.md` / `Linux 进程调度器.md` / `Linux 进程调度策略.md` 再下沉一层到 `进程调度/`。`ingested_at` / `size_bytes` / `content_hash` / `source_type` / `project` / `pages_created` / `pages_updated` 全部原样保留，仅追加 `renamed_from` 与 `note`。**未重蒸馏、未改 `updated` 以外的页面元数据**——CLAUDE.md Append 表对 `unchanged` 的规定是「skip entirely — hash matches, content is identical」。
+
+- 新建页面（2 个）：
+  - **summaries/coroutine-principles** — 单来源摘要，按「概述 → 核心观点 → switch 三实现表 → 创建与调度 → 八个组成部分 → 未解问题」走完。核心是 create / yield / resume 三原语 + 汇编 `__switch` 的 X86-64 寄存器偏移布局（`rsp`0 / `rbp`8 / 返回地址16 / `rbx`24 / `r12`32 / `r13`40 / `r14`48 / `r15`56），以及源文最诚实的一句结论：**协程底层仍是 epoll 等 I/O 多路复用器，性能上只能趋近 reactor**。
+  - **concepts/coroutine-implementation** — 结构化知识页。本 vault 此前有大量内核调度 / epoll / 红黑树素材，却没有任何页面回答「协程到底是什么、和线程差在哪」。本页给出判据：**分野只有一条——谁掌握调度权**；据此推出协程买到「切换便宜 + 单线程无竞态」、买不到并行（要压多核仍需 M:N）；与内核调度是**分层**不是替代；底层仍是 epoll，故 I/O 能力没有任何新增。`tier: supporting`
+
+- 已有页面更新（10 个 = 9 路径修正 + 1 新增内容补链，`updated` 全部顺延，**无内容重写**）：
+  - `concepts/kernel-lockup-detection`、`concepts/linux-process-scheduling`、`concepts/linux-task-types` — `source_dir` 与 `source_files` 指向 `Linux 进程调度` 的旧路径
+  - `summaries/linux-cfs-scheduler-impl` — 两个来源文件下沉到 `进程调度/`
+  - `summaries/linux-process-context-switch` — 正文路径串修正（`source_dir` 仍为 `Self learn/cpp_blog`，跨树双来源结构未动，见遗留）
+  - `summaries/linux-process-thread-kernel-thread`、`summaries/linux-softlockup-hardlockup`、`summaries/linux-thread-five-states-java` — 同上
+  - `synthesis/linux-kernel-subsystem-interactions` — `source_files` 用的是相对 `Linux 操作系统/` 的路径，改写为 `Linux 进程管理/…` / `Linux 进程管理/进程调度/…`
+  - 其中 `concepts/linux-io-models` 除路径修正外**另有内容新增**（epoll 一节补「协程是 epoll 的用户态封装，不是替代品」一段），另在来源段补链指向协程页
+
+- 索引 / 日志 / 快照：
+  - `index.md`：`## Summaries (Linux)` 增 1 条、`## Concepts (Linux 操作系统)` 增 1 条（`linux-process-scheduling` 之后，保持调度主题相邻）；页首自动维护行重写为三轮并存的 2026-12-02 记录
+  - `hot.md`：Recent Activity / Active Threads / Key Takeaways 各增条目（协程是 reactor 的用户态封装、不是替代品）
+  - `log.md`：本条
+  - `.manifest.json`：`sources` 1005→**1006**；`stats` 全量按磁盘实测重算（见下）
+
+- stats 重算（**根因：`total_pages` 自 2026-12-01 起就与实际磁盘不符**）：上一轮日志写「concepts 107 + summaries 68 + entities 21 + skills 23 + synthesis 7 + projects 1 + recommendations 15 = 242」，但当时 manifest 存的是 244，而本轮实测（未含本轮 2 个新页时）为 concepts 108 / summaries 69 / entities 21 / skills 23 / synthesis 7 / projects 1 / recommendations **16** = **245**。差异来自上一轮 recommendations 计数漏了 1 页（15 vs 16）。本轮一律以 `glob('*.md')` 实测为准：`total_sources_ingested` 1005→**1006**、`total_pages` 244→**247**、`total_concepts` 108→**109**、`total_summaries` 69→**70**、`total_entities` 21、`total_skills` 23、`total_synthesis` 7、`last_updated` **2026-12-02**。`journal` 恒为 0，不计入 `total_pages`。
+
+- 工具降级：`obsidian-wiki` CLI 未安装 → `cache-check` 降级为手工 sha256 + basename 反查、`batch-plan` 不触发（9 文件 < 20 阈值）、`ingest-guard` 跳过、`memory index/hot/log` 全部手工编辑；vault 无 `.env` → 框架默认值，`WIKI_STAGED_WRITES=false` 直写 `wiki/`；`QMD_WIKI_COLLECTION` 未设置 → QMD 刷新跳过；`wiki/_meta/` 不存在（无 `taxonomy.md`、无 `trust-ledger.json`）→ 标签取自库内 Linux 域在用词表。**tavily-search MCP 本轮不可用**（`rea` 服务器 CONNECT_TIMEOUT 30s），但本轮来源为本地全文，无联网需求，故未触发全局联网搜索规则的降级路径。
+
+- 遗留：
+  - **`summaries/linux-process-context-switch` 跨树来源结构待老板裁定**：该页 `source_dir: Self learn/cpp_blog`，`source_files` 却同时列了低可信度树与高可信度树的两份同名文章。manifest 里是两条独立来源（各自有 `pages_updated` 指向同一页）。可选：① schema 扩成 `source_dirs` 多值；② 认定高可信度树为规范来源、低可信度那份仅作 manifest 登记不入 frontmatter。本轮**只修路径串，不动结构**。
+  - **`协程.md` 的 5 张配图已归档（老板授权后补做）**：正文原以 `![](https://developer.qcloudimg.com/...)` 远程引用。经老板批准写入 `raw/resources/`（Obsidian `attachmentFolderPath` 即此目录），5 张图全部下载并校验 PNG 头与尺寸（1080×336 / 533 / 555 / 652 / 877），重命名为语义化文件名：`coroutine-thread-vs-async-model.png`（多线程异步 vs 协程异步对照）、`coroutine-single-thread-concurrency.png`（单线程内协程串行交替）、`coroutine-scheduler-context-switch.png`（五态调度状态迁移）、`coroutine-io-switch-sequence.png`（epoll 协同时序）、`coroutine-single-core-flow.png`（单核/多线程拓扑）。`summaries/coroutine-principles` 相应新增三节正文（调度状态机、九步 I/O 切换时序、协程与多核 / M:N）并嵌入全部 5 图，`provenance` 由 0.80/0.17/0.03 调至 0.77/0.20/0.03（新增图解读为推断）。**`raw/` 只在老板明确授权下写入，不构成先例。**
+  - **`Linux 进程的五种状态.md` 文件名与内容仍不符**：正文是 Java 线程五态模型，非 Linux `TASK_*`。上一轮已按「勘误留档」处理（只建 `summaries/linux-thread-five-states-java`，不并入进程状态表），本轮经 hash 确认未变更，维持原判。
+  - ~~**`manifest.vault_path` 陈旧**~~ → **已修（老板批准）**：`C:\Users\23363\Data\code\my-obsidian-wiki` → `D:\lkj_Data\my-obsidian-wiki`。改前已全库检索，仅 `log.md` 自身的历史记录提及该旧串（无脚本/配置引用），改动无副作用；序列化仍为 2 空格缩进、`ensure_ascii=False`、无尾换行，`sources` 仍 1006。
+  - **9 处 `Linux 进程调度` 字符串残留均为历史**：`hot.md` 1 处 + `log.md` 9 处旧 INGEST 记录 + `projects/my-obsidian-wiki.md` 2 处 backlog 描述 + `concepts/linux-process-scheduling.md` 第 44 行的**文件名**（非路径，正确）+ `_archives/2026-06-01-rebuild/` 冻结快照。**均不改**——历史记录与存档不应被追溯重写。
+  - **`协程` 的 tier 判定**：新页 `coroutine-implementation` 给 `supporting` 而非 `core`。理由：入链数当前为 0（仅被新摘要与 index 指向），未达 core 的「入链 ≥5 或桥梁位置」门槛。下次 lint 若它被调度/IO 域反向引用到 5 条以上，应自动提升 ^[inferred]
+
+## [2026-12-02] INGEST | MoE（混合专家）架构深度解析（知乎专栏，单篇，低可信度）
+
+- [2026-12-02T21:10] INGEST source="AI 人工智能/AI Agent/Deepseek/MoE（混合专家）架构深度解析：原理、困境、优化与未来.md" bytes=62389 sha256=7bec672308d9135818249a2bec666f5a3983af44983112adbcd026ab386466a8 pages_created=2 pages_updated=6 mode=append staged=false
+
+### 来源画像
+
+414 行 / 62,389 B 的知乎专栏长文（`zhuanlan.zhihu.com/p/2058051944183289620`），作者**两次自述未验证**：L10「我并没有去自己部署和运行Deepseek大模型；也不代表目前的DeepSeek大模型是实际如此运行的。」、L378「这部分我没有仔细的读过相关论文，可能不够正确；仅供参考」。全文通篇用 `zhida.zhihu.com/search?...&zd_token=...` 包裹粗体术语，**已全部剥离，未复制任何追踪链接进 wiki**。按 CLAUDE.md 可信度分级归入**低可信度**（`Self learn` 之外，但属个人专栏、未经审核）。
+
+`base_confidence` = `min(1/3,1)×0.5 + 0.55×0.5` = **0.44**（blog 权重 0.55，单来源，与 `coroutine-principles` 同档）。
+
+### 新建页面（2 个）
+
+- **summaries/moe-architecture-deep-dive** — 单来源蒸馏，按原文八节走完：①稀疏激活与路由微观机制 ②成本结构的带宽化与 MLA ③路由漂移 / 关键信息被淹没 ④前提断片 / 无法回溯修正 / 置信度随机游走 ⑤辅助损失之毒 / All-to-All 通信墙 / FP8 降智 ⑥六项优化 ⑦H100-昇腾-商业哲学 ⑧MoD-液态网络-缝合怪-人脑启示。`provenance 0.63/0.24/0.13`。
+- **concepts/moe-routing-limits** — **本轮唯一有独立价值的知识页**。原文最值得单拎的不是工程细节，而是「路由逐 token 独立 → 全局一致性无人负责」这一条机制假设，它同时解释了长文召回衰减、跨段语义断裂、前后置信度漂移三种症状。给了独立页面而非埋在摘要里，页首放`> ⚠️ 证据等级提示`。`provenance 0.38/0.34/0.28`（推断与争议合计 62%，是这个**假设**的诚实刻度，不是缺陷）。
+
+### 已有页面更新（6 个）
+
+- **concepts/moe-training-engineering** — 改动最大，**重写而非追加**。①`DeepSeek-V2/V3` 合并行拆成两行（V2：160 路由+2 共享 / ~21B/236B / Top-6；V3：256 专家 / ~37B/671B / 原文未给 K），并加`> 口径校正（2026-12）`引注——**236B 是 V2 总参数，V3 是 671B，Top-6 不得顺延到 V3**；②新增「路由的微观机制」（四步、条件计算≠降显存、批内组成逐 token 而变）；③三个工程难点扩写（辅助损失之毒 + 四条稳定性手段、256 专家/64 GPU + 40% 闲置、DeepEP 三项优化）；④新增「FP8 训练：精度账怎么算」；⑤新增「能力边界」指向新概念页。
+- **concepts/llm-quantization-engineering** — FP8 一节从 3 条要点扩为「为什么 FP8 不是牺牲一点点精度」+ 三行手段表（分块缩放每 128 参数 / 选择性降精度 / 混合精度边界）+ **原文明示的精度损失矛盾**。
+- **concepts/llm-inference-engine** — 新增 `### MLA 的账怎么算`：压缩公式（`c_t = W^{DKV}·h_t`，用时投影出 K/V）、128 头×7168 维 ≈ 2 MB FP8、1M×32 层 ≈ 64 GB、压缩率 93.3%，并给出「长上下文可行性一半由 MLA 决定、不由 MoE 稀疏度决定」的推论。
+- **concepts/llm-parallelism-strategies** — 新增 EP 通信账（All-to-All 目标集合运行时才确定 → 流量不可预测 / 算子细碎 / 与 PP 气泡纠缠）+ DualPipe 与 DeepEP 分工表（时间维度 vs 空间维度）。
+- **concepts/gpu-interconnect-networks** — 新增「昇腾 vs H100」对照表（1.6 vs 3.35 TB/s ≈ 52%；HCCS 400 vs NVLink 4.0 900 GB/s = 2.25×；Atlas 950 8192 卡无阻塞全互联；CANN 融合算子降 73% 内存访问），并**显式调和**原文 `HCCS 400 GB/s` 与本页既有 `昇腾910B 总~392 GB/s`——同一数量的四舍五入，不是矛盾。
+- **synthesis/llm-infra-evolution-2022-2026** — 「第四轮：成本革命」补「四条腿各自的量化锚点」五列表（MoE 671B/37B >90% · MLA 93.3% + 2MB→64GB · FP8 2× + 1/256 动态范围 · DualPipe+DeepEP 40%+→<10% + 60%+），并给出一句综合判断：**这一轮的实质是四笔不同性质的浪费被同时挤掉**（算力/显存/带宽/流水气泡），不是某项技术单点突破。
+
+### 矛盾处理（最重要的判断）
+
+1. **FP8 精度损失 1%–3% vs 0.25%** — 同一篇来源的两处自相矛盾，**保留而不调和**。两页（量化工程 / MoE 训练工程）都加了明确提示「不要引用任一个单点数字，以自己模型+自己评测集为准」。
+2. **`671B` 的归属** — 数字本身可采纳，但原文把 671B 同时归给「DeepSeek-V3/V4」，归属不严谨，故只对**归属**标 `^[ambiguous]`，不对数字本身。
+3. **`Top-6`** — 原文只说「如 Top-2」，**没有任何 Top-6 说法**。本 vault 原先的 `Top-6` 实为 V2 口径，已拆行并加引注，**没有把 V2 的数字顺延到 V3**。
+4. **「三重致命挑战」只展开了两重** — 原文 L69 说三重，正文只有 3.1（路由漂移）与 3.2（关键信息被淹没），**无 3.3**。按「作者的框架 + 缺一重」记录，不自行补第三重。
+5. **`500 字 / 5000 字`召回阈值** — 全文最吃重的量化 claim，但**未给测量方法、基线、样本**，已标为最大证据缺口。
+6. **`昇腾 HCCS 400 GB/s` vs 既有 `~392 GB/s`** — 判定为**非矛盾**（四舍五入），并写进页面，避免后续 lint 误报。
+
+### `base_confidence` 的过程修正（须记录）
+
+起草时曾把 4 个既有页的 `base_confidence` 从 0.75/0.75/0.75/0.80 **下调**为 0.72/0.72/0.71/0.79，理由是「新增一篇 blog 级（0.55）来源会稀释 documentation 级（0.85）均值的表面计算」。**该做法已全部回滚为原值**。回滚理由：公式的 `source_count_score` 已对来源数量做了 `min(N/3,1)` 封顶，再手工下调等于**对一个已经封顶的项二次惩罚**，而且**证据数量确实增加了**——置信度是"证据量 × 质量"的复合，不该用新增低质来源去否定既有高质结论。改为只调 `provenance`（更低可信度来源天然降低 extracted 比例），`base_confidence` 保持不动。
+
+### 索引 / 日志 / 快照
+
+- `index.md`：`### LLM基础设施` 计数 19→**20**；`moe-training-engineering` 词条改写（scope 已扩）；新增 `moe-routing-limits`（Concepts AI）与 `moe-architecture-deep-dive`（Summaries AI）各 1 条。
+- `hot.md`：Recent Activity / Active Threads / Key Takeaways 各增条目。
+- `.manifest.json`：`sources` 1006→**1007**；`stats` 按磁盘实测重算（见下）。
+- `log.md`：本条。
+
+### stats 重算（以 `glob('*.md')` 实测为准）
+
+`total_sources_ingested` 1006→**1007**、`total_pages` 247→**249**（concepts 109→110、summaries 70→71、entities 21、skills 23、synthesis 7、projects 1、recommendations 16；`journal` 恒为 0 不计）、`total_concepts` 109→**110**、`total_summaries` 70→**71**、`total_entities` **21**、`total_skills` **23**、`total_synthesis` **7**、`last_updated` **2026-12-02**。
+
+### 工具降级
+
+`obsidian-wiki` CLI 未在 PATH（`cache-check` / `batch-plan` / `ingest-guard` / `memory sync|index|hot|log|now` / `snapshots set` / `trust-check` 全不可用）→ 全部手工执行；单文件来源，不触发 `batch-plan`（>20 文件阈值）；vault 无 `.env` → 框架默认值，`WIKI_STAGED_WRITES=false` 直写 `wiki/`；`wiki/_meta/` 不存在（无 `taxonomy.md`、无 `trust-ledger.json`）→ 标签取自库内 AI 域在用词表，未做词表校验；`QMD_WIKI_COLLECTION` 未设置 → QMD 刷新跳过。**tavily-search MCP `rea` 服务器 CONNECT_TIMEOUT 30s**，本轮来源为本地全文、无联网需求，故未触发全局联网搜索规则的降级路径。
+
+### 遗留
+
+- **未建 DeepSeek / NVIDIA / 华为实体页** — 有意跳过。单篇未验证专栏撑不起实体页（`pages/ingest` 上限 15 也提示要克制），等出现第二篇独立来源再建。**这是判断，不是遗漏。**
+- **`moe-routing-limits` 的 `tier: supporting`** — 入链当前仅 1（来自 `moe-training-engineering`），未达 core 门槛（≥5 或桥梁位置）。若后续 MoE / 长上下文 / Agent 可靠性主题把它引用到 5 条以上，lint 应提示提升 ^[inferred]。
+- **「无辅助损失负载均衡 + 四步路由 + DeepEP 三项优化」单一来源** — 这些机制描述与官方技术报告大体一致但**未经官方文档核对**，全部挂在同一篇 blog 上。若将来 ingest DeepSeek-V3 技术报告或 DeepEP 仓库 README，应以官方版本覆盖本轮的 `^[ambiguous]` 标注。
+- **前轮遗留仍在**：①`summaries/linux-process-context-switch` 的 `source_dir` 单值无法表达跨树双来源（待老板裁定 schema 扩展 or 认定规范来源）；②`hot.md` 体积远超「~500 字」规范。

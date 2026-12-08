@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: core
 created: 2026-06-02
-updated: 2026-06-02
+updated: 2026-12-01
 relationships:
   - target: "[[concepts/llm-infra-landscape]]"
     type: derived_from
@@ -24,6 +24,8 @@ relationships:
     type: extends
   - target: "[[concepts/rlhf-alignment-pipeline]]"
     type: extends
+  - target: "[[concepts/agent-training-sandbox-infrastructure]]"
+    type: related_to
 ---
 
 # LLM训练流水线
@@ -59,6 +61,18 @@ relationships:
 
 详见 [[concepts/rlhf-alignment-pipeline]]
 
+### Agent 任务的额外一段：rollout 环境（2026-12 补充）
+
+上表四阶段有一个隐含前提：**训练数据是"文本"**。当训练目标是 Agent，对齐段的采样变成"在真实环境里跑一条轨迹"，于是流水线外挂出一段本表未列的基础设施：
+
+| 阶段 | 新增依赖 |
+|------|----------|
+| Alignment（Agent 任务） | 沙盒集群（创建/快照/分叉/回收）、环境层仓库、执行编排 |
+
+关键差别：**语言任务的 rollout 成本记在 GPU 账上，Agent 任务的 rollout 成本记在 CPU/内存/存储账上。** DSec 的生产量级（单分片日产约 300 万沙盒、峰值并发 >38 万）说明这一段的体量可以与训练本身同量级。 ^[inferred]
+
+详见 [[concepts/agent-training-sandbox-infrastructure]]。这也是本页"四阶段"在 Agent 时代需要扩展的地方——阶段数没变，但每个阶段的成本结构变了。
+
 ## 蒸馏
 
 - 用大模型（教师）生成高质量数据，训练小模型（学生）
@@ -75,3 +89,4 @@ relationships:
 ## 来源
 
 - 大模型基础设施工程系列05：训练全景（raw/sources/AI 人工智能/AI infra/大模型基础设施工程系列/）
+- `raw/sources/AI 人工智能/AI Agent/Deepseek/DeepSeek 弹性计算 (DSec)：面向大规模 Agent 训练的沙盒基础设施.md` — Agent 任务的 rollout 环境依赖（2026-12-01 补充）

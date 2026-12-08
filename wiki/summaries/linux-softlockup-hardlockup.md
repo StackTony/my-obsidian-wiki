@@ -10,7 +10,7 @@ relationships:
     type: related_to
   - target: "[[concepts/linux-process-scheduling]]"
     type: related_to
-source_dir: Linux 操作系统/Linux 进程调度
+source_dir: Linux 操作系统/Linux 进程管理
 source_files: [Linux 软锁Softlockup和硬锁Hardlockup区别.md]
 summary: 软锁与硬锁对比：软锁是中断仍可响应但调度器切不走的 CPU 长时间占用（watchdog 线程 + tick 检查，2×watchdog_thresh）；硬锁是关中断死循环、只有 PMU 触发的 NMI 能探测（watchdog_thresh）。
 provenance:
@@ -22,7 +22,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-13
 tier: supporting
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 
 # Linux 软锁 Softlockup 与硬锁 Hardlockup 的区别
@@ -79,5 +79,5 @@ updated: 2026-11-13
 
 ## 来源
 
-- `raw/sources/Linux 操作系统/Linux 进程调度/Linux 软锁Softlockup和硬锁Hardlockup区别.md` — 原文（5KB 技术笔记，2026-11-13 ingest）
+- `raw/sources/Linux 操作系统/Linux 进程管理/Linux 软锁Softlockup和硬锁Hardlockup区别.md` — 原文（5KB 技术笔记，2026-11-13 ingest）
 - 概念整合：[[concepts/kernel-lockup-detection]]

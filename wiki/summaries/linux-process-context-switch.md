@@ -12,27 +12,29 @@ relationships:
     type: related_to
   - target: "[[concepts/virtual-memory-and-paging]]"
     type: uses
+  - target: "[[concepts/linux-task-types]]"
+    type: related_to
 source_dir: Self learn/cpp_blog
-source_files: [【NO.625】Linux内核进程上下文切换深入理解.md]
+source_files: [OK【NO.625】Linux内核进程上下文切换深入理解.md, "Linux 操作系统/Linux 进程管理/Linux 进程上下文切换.md"]
 summary: 以 linux-5.0/arm64 源码拆解进程切换：pt_regs 与 cpu_context 两层保存、switch_mm_irqs_off 写 ttbr0_el1、cpu_switch_to 换内核栈与执行流、三条 mm 切换规则与 ASID 版本号回收。
 provenance:
   extracted: 0.80
   inferred: 0.15
   ambiguous: 0.05
-base_confidence: 0.44
+base_confidence: 0.60
 lifecycle: draft
 lifecycle_changed: 2026-11-28
 tier: supporting
-credibility: low
+credibility: high
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-02
 ---
 
 # Linux 进程上下文切换
 
 本文以 linux-5.0 内核 + arm64 架构为背景，从源码层面拆解"进程换人"的完整动作。核心结论：**上下文切换 = 地址空间切换 + 处理器状态切换**，前者只在用户任务之间发生，后者对所有调度单位（进程、线程、内核线程）都发生；而这两步用的不是同一块内存——现场在**内核栈的 `pt_regs`**，硬件上下文在 **`task_struct.thread.cpu_context`**。
 
-> ⚠️ 来源可信度 **low**（`raw/sources/Self learn/`，AI 自主收集的网络博客，未经人工审核）。本篇全部结论以 linux-5.0 + arm64 为准，x86 侧对应物（CR3/PCID）见 [[summaries/linux-tlb-management]]。
+> ⚠️ 原文为知乎专栏博客（zhuanlan.zhihu.com/p/395970274），先在 `raw/sources/Self learn/cpp_blog/`（低可信度，AI 自主收集），后经人工归档至 `raw/sources/Linux 操作系统/Linux 进程管理/`（高可信度，已审核）——**同一篇文章的两份副本**，内容一致，故可信度按归档后的高可信度树计。本篇全部结论以 linux-5.0 + arm64 为准，x86 侧对应物（CR3/PCID）见 [[summaries/linux-tlb-management]]。
 
 ## 概述
 
@@ -186,5 +188,6 @@ ENTRY(cpu_switch_to)              // arch/arm64/kernel/entry.S
 
 ## 来源
 
-- `raw/sources/Self learn/cpp_blog/【NO.625】Linux内核进程上下文切换深入理解.md`（原文：zhuanlan.zhihu.com/p/395970274，作者 linux，linux-5.0 / arm64，`credibility: low`）
-- 相关页面：[[concepts/linux-process-scheduling]]（调度器视角）· [[summaries/linux-task-struct-mm-struct]]（`mm`/`active_mm` 结构）· [[summaries/linux-tlb-management]]（TLB 与 PCID）· [[concepts/virtual-memory-and-paging]]（分页基础）
+- `raw/sources/Linux 操作系统/Linux 进程管理/Linux 进程上下文切换.md`（原文：zhuanlan.zhihu.com/p/395970274，作者 linux，linux-5.0 / arm64，`credibility: high`）
+- `raw/sources/Self learn/cpp_blog/OK【NO.625】Linux内核进程上下文切换深入理解.md`（同一篇文章的早期副本，`credibility: low`；2026-11-30 文件加 `OK` 前缀改名，键已迁移）
+- 相关页面：[[concepts/linux-process-scheduling]]（调度器视角）· [[concepts/linux-task-types]]（进程/线程/内核线程的 `mm` 判据，本页三条规则的抽象来源）· [[summaries/linux-task-struct-mm-struct]]（`mm`/`active_mm` 结构）· [[summaries/linux-tlb-management]]（TLB 与 PCID）· [[concepts/virtual-memory-and-paging]]（分页基础）

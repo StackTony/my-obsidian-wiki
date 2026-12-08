@@ -14,7 +14,7 @@ relationships:
     type: related_to
   - target: "[[concepts/linux-tick-and-hz]]"
     type: related_to
-source_dir: Linux 操作系统/Linux 进程调度
+source_dir: Linux 操作系统/Linux 进程管理
 source_files: [Linux 软锁Softlockup和硬锁Hardlockup区别.md]
 summary: CPU 在内核态长时间不返回的两种检测：softlockup 靠 per-CPU watchdog 线程 + tick 检查（2×watchdog_thresh），hardlockup 靠 PMU 触发 NMI 检查 tick 是否推进（watchdog_thresh），阈值与 panic 行为均可调。
 provenance:
@@ -26,7 +26,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-13
 tier: supporting
 created: 2026-11-13
-updated: 2026-11-17
+updated: 2026-12-02
 ---
 
 # 内核 Lockup 检测（软锁与硬锁）
@@ -110,5 +110,5 @@ NMI（Non-Maskable Interrupt）不受 `local_irq_disable()` 影响，CPU 不能�
 
 ## 来源
 
-- `raw/sources/Linux 操作系统/Linux 进程调度/Linux 软锁Softlockup和硬锁Hardlockup区别.md` — 原始技术笔记（2026-11-13 ingest）
+- `raw/sources/Linux 操作系统/Linux 进程管理/Linux 软锁Softlockup和硬锁Hardlockup区别.md` — 原始技术笔记（2026-11-13 ingest）
 - 蒸馏摘要：[[summaries/linux-softlockup-hardlockup]]

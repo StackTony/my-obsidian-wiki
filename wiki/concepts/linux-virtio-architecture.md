@@ -14,6 +14,8 @@ relationships:
     type: related_to
   - target: "[[concepts/linux-network-stack]]"
     type: uses
+  - target: "[[concepts/sandbox-density-oversubscription]]"
+    type: related_to
 source_dir: Linux 虚拟化/IO虚拟化
 source_files: [virtio整体介绍.md, "virtio-blk和virtio-scsi的理解.md", virtio相关博客.md]
 summary: Virtio是Linux半虚拟化IO框架，通过前后端分离+共享内存+eventfd通知实现高效IO。四种架构演进：传统virtio→vhost-net→vhost-user(DPDK)→vDPA，数据面逐步脱离QEMU。
@@ -26,7 +28,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: supporting
 created: 2026-06-01
-updated: 2026-06-11
+updated: 2026-12-01
 ---
 
 # Linux Virtio架构
@@ -113,6 +115,22 @@ vDPA(vhost Data Path Acceleration)让virtio数据平面不需主机干预：
 - 硬件必须至少支持virtio ring标准
 - 保留virtio标准接口，云服务提供商无需改变前端驱动
 
+### 另一个方向的成员：virtio-pmem（2026-12 补充）
+
+本页前文讨论的 virtio-blk/scsi/net 都在优化**IO 吞吐**——让数据传输更快。virtio-pmem 优化的是另一个维度：**内存去重**。
+
+机制：宿主把一段内存以持久内存设备的形式暴露给 guest，配合 DAX（Direct Access）让 guest 按字节直接访问，**不经过 guest 页缓存**。效果是同宿主的 N 个 VM 映射共享同一份宿主页缓存，而不是各存一份。
+
+| 维度 | virtio-blk/scsi/net | virtio-pmem |
+|------|---------------------|-------------|
+| 优化目标 | IO 吞吐与延迟 | 内存占用（跨 VM 去重） |
+| 数据路径 | vring 描述符 + 通知 | DAX 直接映射，无 vring 队列 |
+| 典型收益 | 带宽/IOPS | 峰值内存下降 |
+
+生产数据：DeepSeek 在 Agent 沙盒集群上用 virtio-pmem + DAX 让全机 MicroVM 共享一份页缓存，**峰值宿主内存下降 40.2%**。详见 [[concepts/sandbox-density-oversubscription]]。
+
+一个结构性观察：virtio 家族的价值不止"半虚拟化快"，而在于**它是一组可扩展的抽象**——同一个"guest 知道自己在虚拟环境里"的前提，既能用来加速 IO，也能用来共享内存、暴露持久内存。 ^[inferred]
+
 ## 未解问题
 
 - Packed Ring vs Split Ring的性能差异和切换时机？
@@ -131,3 +149,4 @@ vDPA(vhost Data Path Acceleration)让virtio数据平面不需主机干预：
 - `raw/sources/Linux 虚拟化/IO虚拟化/virtio整体介绍.md` — 四种架构演进、整体流程
 - `raw/sources/Linux 虚拟化/IO虚拟化/virtio-blk和virtio-scsi的理解.md` — blk/scsi对比
 - `raw/sources/Linux 虚拟化/IO虚拟化/virtio相关博客.md` — 参考博客链接
+- `raw/sources/AI 人工智能/AI Agent/Deepseek/DeepSeek 弹性计算 (DSec)：面向大规模 Agent 训练的沙盒基础设施.md` — virtio-pmem + DAX 的内存去重用法（2026-12-01 补充）

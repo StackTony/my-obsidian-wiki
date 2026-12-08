@@ -3,7 +3,7 @@ title: Linux内核子系统交互全景
 category: synthesis
 tags: [linux, 内核, 子系统交互, preempt_count, softirq, page-cache, 锁]
 source_dir: Linux 操作系统
-source_files: ["Linux 中断系统/Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 中断系统/Linux 软中断 softirq.md", Linux 内存管理/Linux meminfo参数详细解释.md, "Linux 内存管理/Linux 页缓存 Page Cache.md", Linux 内核 IO 栈/Linux IO全景介绍.md, "Linux 系统启动关闭/Linux 关机流程深度解析：从内核机制到硬件控制的完整理论框架.md", Linux 网络/Linux 网络协议栈.md, Linux 资源隔离/Linux Namespace与Cgroups介绍.md, "Linux 资源隔离/System V IPC/Linux Namespace  -  IPC.md", "Linux 进程调度/Linux 进程调度器.md", "Linux 锁机制/1 Linux 锁机制全景介绍.md", "Linux 锁机制/Linux SpinLock锁（自旋锁）.md", "Linux 锁机制/Linux Mutex锁（互斥锁 ）.md", Linux 锁机制/Linux RCU锁.md, "Linux 中断系统/Linux 中断上下文和进程上下文.md"]
+source_files: ["Linux 中断系统/Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 中断系统/Linux 软中断 softirq.md", Linux 内存管理/Linux meminfo参数详细解释.md, "Linux 内存管理/Linux 页缓存 Page Cache.md", Linux 内核 IO 栈/Linux IO全景介绍.md, "Linux 系统启动关闭/Linux 关机流程深度解析：从内核机制到硬件控制的完整理论框架.md", Linux 网络/Linux 网络协议栈.md, Linux 资源隔离/Linux Namespace与Cgroups介绍.md, "Linux 资源隔离/System V IPC/Linux Namespace  -  IPC.md", "Linux 进程管理/进程调度/Linux 进程调度器.md", "Linux 锁机制/1 Linux 锁机制全景介绍.md", "Linux 锁机制/Linux SpinLock锁（自旋锁）.md", "Linux 锁机制/Linux Mutex锁（互斥锁 ）.md", Linux 锁机制/Linux RCU锁.md, "Linux 中断系统/Linux 中断上下文和进程上下文.md", "Linux 进程管理/Linux 用户进程，用户线程，内核线程.md"]
 summary: Linux内核六大子系统交互机制：preempt_count统一上下文追踪、softirq跨子系统延迟分发、Page Cache作为IO/内存/文件系统交汇点、锁机制作为跨上下文协调原语、关机作为终极子系统协调测试、Namespace+Cgroup互补容器原语。
 provenance:
   extracted: 0.70
@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: core
 created: 2026-06-01
-updated: 2026-11-28
+updated: 2026-12-02
 relationships:
   - target: "[[concepts/linux-interrupt-system]]"
     type: extends
@@ -188,6 +188,14 @@ Cgroup:   你能用多少  ← 资源限制(CPU/内存/blkIO/设备/net_cls)
 
 硬中断 > 软中断 > 进程——这个优先级层级决定了哪些锁可用、哪些操作可执行、哪些抢占可发生。违反层级规则（如 Mutex 在中断上下文）是内核编程最致命的错误 ^[inferred]。
 
+**层级的分界是"背后有没有一个 `task_struct`"，不是"有没有用户地址空间"** ^[inferred]。这条判据把四个子系统串成一根轴：调度器排的是 `task_struct`（进程/线程/内核线程一视同仁，[[concepts/linux-process-scheduling]]）；锁的选择取决于"能否让出 CPU"，而能否让出 CPU 取决于有没有可调度的执行实体（[[concepts/linux-lock-mechanisms]]）；中断上下文的定义正是不属于任何 `task_struct`（[[concepts/linux-interrupt-system]]）；地址空间切不切则退化为 `mm` 是否相同（[[summaries/linux-process-context-switch]]）。
+
+由此得到三个反直觉的推论：
+
+- **内核线程属于进程上下文**——`mm == NULL` 但 `task_struct` 在，所以它可以让出 CPU。`kworker` 能睡眠、`thread_fn` 能睡眠，都源于此。
+- **softirq 借用被中断任务的上下文执行，却仍属中断上下文**——它有 `current`、却不对应任何"自己的" `task_struct` 视角，因此不能睡眠。
+- **"进程上下文 / 中断上下文"与"用户态 / 内核态"是两个正交的轴**，把二者混为一谈是选错锁的主要原因 ^[inferred]。任务身份判据见 [[concepts/linux-task-types]]。
+
 ### 洞察三：子系统交互是有方向的
 
 依赖不是对称的：调度器依赖中断（tick触发调度检查），但中断不依赖调度器；网络收包依赖中断-软中断管道，但中断不关心网络。理解依赖方向有助于定位性能瓶颈——如果 softirq 过载，它影响的子系统（网络、调度、IO）比反过来更多 ^[inferred]。
@@ -207,5 +215,6 @@ Cgroup:   你能用多少  ← 资源限制(CPU/内存/blkIO/设备/net_cls)
 - [[concepts/linux-namespace-cgroups]] — Namespace+Cgroup互补
 - [[concepts/linux-boot-shutdown]] — 关机跨子系统协调
 - [[concepts/linux-process-scheduling]] — 调度器与preempt_count
+- [[concepts/linux-task-types]] — 任务身份判据（`mm` 三个取值），"上下文层级"这条轴的地基（2026-11-30 补）
 - [[concepts/linux-system-v-ipc]] — IPC namespace连接
 - [[concepts/linux-network-stack]] — 网络收包依赖中断管道

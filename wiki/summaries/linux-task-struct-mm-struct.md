@@ -2,6 +2,9 @@
 title: task_struct与mm_struct结构体详解
 category: summaries
 tags: [linux, 内核, task_struct, mm_struct, 进程, 内存]
+relationships:
+  - target: "[[concepts/linux-task-types]]"
+    type: extends
 source_dir: DFX工具
 source_files: [==vmcore解析==/进程结构task_struct和mm_struct.md]
 summary: Linux内核进程描述符task_struct与内存描述符mm_struct的详细结构关系：task→mm→VMA→pgd四级链式结构、多线程共享mm、内核线程active_mm借用机制。
@@ -14,7 +17,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: supporting
 created: 2026-06-02
-updated: 2026-06-02
+updated: 2026-11-30
 ---
 
 # task_struct与mm_struct结构体详解
@@ -86,7 +89,9 @@ updated: 2026-06-02
 
 ## 延伸阅读
 
-实操指南：[[skills/linux-vmcore-debugging]]
+- 概念整合：[[concepts/linux-task-types]]（`mm` 作为身份判据：进程 / 线程 / 内核线程的三种取值）
+- 字段怎么被用起来：[[summaries/linux-process-context-switch]]（地址空间切换比较 `prev->active_mm` 与 `next->mm` 的原因）
+- 实操指南：[[skills/linux-vmcore-debugging]]（vmcore 里怎么读 `task_struct` 与 `mm_struct`）
 
 ## 来源
 

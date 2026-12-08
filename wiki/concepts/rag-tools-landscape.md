@@ -2,19 +2,19 @@
 title: RAG核心工具全景
 category: concepts
 tags: [AI, RAG, 工具, 解析, 向量模型, 重排序]
-summary: RAG工具链全景：7类文档解析工具+分块策略演进+Embedding模型选型+向量库+重排序——选型先确认瓶颈再选工具
+summary: RAG工具链全景：7类文档解析工具（外加「不解析」的渲染路线）+分块策略演进+Embedding模型选型+向量库+重排序——选型先确认瓶颈再选工具
 source_dir: AI 人工智能/AI Agent/RAG/传统RAG
-source_files: [RAG 核心工具大全 - 7大解析工具+向量模型+数据库+检索排序.md, RAG 常用框架大全.md]
+source_files: [RAG 核心工具大全 - 7大解析工具+向量模型+数据库+检索排序.md, RAG 常用框架大全.md, "../高级RAG/PixelRAG.md"]
 provenance:
-  extracted: 0.75
-  inferred: 0.20
+  extracted: 0.70
+  inferred: 0.25
   ambiguous: 0.05
 base_confidence: 0.65
 lifecycle: draft
 lifecycle_changed: 2026-06-13
 tier: supporting
 created: 2026-06-13
-updated: 2026-06-22
+updated: 2026-12-03
 relationships:
   - target: "[[concepts/rag-engineering]]"
     type: implements
@@ -22,6 +22,8 @@ relationships:
     type: uses
   - target: "[[entities/vector-database-comparison]]"
     type: uses
+  - target: "[[concepts/visual-rag-pixel-native-retrieval]]"
+    type: related_to
 ---
 
 # RAG核心工具全景
@@ -47,6 +49,14 @@ RAG效果取决于整条流水线的工具选择——没有单一工具能打�
 - 扫描PDF → PaddleOCR / MinerU
 - 混合格式 → Unstructured分区路由
 - VLM兜底 → GPT-4o/Qwen-VL（图片/表格/公式页面）
+
+**第 0 类：不解析**。上面 7 类工具都是「把文档读成文本」的不同做法，选的是**解析器**。还有一条路把这一步整个换掉——渲染成截图，对图像做嵌入：
+
+| 工具 | 定位 | 优势 | 不足 |
+|------|------|------|------|
+| **PixelRAG**（`pixelshot`） | 渲染式视觉检索 | 版式/表格/图表零损失；可给 Claude Code 装像素级「眼睛」 | 视觉嵌入重、存储大、无关键词召回兜底；项目成熟度与基准数据未核实 |
+
+它不是这 7 类的替代品，而是**判据不同**：这 7 类的判据是「哪种解析器错得少」，渲染路线的判据是「这页信息是否由布局承载」。前者永远在赌解析正确，后者不做解析所以不赌。详见 [[concepts/visual-rag-pixel-native-retrieval]]，落地见 [[skills/pixelrag-local-index]]。 ^[inferred]
 
 ## 分块策略演进
 
@@ -137,3 +147,4 @@ RAG效果取决于整条流水线的工具选择——没有单一工具能打�
 ## 来源
 
 - RAG 核心工具大全 - 7大解析工具+向量模型+数据库+检索排序（raw/sources/AI 人工智能/AI Agent/RAG/传统RAG/）
+- PixelRAG（`raw/sources/AI 人工智能/AI Agent/RAG/高级RAG/PixelRAG.md`）— 本轮新增「第 0 类：不解析」的唯一来源；单篇 CSDN blog 拼合（`credibility: low`），其中的模型名、adapter 仓库、论文号均未离线核实 ^[ambiguous]

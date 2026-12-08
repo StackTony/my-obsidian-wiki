@@ -14,11 +14,13 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: supporting
 created: 2026-06-02
-updated: 2026-06-11
+updated: 2026-11-30
 relationships:
   - target: "[[concepts/llm-gateway]]"
     type: related_to
   - target: "[[concepts/llm-serving-infrastructure]]"
+    type: related_to
+  - target: "[[concepts/llm-eval-gated-release]]"
     type: related_to
 ---
 
@@ -72,6 +74,18 @@ LLM系统的可观测性不只是"监控GPU利用率"——它必须同时观测
 - **语义质量需要评测流水线**：不能只靠人工，需要自动化评测框架持续检测幻觉和退化 ^[inferred]
 - **链路追踪是RAG/Agent可观测的基础**：一次请求可能跨多步检索和多轮LLM调用，完整链路是排查问题的关键 ^[inferred]
 
+## 与离线评测的分工（补充）
+
+可观测性看的是**线上真实流量**：分布、异常、成本、延迟。它回答"现在出了什么问题"，但线上流量没有 ground truth，无法直接判断"这次改动会不会引入回归"。
+
+Golden Set 回归评测（见 [[concepts/llm-eval-gated-release]]）看的是**受控样本**上的契约满足度，回答"这次改动会不会出问题"。两者构成闭环：
+
+- 线上观测发现的失败案例 → 回流进 Golden Set 成为回归样本；
+- Golden Set 门禁拦下的回归 → 上线后由可观测性指标验证是否真的改善。^[inferred]
+
+归档口径需一致：评测侧记录提交号、模型标识、提示词版本、参数、耗时、token 用量、失败原因；线上侧记录 trace 与成本归属。两边的模型标识与提示词版本必须能对齐，否则无法把线上退化追溯到具体变更。^[inferred]
+
 ## 来源
 
-- 大模型基础设施工程系列23：LLM可观测性（raw/sources/AI 人工智能/AI infra/大模型基础设施工程系列/）
+- 大模型基础设施工程系列23：LLM 可观测性（raw/sources/AI 人工智能/AI infra/大模型基础设施工程系列/）
+- 大模型准确度评估 Golden Set（raw/sources/AI 人工智能/AI Agent/评估系统/）— 离线门禁与线上观测的分工

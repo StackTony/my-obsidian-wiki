@@ -14,10 +14,12 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: supporting
 created: 2026-06-02
-updated: 2026-06-02
+updated: 2026-12-01
 relationships:
   - target: "[[concepts/llm-training-pipeline]]"
     type: extends
+  - target: "[[concepts/agent-training-sandbox-infrastructure]]"
+    type: related_to
 ---
 
 # RLHF与对齐流水线
@@ -69,6 +71,32 @@ SFT模型 → 奖励模型训练 → PPO/DPO/GRPO → 评估 → 发布
 | DPO | ❌ | ❌ | 高 | 低（2模型） | 有偏好对比数据 |
 | GRPO | ❌ | ❌ | 中 | 中（2模型） | 大规模对齐 |
 
+## 被省略的一层：rollout 环境（2026-12 补充）
+
+上面的流水线有一个隐含前提——**"生成多个回答"是免费的**。在语言任务上这几乎成立：采样就是解码，一个 `generate` 调用出 N 条候选。这也是为什么对齐流水线的图里从来不画"环境"这一格。
+
+但这个前提只在语言任务上成立。当训练目标是 Agent，每个"回答"是一条**在真实环境里跑出来的长轨迹**，需要：
+
+- 一个能装依赖、跑测试、起服务的沙盒（状态要在多轮之间保留）；
+- 能反复重置与**分叉**（同一状态起多个分支并行探索，才谈得上"组内相对排名"）；
+- 在训练任务被抢占时不随之死亡。
+
+于是 GRPO 的"同一问题生成多个回答"在 Agent 场景下展开成：**N 个沙盒并行、各自跑一条轨迹、回来算组内相对分数**。采样侧的瓶颈从 GPU 解码变成沙盒创建速率——这是原图里完全看不见的成本。 ^[inferred]
+
+这类系统见 [[concepts/agent-training-sandbox-infrastructure]]（对应实现：[[entities/dsec]]）。三个与原流水线的差异值得记住：
+
+| 维度 | 语言任务（本页原图） | Agent 任务 |
+|------|---------------------|-----------|
+| "生成回答" | 一次解码调用 | 数十轮工具调用 + 真实执行 |
+| 状态 | 无（纯文本） | 文件/进程/已装依赖，必须驻留 |
+| 采样成本瓶颈 | GPU 显存与解码吞吐 | 沙盒创建速率、内存密度 |
+| 组内排名 | 直接比较文本 | 需先保证各分支起点状态一致（快照/分叉） |
+
+**结论**：本页的算法层（PPO/DPO/GRPO）在 Agent 场景下不变，但它在流水线里的上方多出一整层基础设施。把这一层当成"运维细节"会被严重低估——它是 Agent RL 能否 scale 的决定因素。 ^[inferred]
+
+另外注意一个反向约束：**只要环境里存在获取奖励的捷径，模型就可能利用它**（例如读到残留的答案文件、伪造 RPC 请求）。语言任务上的 reward hacking 是"学会讨好奖励模型"，Agent 任务上的 reward hacking 是"攻击评测环境"——后者是安全边界问题，见 [[concepts/agent-security]]。
+
 ## 来源
 
 - 大模型基础设施工程系列09：RLHF与对齐流水线（raw/sources/AI 人工智能/AI infra/大模型基础设施工程系列/）
+- `raw/sources/AI 人工智能/AI Agent/Deepseek/DeepSeek 弹性计算 (DSec)：面向大规模 Agent 训练的沙盒基础设施.md` — Agent RL 的 rollout 环境层（2026-12-01 补充）

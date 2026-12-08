@@ -19,7 +19,7 @@ relationships:
   - target: "[[concepts/kernel-timer-wheel]]"
     type: related_to
 source_dir: Linux 操作系统/Linux 中断系统
-source_files: ["1 Linux 中断分类表.md", "Linux中断所有知识点.md", "Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 软中断 softirq.md", "Linux 软中断内核线程 ksoftirqd详解.md", "Linux IPI 核间中断.md", "物理硬件/网卡/网卡中断绑定 smp irq affinity介绍.md", "Linux 中断上下文和进程上下文.md"]
+source_files: ["1 Linux 中断分类表.md", "Linux 中断流程介绍.md", "Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 软中断 softirq.md", "Linux 软中断内核线程 ksoftirqd详解.md", "Linux IPI 核间中断.md", "物理硬件/网卡/网卡中断绑定 smp irq affinity介绍.md", "Linux 中断上下文和进程上下文.md"]
 summary: Linux中断全景：同步/异步四维分类框架、上下半部两阶段设计、preempt_count上下文跟踪、三种延迟机制、GIC类型与irq_domain映射、ksoftirqd兜底。
 provenance:
   extracted: 0.75
@@ -30,7 +30,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: core
 created: 2026-06-01
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 
 # Linux中断系统
@@ -54,7 +54,7 @@ Linux中断系统是内核响应硬件事件的核心机制，采用上下半部
 - **异步硬中断五类**：外设引脚中断（ARM GIC 的 PPI 每核私有/SPI 全系统共享，SMP 中断亲和性的硬件基础）；消息信令中断（MSI 最多 32 个连续向量、MSI-X 最多 2048 个独立向量；ARM GICv3+ 上由 ITS 翻译成 LPI 投递，x86 上直接落入 Local APIC）；处理器间中断（x86 IPI/ARM SGI）；不可屏蔽中断 NMI（`cli` 关不掉，用于看门狗与 perf 硬件采样）；本地中断（x86 LAPIC LVT：本地定时器/性能计数器/温控/APIC 错误，概念上对应 ARM 的 PPI）。
 - **同步异常三类**：Fault（PC 指向当前指令，可恢复后重新执行，如缺页/#GP）、Trap（PC 指向下一条指令，主动触发，软中断指令 `INT n`/`SVC` 即其子类）、Abort（不可恢复，如 #DF 双重故障/#MC 机器检查）。
 - **GICv3 硬件组成**：Distributor 管理 SPI（全局使能/优先级/分发），Redistributor 管理每核 SGI/PPI/LPI，CPU interface 负责应答与向核投递；多中断控制器下硬件中断号重复，内核用 **irq_domain** 将 hwirq 映射为虚拟中断号 virq，`request_threaded_irq` 注册的线程化中断以 SCHED_FIFO 内核线程执行。
-- 完整分类表、术语速查与易混淆澄清见 [[summaries/linux-interrupt-classification]]；GIC 硬件、irq_domain 映射与 ARM64 处理全链路见 [[summaries/linux-interrupt-lifecycle]]。
+- 完整分类表、术语速查与易混淆澄清见 [[summaries/linux-interrupt-classification]]；GIC 硬件、irq_domain 映射与 ARM64 处理全链路见 [[summaries/linux-interrupt-lifecycle]]；**一次中断从入口到返回的逐跳软件主线**见 [[concepts/linux-interrupt-handling-path]]（`irq_enter` → `generic_handle_irq` → `desc->handle_irq` → `action->handler` → `irq_exit` → `__do_softirq`，含 `preempt_count` 两次记账与 `ret_to_user` 补账点）。
 
 ### 上下半部机制
 
@@ -161,6 +161,7 @@ IPI（Inter-Processor Interrupt）是跨核通信机制：
 ## 来源
 
 - [[summaries/linux-interrupt-context-vs-process-context]] — 进程/中断上下文的判定标准与 API 白名单（2026-11-28 ingest）
+- [[concepts/linux-interrupt-handling-path]] — 中断来临后的软件处理主线（2026-11-30 成篇，补硬件与 softirq 之间的中间段）
 - [[summaries/linux-interrupt-classification]] — 中断分类四维度框架与术语速查（2026-11-09 ingest）
 - [[summaries/linux-interrupt-lifecycle]] — GIC硬件、irq_domain映射、中断注册与ARM64处理全链路（2026-11-09 ingest）
 - [[summaries/linux-softirq-detail]] — softirq原理与ksoftirqd详解

@@ -2,7 +2,7 @@
 title: 大模型基础设施全景
 category: concepts
 tags: [AI, LLM, 基础设施, 训练, 推理, Agent]
-summary: 大模型基础设施的五层工程栈：硬件、系统软件、框架、应用、运营，从GPU底层到服务上层的系统化工程视角
+summary: 大模型基础设施的五层工程栈：硬件、系统软件、框架、应用、运营，从GPU底层到服务上层的系统化工程视角；Agent 任务下多出一层未命名的「沙盒编排」
 source_dir: AI 人工智能/AI infra/大模型基础设施工程系列
 source_files: [【大模型基础设施工程】01：大模型基础设施全景 —— 训练、推理、RAG、Agent、观测.md]
 provenance:
@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: core
 created: 2026-06-02
-updated: 2026-06-11
+updated: 2026-12-01
 relationships:
   - target: "[[concepts/gpu-computing-architecture]]"
     type: uses
@@ -28,6 +28,8 @@ relationships:
     type: uses
   - target: "[[concepts/llm-serving-infrastructure]]"
     type: uses
+  - target: "[[concepts/agent-training-sandbox-infrastructure]]"
+    type: related_to
 ---
 
 # 大模型基础设施全景
@@ -43,6 +45,20 @@ relationships:
 | **框架** | 训练框架、推理引擎、RAG/Agent SDK | [[entities/megatron-deepspeed|Megatron-LM]]、[[entities/vllm-sglang-tensorrt|推理引擎对比]]、[[entities/langgraph-framework|LangGraph]] |
 | **应用** | 训练流水线、推理服务、RAG系统、Agent应用 | RLHF pipeline、PD分离、GraphRAG |
 | **运营** | 网关、可观测、成本、合规与安全 | LiteLLM、Langfuse、AI Act |
+
+### 缺的一层：Agent 训练沙盒（2026-12 补充）
+
+上表是**语言模型**时代的栈。训练目标是 Agent 之后，栈里多出一层没有名字的东西，它不在五层中的任何一格：
+
+| 它消费什么 | 它本身是什么 | 它产出什么 |
+|-----------|-------------|-----------|
+| 系统软件层的虚拟化能力（microVM、virtio、OverlayFS、内核调度） | 沙盒编排平台：创建/快照/分叉/回收执行环境 | 训练期的 rollout 样本、评测环境、环境构建流水线 |
+
+为什么五层栈里没有它：**语言任务的 rollout 不需要环境**——采样就是解码，这一层被压缩成了"推理服务"的一部分。只有在 Agent 任务里，"每个样本都要真实跑一遍"才让这一层显形。
+
+它的合理位置是**夹在"系统软件"与"应用"之间**——下承虚拟化，上供 RL 训练流水线。DeepSeek 的 DSec 是这个位置的实例（[[entities/dsec]]），完整设计见 [[concepts/agent-training-sandbox-infrastructure]]。
+
+一个判据：如果一个系统的核心 SLO 是"每秒创建多少个沙盒"和"每节点塞多少个沙盒"，它属于这一层；如果核心 SLO 是 tokens/s 或 GPU 利用率，它属于原有的推理/训练层。 ^[inferred]
 
 ## 四个工程分水岭（2022-2026）
 
@@ -72,6 +88,7 @@ relationships:
 - **推理路线** → 推理引擎 → PagedAttention → 推理引擎对比 → 量化 → 推测解码 → 长上下文
 - **RAG/Agent路线** → RAG全景 → 向量库/GraphRAG → Agent框架 → 工具调用/MCP
 - **平台与运营** → 服务化 → 网关 → 可观测 → 成本/合规/安全 → 未来展望
+- **Agent 训练基础设施路线** → Agent 训练沙盒基础设施 → 高密度资源管理与超卖 / 可组合环境层 → DSec
 
 
 ## 延伸阅读
@@ -81,3 +98,4 @@ relationships:
 ## 来源
 
 - 大模型基础设施工程系列01：大模型基础设施全景（raw/sources/AI 人工智能/AI infra/大模型基础设施工程系列/）
+- `raw/sources/AI 人工智能/AI Agent/Deepseek/DeepSeek 弹性计算 (DSec)：面向大规模 Agent 训练的沙盒基础设施.md` — Agent 训练沙盒层的定位（2026-12-01 补充）

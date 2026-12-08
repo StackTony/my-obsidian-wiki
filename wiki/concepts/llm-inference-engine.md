@@ -4,17 +4,17 @@ category: concepts
 tags: [AI, LLM, 推理, KV cache, batching]
 summary: LLM推理的两阶段（Prefill+Decode）心智模型：推理优化首先是资源调度问题，而非纯粹的算法优化
 source_dir: AI 人工智能/AI infra
-source_files: [大模型基础设施工程系列/【大模型基础设施工程】11：推理引擎基础.md, 算子.md]
+source_files: [大模型基础设施工程系列/【大模型基础设施工程】11：推理引擎基础.md, 算子.md, "../AI Agent/Deepseek/MoE（混合专家）架构深度解析：原理、困境、优化与未来.md"]
 provenance:
-  extracted: 0.70
-  inferred: 0.25
-  ambiguous: 0.05
+  extracted: 0.68
+  inferred: 0.24
+  ambiguous: 0.08
 base_confidence: 0.75
 lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: core
 created: 2026-06-02
-updated: 2026-11-28
+updated: 2026-12-02
 relationships:
   - target: "[[concepts/llm-infra-landscape]]"
     type: derived_from
@@ -56,6 +56,24 @@ Prefill是"加工原材料"，Decode是"逐个产品出库"。同一GPU上两者
 - 一个batch=32、上下文=4K的请求，KV cache约占2-4GB显存
 - 上下文增长到128K时，KV cache可能占掉一半甚至更多HBM → 并发上限骤降
 - **GQA/MLA**：GQA将KV头数减少（如8:1），MLA将KV压缩到低秩latent，分别压缩KV缓存几倍到一个数量级 ^[inferred]
+
+### MLA 的账怎么算
+
+MLA（Multi-head Latent Attention）不是「减少头数」，而是**把 K/V 换成一份共享的低秩 latent**，用的时候再投影出来：
+
+```
+c_t = W^{DKV} · h_t              # 联合压缩：K 和 V 共用一个 latent
+k_t = W^{UK} · c_t               # 用时投影出 K
+v_t = W^{UV} · c_t               # 用时投影出 V
+```
+
+因此真正缓存的只有 `c_t`，维度 `d_c` 取原始维度的 **1/8 到 1/16**。原文给出的一个具体算例：
+
+- 128 头 × 7168 维，单 token 的 KV 约 `2 × 128 × 7168 × sizeof(dtype) ≈ 2 MB`（FP8）
+- 32 层、1M token 上下文 → 单层 2 GB，合计约 **64 GB**
+- 综合压缩率 **93.3%**
+
+这个数字的意义：**长上下文能不能跑，一半由 MLA 决定，不由 MoE 的稀疏度决定**。MoE 省的是 FLOPs，KV Cache 吃的是 HBM——两者是两条不同的成本曲线 ^[inferred]。低可信度来源，数字待第三方复核 ^[ambiguous]。
 
 ## Batching演进：从静态到动态
 

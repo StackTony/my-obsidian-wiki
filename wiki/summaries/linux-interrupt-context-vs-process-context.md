@@ -12,6 +12,8 @@ relationships:
     type: related_to
   - target: "[[summaries/linux-softirq-detail]]"
     type: related_to
+  - target: "[[concepts/linux-task-types]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 中断系统
 source_files: [Linux 中断上下文和进程上下文.md]
 summary: 两张上下文的判定标准与 API 白名单：进程上下文有 task_struct 可睡眠，中断上下文不属于任何进程只能自旋；并点明 softirq/tasklet 属中断上下文而 workqueue 属进程上下文这一高频混淆点。
@@ -24,7 +26,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-28
 tier: supporting
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 
 # Linux 中断上下文与进程上下文
@@ -69,10 +71,11 @@ updated: 2026-11-28
 ## 未解问题
 
 - 来源没有给出 `in_interrupt()` / `in_atomic()` 这类**运行时判定接口**，实际写代码时如何自检上下文仍缺一环 ^[inferred]。
-- 线程化中断（`request_threaded_irq`）的 threaded handler 跑在内核线程里，此时算进程上下文还是中断上下文？按本页判据（有 `task_struct`）应算前者，但来源未涉及，需源码或文档确认 ^[ambiguous]。
+- ~~线程化中断（`request_threaded_irq`）的 threaded handler 算进程上下文还是中断上下文？~~ **2026-11-30 已解**：`thread_fn` 由内核为每个 IRQ 创建的内核线程执行，有 `task_struct`、`mm == NULL`，按本页判据属**进程上下文，可以睡眠** ^[inferred]。由此得到一条易混的边界：**进程上下文 ≠ 用户任务上下文**——只要背后有一个可被调度的 `task_struct` 就是进程上下文。见 [[concepts/linux-task-types]]。
 
 ## 来源
 
 - `raw/sources/Linux 操作系统/Linux 中断系统/Linux 中断上下文和进程上下文.md`（1.05 KB 速记，2026-11-28 入库）
 - [[concepts/linux-interrupt-system]] — 中断系统全景（`preempt_count`、三种延迟机制对比）
 - [[skills/linux-lock-selection]] — 锁与上下文匹配的 API 选择表
+- [[concepts/linux-task-types]] — 任务身份判据（`mm` 三个取值），线程化中断归属的判定依据

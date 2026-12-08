@@ -4,23 +4,25 @@ category: concepts
 tags: [AI, RAG, Chunking, 分块, 文本分割]
 summary: 21种文本分块策略从基础到前沿：分块是决定RAG系统性能的关键因素——不当的分块直接影响检索质量和生成效果
 source_dir: AI 人工智能/AI Agent/RAG/传统RAG
-source_files: [RAG Chunk分块策略：主流方法（递归、jina-seg）+ 前沿推荐（Meta-chunking、Late chunking、SLM-SFT）.md, RAG Chunk分块策略-图解.md, RAG Chunk分块策略-代码示例.md, LangChain 递归字符文本分割器原理、源码分析和实践.md]
+source_files: [RAG Chunk分块策略：主流方法（递归、jina-seg）+ 前沿推荐（Meta-chunking、Late chunking、SLM-SFT）.md, RAG Chunk分块策略-图解.md, RAG Chunk分块策略-代码示例.md, LangChain 递归字符文本分割器原理、源码分析和实践.md, "../高级RAG/PixelRAG.md"]
   # Self learn 补充（credibility: low）
   # source_dir: Self learn/RAG技术深入
   # source_files: [Chunk策略5层分级-BuildMVPFast.md, Chunk三种策略-Langformers.md]
 provenance:
-  extracted: 0.70
-  inferred: 0.25
-  ambiguous: 0.05
+  extracted: 0.66
+  inferred: 0.28
+  ambiguous: 0.06
 base_confidence: 0.72
 lifecycle: draft
 lifecycle_changed: 2026-09-16
 tier: supporting
 created: 2026-06-02
-updated: 2026-09-16
+updated: 2026-12-03
 relationships:
   - target: "[[concepts/rag-engineering]]"
     type: uses
+  - target: "[[concepts/visual-rag-pixel-native-retrieval]]"
+    type: related_to
 ---
 
 # RAG分块策略
@@ -114,6 +116,16 @@ RAG Chunk分块策略-代码示例提供了21种方法的Python实现，核心�
 - **表格感知分块**：识别表格为原子Element，不切分
 - **层次化分块**：父子chunk关系（父chunk存全文摘要，子chunk存细节）
 - **模态感知**：图片/代码/表格/文本分别处理
+
+**几何分块（渲染路线的另一种切法）**：上面所有策略都在回答「语义边界在哪」。[[concepts/visual-rag-pixel-native-retrieval|像素原生检索]]把这个问题换掉了——不按语义切，按**页面高度**切成截图块（tile）。
+
+| | 语义分块 | 几何（tile）分块 |
+|---|---|---|
+| 边界依据 | 段落/标题/句子相似度 | 像素高度 |
+| 判断成本 | 需要模型或规则判断，可能判错 | 零判断，边界客观 |
+| 失败模式 | 切在语义完整处但破坏版式 | 切在版式完整处但可能切断语义（跨 tile 的大表格被切开） |
+
+这是「用几何确定性换语义准确性」。适用前提仍是那条判据：**信息由布局承载**时才划算；纯文本语料上几何切块只是更贵、更粗。 ^[inferred]
 
 ## 工程要点
 

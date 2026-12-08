@@ -4,20 +4,17 @@ category: concepts
 tags: [AI, RAG, 检索, 向量库, 知识图谱]
 summary: RAG工程不是"向量检索+大模型生成"这么简单，而是从文档解析到答案评估的完整流水线——准确率更多取决于数据和检索工程
 source_dir: AI 人工智能/AI Agent/RAG/传统RAG
-source_files: [2-RAG 全栈介绍.md, 1-RAG 核心术语速查表.md, RAG 搭建研究.md, 3-RAG 工程全景.md, RAG 核心工具大全 - 7大解析工具+向量模型+数据库+检索排序.md, RAG 存储技术：文件、元数据、切片、向量.md]
-  # 跨目录补充
-  # source_dir: AI 人工智能/AI Agent/RAG/高级RAG
-  # source_files: [RAG进阶：下一代RAG演进方向.md]
+source_files: [2-RAG 全栈介绍.md, 1-RAG 核心术语速查表.md, RAG 搭建研究.md, 3-RAG 工程全景.md, RAG 核心工具大全 - 7大解析工具+向量模型+数据库+检索排序.md, RAG 存储技术：文件、元数据、切片、向量.md, "../高级RAG/RAG进阶：下一代RAG演进方向.md", "../高级RAG/PixelRAG.md", "../../向量数据库/LEANN-让你的电脑成RAG神器，97%存储节省率.md"]
 provenance:
   extracted: 0.70
-  inferred: 0.25
-  ambiguous: 0.05
+  inferred: 0.24
+  ambiguous: 0.06
 base_confidence: 0.85
 lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: core
 created: 2026-06-02
-updated: 2026-06-22
+updated: 2026-12-03
 relationships:
   - target: "[[concepts/llm-infra-landscape]]"
     type: uses
@@ -35,17 +32,8 @@ relationships:
     type: uses
   - target: "[[concepts/rag-tools-landscape]]"
     type: uses
-relationships:
-  - target: "[[concepts/llm-infra-landscape]]"
-    type: uses
-  - target: "[[concepts/rag-chunking-strategies]]"
-    type: uses
-  - target: "[[concepts/agent-framework-engineering]]"
+  - target: "[[concepts/visual-rag-pixel-native-retrieval]]"
     type: related_to
-  - target: "[[entities/vector-database-comparison]]"
-    type: uses
-  - target: "[[concepts/data-flywheel]]"
-    type: uses
 ---
 
 # RAG工程全景
@@ -121,6 +109,8 @@ RAG（Retrieval-Augmented Generation，检索增强生成）是大模型应用�
 **ColBERT**：Late Interaction，每个token存一个向量，MaxSim求和。精度接近cross-encoder，但存储膨胀~30×。代表：Jina-ColBERT-v2、BGE-M3 multi-vector模式。
 
 **索引三元组**：向量(HNSW)负责语义召回、倒排(BM25)负责关键词和过滤、图(Neo4j)负责多跳推理。工程上三者往往同时存在。
+
+**「向量索引」不等于「必须常驻向量矩阵」**：主流做法是存 embedding 再建图，但端侧场景出现了第三条路——只存原文与剪枝图，检索时对候选按需现算 embedding（代表 [[summaries/leann-low-storage-vector-index|LEANN]]，用算力换存储）。这条路牺牲的是每次查询的推理开销，因此只在单机低 QPS 下成立，不是服务端的替代方案。 ^[inferred]
 
 **工程坑**：归一化(cosine vs dot product)要确认；指令式embedding(E5/Qwen3)需加prompt前缀否则精度下降；Embedding升级意味着全量重建索引，必须有A/B双写机制。
 
@@ -220,6 +210,10 @@ Query → 大模型生成假答案 → 假答案embedding检索 → 真实文档
 
 图片→CLIP/BLIP转向量+描述文本双索引；表格→TaBERT提取转结构化文本；视频/音频→Whisper语音转文字+关键帧图像索引。
 
+**两种路线的分野**：上面这些做法把图像当作**新增的模态**——文本仍是主干，图像走旁路索引，最后靠描述文本回接到文本空间。另一条路线把图像当作**文本的替代载体**：不解析、直接渲染，整页做成截图块进视觉嵌入空间。后者见 [[concepts/visual-rag-pixel-native-retrieval]]（像素原生检索）。
+
+分叉点在于「表格」怎么处理：TaBERT 路线要先把表格**还原成结构化文本**，还原错了后续全错、且不报错；渲染路线不做还原，行列关系以像素形式保留，代价是拿到的是图、要精确取值仍需阅读模型看图转录。 ^[inferred]
+
 ### SAG：用SQL替代全局图构建
 
 SAG（SQL-Retrieval Augmented Generation）是GraphRAG的替代范式：不提前建全局图，而是在查询时用SQL join临时激活局部Hyperedge结构。新数据来了只需append event/entity记录，不需要重建全局图。在MuSiQue多跳基准上Recall@5=80.0（HippoRAG 2仅65.1）。
@@ -231,7 +225,7 @@ SAG（SQL-Retrieval Augmented Generation）是GraphRAG的替代范式：不提�
 - **Agent + RAG**：RAG从被动工具变主动推理组件——质变 ^[inferred]
 - **长上下文RAG**：100K+上下文窗口让RAG形态变化——不再需要激进压缩 ^[inferred]
 - **实时学习RAG**：知识库实时更新、增量学习 ^[inferred]
-- **多模态原生RAG**：从一开始就把文本/图像/音频作为原生输入 ^[inferred]
+- **多模态原生RAG**：从一开始就把文本/图像/音频作为原生输入；极端做法是连「先转文本」都省掉，直接对渲染后的像素检索 ^[inferred]
 
 ## 评估
 
@@ -290,3 +284,5 @@ SAG（SQL-Retrieval Augmented Generation）是GraphRAG的替代范式：不提�
 - RAG 核心工具大全（raw/sources/AI 人工智能/AI Agent/RAG/传统RAG/）
 - RAG 存储技术（raw/sources/AI 人工智能/AI Agent/RAG/传统RAG/）
 - RAG进阶：下一代RAG演进方向（raw/sources/AI 人工智能/AI Agent/RAG/高级RAG/）
+- PixelRAG（`raw/sources/AI 人工智能/AI Agent/RAG/高级RAG/PixelRAG.md`）— 「多模态RAG」新增「渲染替代解析」路线的唯一来源；单篇 CSDN blog 拼合，`credibility: low`，「多模态RAG」一段的分野论述主要由它推出 ^[ambiguous]
+- LEANN（`raw/sources/AI 人工智能/AI Agent/向量数据库/LEANN-让你的电脑成RAG神器，97%存储节省率.md`）— 「Embedding与索引」新增「向量索引不必常驻向量矩阵」一句的唯一来源；微信公众号搬运文，`credibility: low`，存储数字未核实 ^[ambiguous]

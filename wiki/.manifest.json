@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "vault_path": "C:\\Users\\23363\\Data\\code\\my-obsidian-wiki",
+  "vault_path": "D:\\lkj_Data\\my-obsidian-wiki",
   "sources": {
     "Linux 虚拟化/IO虚拟化/1）设备初始化流程.md": {
       "ingested_at": "2026-06-01",
@@ -191,7 +191,8 @@
       "source_type": "document",
       "project": null,
       "pages_created": [
-        "concepts/linux-interrupt-system.md"
+        "concepts/linux-interrupt-system.md",
+        "concepts/linux-interrupt-handling-path.md"
       ],
       "pages_updated": [
         "concepts/linux-interrupt-system.md"
@@ -204,7 +205,8 @@
       "source_type": "document",
       "project": null,
       "pages_created": [
-        "summaries/linux-softirq-detail.md"
+        "summaries/linux-softirq-detail.md",
+        "concepts/linux-interrupt-handling-path.md"
       ],
       "pages_updated": [
         "concepts/linux-interrupt-system.md"
@@ -347,7 +349,7 @@
       "pages_updated": [],
       "modified_at": "2026-07-20T15:48"
     },
-    "Linux 操作系统/Linux 进程调度/Linux 进程调度器.md": {
+    "Linux 操作系统/Linux 进程管理/进程调度/Linux 进程调度器.md": {
       "ingested_at": "2026-11-10",
       "size_bytes": 3104,
       "content_hash": "sha256:7f13edad0039f4174b17f2e6c748bd516ae542d4d1370a3793d06205cf824a31",
@@ -356,9 +358,11 @@
       "pages_created": [],
       "pages_updated": [
         "concepts/linux-process-scheduling.md"
-      ]
+      ],
+      "renamed_from": "Linux 操作系统/Linux 进程调度/Linux 进程调度器.md",
+      "note": "2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`、4 个 CFS/调度文件移入 `进程调度/` 子目录；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径"
     },
-    "Linux 操作系统/Linux 进程调度/Linux 进程调度策略.md": {
+    "Linux 操作系统/Linux 进程管理/进程调度/Linux 进程调度策略.md": {
       "ingested_at": "2026-11-10",
       "size_bytes": 491,
       "content_hash": "sha256:e6979a28ca5a360ad942629c92cc7d7f58e65c635fcd742cb3c594f22df4b07e",
@@ -367,7 +371,9 @@
       "pages_created": [],
       "pages_updated": [
         "concepts/linux-process-scheduling.md"
-      ]
+      ],
+      "renamed_from": "Linux 操作系统/Linux 进程调度/Linux 进程调度策略.md",
+      "note": "2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`、4 个 CFS/调度文件移入 `进程调度/` 子目录；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径"
     },
     "Linux 操作系统/Linux 锁机制/Linux Mutex锁（互斥锁 ）.md": {
       "ingested_at": "2026-06-01",
@@ -10001,18 +10007,6 @@
       "credibility": "low",
       "note": "registered; pending topic distillation"
     },
-    "Self learn/cpp_blog/【NO.619】一文彻底揭秘linux操作系统之「零拷贝」！.md": {
-      "ingested_at": "2026-09-16",
-      "size_bytes": 11525,
-      "content_hash": "sha256:29e79b87712e70836185728c9ff5df671ae148f92b389e8da014c4d232ac9557",
-      "source_type": "document",
-      "project": null,
-      "pages_created": [],
-      "pages_updated": [],
-      "modified_at": "2026-09-16T14:09",
-      "credibility": "low",
-      "note": "registered; pending topic distillation"
-    },
     "Self learn/cpp_blog/【NO.61】字节跳动面试题汇总 -- C++后端（含答案）.md": {
       "ingested_at": "2026-09-16",
       "size_bytes": 91774,
@@ -10049,18 +10043,6 @@
       "credibility": "low",
       "note": "registered; pending topic distillation"
     },
-    "Self learn/cpp_blog/【NO.622】Linux中的各种锁及其基本原理.md": {
-      "ingested_at": "2026-09-16",
-      "size_bytes": 12353,
-      "content_hash": "sha256:b836bb3a14b9e42d3b202cfffc8b1f3e656c77064e1e769526efdb217817f4ac",
-      "source_type": "document",
-      "project": null,
-      "pages_created": [],
-      "pages_updated": [],
-      "modified_at": "2026-09-16T14:09",
-      "credibility": "low",
-      "note": "registered; pending topic distillation"
-    },
     "Self learn/cpp_blog/【NO.623】redis IO多路复用原理：高性能IO之Reactor模式.md": {
       "ingested_at": "2026-09-16",
       "size_bytes": 10560,
@@ -10072,36 +10054,6 @@
       "modified_at": "2026-09-16T14:09",
       "credibility": "low",
       "note": "registered; pending topic distillation"
-    },
-    "Self learn/cpp_blog/【NO.624】【进程管理】fork之后子进程到底复制了父进程什么？.md": {
-      "ingested_at": "2026-09-16",
-      "size_bytes": 9190,
-      "content_hash": "sha256:256e90b56550506b56092b85e5da305b00370f94c1740b28ffcc3fde9f51294d",
-      "source_type": "document",
-      "project": null,
-      "pages_created": [],
-      "pages_updated": [],
-      "modified_at": "2026-09-16T14:09",
-      "credibility": "low",
-      "note": "registered; pending topic distillation"
-    },
-    "Self learn/cpp_blog/【NO.625】Linux内核进程上下文切换深入理解.md": {
-      "ingested_at": "2026-11-28",
-      "size_bytes": 23385,
-      "content_hash": "sha256:11e412815c71e373d58bd350228103e48300f2d7e59200b1f87794a141ac8404",
-      "source_type": "document",
-      "project": null,
-      "pages_created": [
-        "summaries/linux-process-context-switch.md"
-      ],
-      "pages_updated": [
-        "concepts/linux-process-scheduling.md",
-        "summaries/linux-tlb-management.md",
-        "concepts/virtual-memory-and-paging.md"
-      ],
-      "modified_at": "2026-09-16T14:09",
-      "credibility": "low",
-      "note": "2026-09-16 登记（registered; pending topic distillation），2026-11-28 完成主题蒸馏：新建进程上下文切换摘要页，并把 pt_regs/cpu_context 两层保存、三条 mm 切换规则、ASID 版本号回收传播到调度/虚拟内存/TLB 三页"
     },
     "Self learn/cpp_blog/【NO.62】百度C++研发工程师面试题（最新整理）.md": {
       "ingested_at": "2026-09-16",
@@ -11080,7 +11032,7 @@
       ],
       "note": "2026-11-11 键名随用户重命名同步，哈希同步"
     },
-    "Linux 操作系统/Linux 进程调度/Linux CFS调度器.md": {
+    "Linux 操作系统/Linux 进程管理/进程调度/Linux CFS调度器.md": {
       "ingested_at": "2026-11-10",
       "size_bytes": 13844,
       "content_hash": "sha256:733ef5cb0f27bdc652957a1a03bb17c0953263ca8590ad9e36549f8af73edd2f",
@@ -11089,9 +11041,11 @@
       "pages_created": [],
       "pages_updated": [
         "summaries/linux-cfs-scheduler-impl.md"
-      ]
+      ],
+      "renamed_from": "Linux 操作系统/Linux 进程调度/Linux CFS调度器.md",
+      "note": "2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`、4 个 CFS/调度文件移入 `进程调度/` 子目录；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径"
     },
-    "Linux 操作系统/Linux 进程调度/Linux 完全公平调度器CFS.md": {
+    "Linux 操作系统/Linux 进程管理/进程调度/Linux 完全公平调度器CFS.md": {
       "ingested_at": "2026-11-10",
       "size_bytes": 17062,
       "content_hash": "sha256:8e450fa2681c830ecc4145c18668e32167db236f70ea6197e9406ab947e05e16",
@@ -11101,9 +11055,10 @@
       "pages_updated": [
         "summaries/linux-cfs-scheduler-impl.md"
       ],
-      "note": "2026-11-11 格式规范化（追踪链接去 URL、图片改链接/嵌入）后同步哈希，语义未变，未重新蒸馏"
+      "note": "2026-11-11 格式规范化（追踪链接去 URL、图片改链接/嵌入）后同步哈希，语义未变，未重新蒸馏；2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`、4 个 CFS/调度文件移入 `进程调度/` 子目录；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径",
+      "renamed_from": "Linux 操作系统/Linux 进程调度/Linux 完全公平调度器CFS.md"
     },
-    "Linux 操作系统/Linux 进程调度/Linux 软锁Softlockup和硬锁Hardlockup区别.md": {
+    "Linux 操作系统/Linux 进程管理/Linux 软锁Softlockup和硬锁Hardlockup区别.md": {
       "ingested_at": "2026-11-13",
       "size_bytes": 5041,
       "content_hash": "sha256:ba01b30acde3385cdca358f98de84d1d6241172fddb911b7a84c1ce29ca92884",
@@ -11118,7 +11073,9 @@
         "concepts/linux-process-scheduling.md",
         "concepts/linux-lock-mechanisms.md",
         "skills/linux-kernel-debugging.md"
-      ]
+      ],
+      "renamed_from": "Linux 操作系统/Linux 进程调度/Linux 软锁Softlockup和硬锁Hardlockup区别.md",
+      "note": "2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径"
     },
     "Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器.md": {
       "ingested_at": "2026-11-17",
@@ -11323,7 +11280,8 @@
       "source_type": "document",
       "project": null,
       "pages_created": [
-        "summaries/linux-interrupt-lifecycle.md"
+        "summaries/linux-interrupt-lifecycle.md",
+        "concepts/linux-interrupt-handling-path.md"
       ],
       "pages_updated": [
         "concepts/linux-interrupt-system.md"
@@ -12108,7 +12066,7 @@
         "skills/linux-lock-selection.md"
       ]
     },
-    "Linux 操作系统/Linux 进程调度/Linux 进程的五种状态.md": {
+    "Linux 操作系统/Linux 进程管理/Linux 进程的五种状态.md": {
       "ingested_at": "2026-11-28",
       "size_bytes": 2700,
       "content_hash": "sha256:690b422797c1b559f56c9fca8909553f15b1408cfbf5a581a53eabb2d4a89b15",
@@ -12118,7 +12076,8 @@
         "summaries/linux-thread-five-states-java.md"
       ],
       "pages_updated": [],
-      "note": "文件名与内容不符：正文为 Java 线程五态模型，未并入 Linux 进程状态表，仅作术语勘误留档"
+      "note": "文件名与内容不符：正文为 Java 线程五态模型，未并入 Linux 进程状态表，仅作术语勘误留档；2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径",
+      "renamed_from": "Linux 操作系统/Linux 进程调度/Linux 进程的五种状态.md"
     },
     "AI 人工智能/AI infra/算子.md": {
       "ingested_at": "2026-11-28",
@@ -12146,6 +12105,247 @@
       "pages_created": [],
       "pages_updated": [],
       "note": "0 字节空文件，仅登账占位，未蒸馏"
+    },
+    "Linux 操作系统/Linux 进程管理/Linux 用户进程，用户线程，内核线程.md": {
+      "ingested_at": "2026-11-30",
+      "size_bytes": 7341,
+      "content_hash": "sha256:24cedf835a390f5f29bda26cbc0294f193bf25cafff9c48daa75d5015d8b45f8",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-process-thread-kernel-thread.md",
+        "concepts/linux-task-types.md"
+      ],
+      "pages_updated": [
+        "synthesis/linux-kernel-subsystem-interactions.md"
+      ],
+      "renamed_from": "Linux 操作系统/Linux 进程调度/Linux 用户进程，用户线程，内核线程.md",
+      "note": "2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径"
+    },
+    "Linux 操作系统/Linux 进程管理/Linux 进程上下文切换.md": {
+      "ingested_at": "2026-11-30",
+      "size_bytes": 23671,
+      "content_hash": "sha256:1e57d437ed8c141ca00e438397e46863f0889ab480bf967cbb7f027c917ba1c4",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [
+        "summaries/linux-process-context-switch.md"
+      ],
+      "note": "同一篇知乎文章（zhuanlan.zhihu.com/p/395970274）的第二次归档，与 Self learn/cpp_blog/【NO.625】Linux内核进程上下文切换深入理解.md 内容一致（仅 286 B 规范化差异）；按一源一主页并入既有 summaries/linux-process-context-switch，未新建摘要页。该文现存于人工归档的高可信度树，故页面 credibility: low→high、base_confidence 0.44→0.60；2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径",
+      "renamed_from": "Linux 操作系统/Linux 进程调度/Linux 进程上下文切换.md"
+    },
+    "Self learn/cpp_blog/OK【NO.625】Linux内核进程上下文切换深入理解.md": {
+      "ingested_at": "2026-11-28",
+      "size_bytes": 23116,
+      "content_hash": "sha256:dd73180f0fcfc517d6248beb195d2218fc4a1722ea19ef49f329a22974df16fd",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-process-context-switch.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-process-scheduling.md",
+        "summaries/linux-tlb-management.md",
+        "concepts/virtual-memory-and-paging.md"
+      ],
+      "modified_at": "2026-09-16T14:09",
+      "credibility": "low",
+      "note": "2026-11-30 键迁移：文件加 OK 前缀改名，并去掉标题行与原文地址尾部、把总结段复制到篇首；正文与已蒸馏版本一致，摘要无需重蒸馏",
+      "renamed_from": "Self learn/cpp_blog/【NO.625】Linux内核进程上下文切换深入理解.md"
+    },
+    "Self learn/cpp_blog/OK【NO.619】一文彻底揭秘linux操作系统之「零拷贝」！.md": {
+      "ingested_at": "2026-09-16",
+      "size_bytes": 11332,
+      "content_hash": "sha256:2f85ad56604b535c9d2a7ea824b52fc582ddf76ac5c2566d359b3e61d04820b1",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [],
+      "modified_at": "2026-09-16T14:09",
+      "credibility": "low",
+      "note": "registered; pending topic distillation 2026-11-30 键迁移：文件加 OK 前缀改名并去标题行/尾部，内容未变",
+      "renamed_from": "Self learn/cpp_blog/【NO.619】一文彻底揭秘linux操作系统之「零拷贝」！.md"
+    },
+    "Self learn/cpp_blog/OK【NO.622】Linux中的各种锁及其基本原理.md": {
+      "ingested_at": "2026-09-16",
+      "size_bytes": 12109,
+      "content_hash": "sha256:e826207dfb912ab7d9c668de8daf9bc8e1aa3d9dc0a858a6c6ea5d3bb2755354",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [],
+      "modified_at": "2026-09-16T14:09",
+      "credibility": "low",
+      "note": "registered; pending topic distillation 2026-11-30 键迁移：文件加 OK 前缀改名并去标题行/尾部，内容未变",
+      "renamed_from": "Self learn/cpp_blog/【NO.622】Linux中的各种锁及其基本原理.md"
+    },
+    "Self learn/cpp_blog/OK【NO.624】【进程管理】fork之后子进程到底复制了父进程什么？.md": {
+      "ingested_at": "2026-09-16",
+      "size_bytes": 9071,
+      "content_hash": "sha256:7416515fa9a43b67462c648aa326ee64a2e8ef99004c18700ba3087f12e9637e",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [],
+      "modified_at": "2026-09-16T14:09",
+      "credibility": "low",
+      "note": "registered; pending topic distillation 2026-11-30 键迁移：文件加 OK 前缀改名并去标题行/尾部，内容未变",
+      "renamed_from": "Self learn/cpp_blog/【NO.624】【进程管理】fork之后子进程到底复制了父进程什么？.md"
+    },
+    "AI 人工智能/AI Agent/评估系统/大模型准确度评估 Golden Set.md": {
+      "ingested_at": "2026-11-30",
+      "size_bytes": 9881,
+      "content_hash": "sha256:03ddbed3a78d8251e73021ce108b1fb738fd1abdfb49096468c7d4f0fbaa3c83",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/llm-golden-set-evaluation.md",
+        "concepts/llm-eval-gated-release.md",
+        "skills/llm-golden-set-ci-pipeline.md"
+      ],
+      "pages_updated": [
+        "concepts/evaluation-metrics.md",
+        "concepts/llm-benchmarks.md",
+        "entities/ragas-framework.md",
+        "concepts/llm-observability.md"
+      ],
+      "modified_at": "2026-11-30T00:00"
+    },
+    "AI 人工智能/AI Agent/Deepseek/DeepSeek 弹性计算 (DSec)：面向大规模 Agent 训练的沙盒基础设施.md": {
+      "ingested_at": "2026-12-01",
+      "size_bytes": 25746,
+      "content_hash": "sha256:4177d451eeda25475ac0529202b5ba9a49e687b27524062006dcb196a4395781",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/dsec-sandbox-infrastructure.md",
+        "concepts/agent-training-sandbox-infrastructure.md",
+        "concepts/composable-environment-layers.md",
+        "concepts/sandbox-density-oversubscription.md",
+        "entities/dsec.md"
+      ],
+      "pages_updated": [
+        "concepts/llm-infra-landscape.md",
+        "concepts/llm-training-pipeline.md",
+        "concepts/rlhf-alignment-pipeline.md",
+        "concepts/agent-architecture-landscape.md",
+        "concepts/agent-security.md",
+        "concepts/linux-virtio-architecture.md",
+        "synthesis/llm-infra-evolution-2022-2026.md",
+        "entities/dsh-plugin-ecosystem.md",
+        "concepts/overlayfs-container-images.md",
+        "concepts/container-vs-microvm.md"
+      ],
+      "modified_at": "2026-12-01T00:00"
+    },
+    "Linux 操作系统/Linux 文件系统/Linux overlayfs 可叠加文件系统.md": {
+      "ingested_at": "2026-12-01",
+      "size_bytes": 46924,
+      "modified_at": "2026-12-01T00:00",
+      "content_hash": "sha256:ea842beaaa1ffa975c26f9449a8d86b79cbf0b0f0d6dfd380112b804266ecb20",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-overlayfs-stacked-fs.md",
+        "concepts/overlayfs-internals.md"
+      ],
+      "pages_updated": [
+        "concepts/overlayfs-container-images.md",
+        "concepts/copy-on-write.md",
+        "concepts/linux-fs-mount.md",
+        "concepts/composable-environment-layers.md"
+      ],
+      "note": "CSDN szembed 两篇连排（Part 1 内核 4.13.y / Part 2 内核 4.14），Part 1 顶部另链一篇 141675433。原文图片未取（仅取文字），so.csdn.net 搜索型行内链接未保留。"
+    },
+    "Linux 操作系统/Linux 进程管理/协程.md": {
+      "ingested_at": "2026-12-02",
+      "size_bytes": 23768,
+      "content_hash": "sha256:49d92d809df3b597bec8b56647b313c8afa89e92a53ebd523bf1672a7e3d94f3",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/coroutine-principles.md",
+        "concepts/coroutine-implementation.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-task-types.md",
+        "concepts/linux-io-models.md",
+        "concepts/red-black-tree.md",
+        "concepts/linux-process-scheduling.md",
+        "summaries/linux-process-thread-kernel-thread.md",
+        "synthesis/linux-kernel-subsystem-interactions.md"
+      ],
+      "note": "原文 cloud.tencent.com/developer/article/2517358（Lion 莱恩呀，2025-04-30），源文件由 URL 占位扩充为全文归档（23,768 B）；原文图片（调度器/协程上下文切换、IO 异步时序、单核运行）未随文保存"
+    },
+    "AI 人工智能/AI Agent/Deepseek/MoE（混合专家）架构深度解析：原理、困境、优化与未来.md": {
+      "ingested_at": "2026-12-02",
+      "size_bytes": 62389,
+      "content_hash": "sha256:7bec672308d9135818249a2bec666f5a3983af44983112adbcd026ab386466a8",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/moe-architecture-deep-dive.md",
+        "concepts/moe-routing-limits.md"
+      ],
+      "pages_updated": [
+        "concepts/moe-training-engineering.md",
+        "concepts/llm-quantization-engineering.md",
+        "concepts/llm-inference-engine.md",
+        "concepts/llm-parallelism-strategies.md",
+        "concepts/gpu-interconnect-networks.md",
+        "synthesis/llm-infra-evolution-2022-2026.md"
+      ],
+      "modified_at": "2026-11-30"
+    },
+    "AI 人工智能/AI Agent/RAG/高级RAG/PixelRAG.md": {
+      "ingested_at": "2026-12-03",
+      "size_bytes": 15581,
+      "content_hash": "sha256:ad572db704556768bac3cbb62f39191f6b43d23bb99d193447354d285f932b71",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/pixelrag-visual-rag.md",
+        "concepts/visual-rag-pixel-native-retrieval.md",
+        "skills/pixelrag-local-index.md"
+      ],
+      "pages_updated": [
+        "concepts/rag-engineering.md",
+        "concepts/rag-tools-landscape.md",
+        "concepts/rag-chunking-strategies.md",
+        "entities/claude-code.md"
+      ],
+      "modified_at": "2026-12-03"
+    },
+    "AI 人工智能/AI Agent/向量数据库/LEANN-让你的电脑成RAG神器，97%存储节省率.md": {
+      "ingested_at": "2026-12-03",
+      "size_bytes": 4769,
+      "content_hash": "sha256:9a47404fec61f452a4519bfe3f8df2ca668052d0a0d1235463be03c5185b3d1b",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/leann-low-storage-vector-index.md"
+      ],
+      "pages_updated": [
+        "entities/vector-database-comparison.md",
+        "concepts/rag-storage-technology.md",
+        "concepts/rag-engineering.md"
+      ],
+      "modified_at": "2026-12-03T19:46",
+      "credibility": "low"
+    },
+    "AI 人工智能/AIGC/Chatterbox TTS-文本转语音工具.md": {
+      "ingested_at": "2026-12-03",
+      "size_bytes": 4061,
+      "content_hash": "sha256:b537d8a9168d9548c44201253658fd1525f794369985664f4bc99930c42541e3",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/chatterbox-tts.md",
+        "concepts/tts-engineering.md",
+        "entities/chatterbox.md"
+      ],
+      "pages_updated": []
     }
   },
   "projects": {
@@ -12167,16 +12367,16 @@
       ]
     }
   },
-  "last_ingest": "2026-11-28",
+  "last_ingest": "2026-12-03",
   "created": "2026-06-01",
   "stats": {
-    "total_sources_ingested": 1000,
-    "total_pages": 231,
-    "total_concepts": 101,
-    "total_summaries": 65,
-    "total_entities": 20,
-    "total_skills": 22,
+    "total_sources_ingested": 1010,
+    "total_pages": 256,
+    "total_concepts": 112,
+    "total_summaries": 74,
+    "total_entities": 22,
+    "total_skills": 24,
     "total_synthesis": 7,
-    "last_updated": "2026-11-28"
+    "last_updated": "2026-12-03"
   }
 }

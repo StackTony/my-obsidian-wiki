@@ -15,7 +15,7 @@ lifecycle: draft
 lifecycle_changed: 2026-10-21
 tier: supporting
 created: 2026-10-21
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 
 # Linux 内存管理 TLB
@@ -115,4 +115,4 @@ TLB（Translation Lookaside Buffer，转换检测缓冲区）是 MMU 内部用�
 - [[concepts/linux-memory-management]] — Linux 内存管理总览
 - [[summaries/linux-memory-cpu-relationship]] — 教材视角的分页与 TLB
 - `raw/sources/Linux 操作系统/Linux 内存管理/Linux TLB（页表项Cahce）.md`（原文：developer.aliyun.com/article/1479067）
-- `raw/sources/Self learn/cpp_blog/【NO.625】Linux内核进程上下文切换深入理解.md`（ASID 位数与回收策略一节，`credibility: low`，2026-11-28 补入）
+- `raw/sources/Self learn/cpp_blog/OK【NO.625】Linux内核进程上下文切换深入理解.md`（ASID 位数与回收策略一节，`credibility: low`，2026-11-28 补入，2026-11-30 改名同步）

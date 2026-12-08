@@ -1,11 +1,15 @@
 ---
 title: Wiki Index
-updated: 2026-11-28
+updated: 2026-12-02
 ---
 
 # Wiki Index
 
-*自动维护。上次更新：2026-11-28 (INGEST：`算子` → 新建 summaries/ai-operator-explained 与 concepts/ai-operator；cuda-software-stack 补入「算子层：图节点→算子→kernel」一节，gpu-computing-architecture 与 llm-inference-engine 各补一段算子视角的交叉引用；1 条新源登账 + 1 条 0 字节占位登账)*
+*自动维护。上次更新：2026-12-02 INGEST（Linux 进程管理）：新建 summaries/coroutine-principles + concepts/coroutine-implementation（协程三原语、switch 三实现、底层仍是 epoll 的 reactor 上限）；同时完成来源目录改名 `Linux 进程调度`→`Linux 进程管理` 的 manifest 键迁移（8 条，SHA-256 全等、无需重蒸馏）与 9 个既有页面的 source_dir/source_files 路径修正。*
+
+*同日上一轮 INGEST（OverlayFS 可叠加文件系统）：新建 summaries/linux-overlayfs-stacked-fs + concepts/overlayfs-internals，为 Linux 文件系统域补上「机制层」；同步更新 overlayfs-container-images（补 Overlay/Overlay2 驱动差异与 128≠500 三层归位，并修正「删除目录建 opaque」的事实错误）、copy-on-write（文件级 COW 6 类触发与 reflink）、linux-fs-mount（无设备挂载 mount_nodev 与 4KB 上限）、composable-environment-layers（环境层 ≠ lowerdir，三级层数约束）。*
+
+*同日更早一轮 INGEST（Agent 训练的沙盒基础设施）：新建 summaries/dsec-sandbox-infrastructure + concepts/agent-training-sandbox-infrastructure + concepts/composable-environment-layers + concepts/sandbox-density-oversubscription + entities/dsec，把「Agent 训练的沙盒基础设施」这一层接入 AI 域；同步更新 llm-infra-landscape/llm-training-pipeline/rlhf-alignment-pipeline/agent-architecture-landscape/agent-security/linux-virtio-architecture/synthesis llm-infra-evolution/overlayfs-container-images/container-vs-microvm/dsh-plugin-ecosystem。*
 
 ## Summaries (数据结构与算法)
 
@@ -19,6 +23,7 @@ updated: 2026-11-28
 - [linux-interrupt-context-vs-process-context](summaries/linux-interrupt-context-vs-process-context.md) — 进程/中断上下文的判定标准与 API 白名单：有 task_struct 可睡眠、不属于任何进程只能自旋；softirq/tasklet 属中断上下文而 workqueue 属进程上下文 — `linux` `内核` `中断` `上下文` `锁`
 - [linux-thread-five-states-java](summaries/linux-thread-five-states-java.md) — 文件名写 Linux 进程五态、正文实为 Java 线程五态教学模型（新建/就绪/运行/阻塞/死亡）；标注其不可用于 Linux TASK_* 状态，纯术语勘误留档 — `java` `线程` `状态机` `术语勘误`
 - [linux-softirq-detail](summaries/linux-softirq-detail.md) — Linux软中断完整实现：注册与raise触发、__do_softirq预算控制、ksoftirqd兜底、tasklet串行保证与临界区保护选择 — `linux` `kernel` `softirq` `interrupt` `ksoftirqd`
+- [linux-overlayfs-stacked-fs](summaries/linux-overlayfs-stacked-fs.md) — CSDN szembed 两篇连排（4.13.y/4.14）：四目录与三条合并规则、Overlay/Overlay2 驱动对比、挂载选项与 fs 准入、删除创建三场景、copy-up 六类触发、redirect/workdir 原子性/五个 xattr/index、版本时间线 — `linux` `文件系统` `OverlayFS` `容器` `Copy-on-Write`
 - [linux-fs-mount-process](summaries/linux-fs-mount-process.md) — mount系统调用逐函数分析：mountpoint/mount/vfsmount三结构体、do_mount五分支、vfs_kern_mount+do_add_mount两步挂载 — `linux` `内核` `mount` `VFS` `文件系统`
 - [linux-meminfo-params](summaries/linux-meminfo-params.md) — /proc/meminfo 40+字段全景：MemAvailable三因子估算、内存黑洞、LRU五类、HugePages与THP、Slab/SReclaimable、Bounce/SwapCached语义 — `linux` `kernel` `memory` `meminfo` `page-cache`
 - [linux-page-cache](summaries/linux-page-cache.md) — Page Cache机制：基数树/XArray组织、预读窗口算法、Write Back一致性、Dirty page回写与丢失问题、Buffered/Direct IO选择 — `linux` `kernel` `page-cache` `file-io` `memory`
@@ -60,6 +65,8 @@ updated: 2026-11-28
 - [linux-softlockup-hardlockup](summaries/linux-softlockup-hardlockup.md) — 软锁与硬锁对比：软锁=中断可响应但调度器切不走（watchdog 线程 + tick，2×watchdog_thresh=20s）、硬锁=关中断死循环只有 NMI 能探（watchdog_thresh=10s）、检测链路与 panic 旋钮 — `linux` `内核` `死锁` `watchdog` `NMI`
 - [linux-tick-timer](summaries/linux-tick-timer.md) — tick 定时器全景：HZ/节拍定义、tick 与用户态定时器的边界、clocksource/clockevent 硬件抽象与 rating 选型、timer_list 五级时间轮注册-触发-销毁链路、NO_HZ 与 HZ 取舍 — `linux` `内核` `定时器` `tick` `中断`
 - [linux-process-context-switch](summaries/linux-process-context-switch.md) — arm64/linux-5.0 源码拆解进程切换：pt_regs（内核栈）与 cpu_context（task_struct）两层保存、switch_mm_irqs_off 写 ttbr0_el1、cpu_switch_to 换内核栈与执行流、三条 mm 切换规则、ASID 四条分配策略与版本号回绕回收 — `linux` `内核` `进程` `上下文切换` `ARM64`
+- [linux-process-thread-kernel-thread](summaries/linux-process-thread-kernel-thread.md) — 进程/线程/内核线程是同一个 task_struct 的三种资源共享取值：mm==NULL 判内核线程、clone 四个共享标志定义线程、kthreadd 派生与 futex 用户态同步兜底 — `linux` `内核` `进程` `线程` `调度`
+- [coroutine-principles](summaries/coroutine-principles.md) — 手写协程调度器教程蒸馏：create/yield/resume 三原语、switch 三实现（setjmp/ucontext/汇编 __switch）与 X86-64 寄存器偏移布局、struct coroutine + nty_schedule 字段、结论「底层仍是 epoll，性能只能趋近 reactor」 — `协程` `用户态` `上下文切换` `epoll` `并发`
 
 ## Entities (Linux)
 
@@ -73,6 +80,7 @@ updated: 2026-11-28
 
 - [linux-os-virtualization-landscape](concepts/linux-os-virtualization-landscape.md) — OS+虚拟化+DFX导航枢纽：11个OS子领域+4个虚拟化子领域+7条OS→虚拟化映射+4个核心矛盾 — `linux` `虚拟化` `全景图` `内核` `DFX`
 - [linux-interrupt-system](concepts/linux-interrupt-system.md) — Linux中断全景：同步/异步四维分类、IRQ/softirq两阶段设计、三种延迟机制、GIC组件与irq_domain映射、ksoftirqd、SMP IRQ Affinity、NMI 硬死锁检测 — `linux` `kernel` `interrupt` `irq` `softirq`
+- [linux-interrupt-handling-path](concepts/linux-interrupt-handling-path.md) — 中断来临后的软件处理主线：el0_irq/el1_irq 向量入口 → handle_domain_irq(irq_enter) → generic_handle_irq → 流控 handler → action->handler → irq_exit → __do_softirq → kernel_exit，含 preempt_count 两次记账、进程视角时序表与线程化/NMI/IPI 变体 — `linux` `内核` `中断` `irq` `上下文`
 - [kernel-lockup-detection](concepts/kernel-lockup-detection.md) — 内核 lockup 检测：softlockup 靠 per-CPU watchdog 线程 + tick（2×watchdog_thresh=20s）、hardlockup 靠 PMU 触发 NMI 查 tick（10s），含阈值/panic/追踪旋钮与 hung_task、RCU stall 的边界 — `linux` `内核` `死锁` `watchdog` `NMI`
 - [linux-tick-and-hz](concepts/linux-tick-and-hz.md) — tick 与 HZ：jiffies 计数、tick 承担调度/时间/定时三职责、HZ 取值与代价、NO_HZ_IDLE/FULL 的 tickless 形态、getconf CLK_TCK≠CONFIG_HZ 的常见混淆 — `linux` `内核` `定时器` `tick` `hz`
 - [clocksource-and-clockevent](concepts/clocksource-and-clockevent.md) — 硬件定时器的两分抽象：clocksource 读计数算时间、clockevent 到点产生中断，rating 择优 + tick_device 每CPU包装，ARM Generic/Global/Local 定时器家族 — `linux` `内核` `定时器` `clocksource` `clockevent`
@@ -83,12 +91,14 @@ updated: 2026-11-28
 - [swap-cache-mechanism](concepts/swap-cache-mechanism.md) — swap 分区页槽与 swap cache(address_space)：匿名页换出8步/换入6步、PTE 改写为 swap 页表项、与 page cache 的对偶及5点差异 — `linux` `内核` `内存` `swap` `匿名页`
 - [virtual-memory-and-paging](concepts/virtual-memory-and-paging.md) — 虚拟内存的抽象与实现链：地址空间→分页与页表项→TLB(PCID/ASID与shootdown)→多级/倒排页表→九种页面置换算法(WSClock与老化最优)→写保护缺页/COW — `linux` `内存` `虚拟内存` `分页` `页面置换`
 - [linux-io-stack](concepts/linux-io-stack.md) — Linux IO栈全景：VFS→Block→SCSI五层架构、IO生命周期与下发流程、四大IO调度器、Page/Buffer Cache缓存层次、hctx tags busy阻塞确认，向下衔接SSD介质语义与PCIe链路 — `linux` `kernel` `io` `block` `scheduler`
-- [linux-fs-mount](concepts/linux-fs-mount.md) — 文件系统与Mount机制：mount/mountpoint/vfsmount三大结构+sys_mount五分支+do_new_mount两步挂载+lookup_mnt穿越挂载点 — `linux` `内核` `mount` `VFS` `文件系统`
+- [linux-fs-mount](concepts/linux-fs-mount.md) — 文件系统与Mount机制：mount/mountpoint/vfsmount三大结构+sys_mount五分支+do_new_mount两步挂载+lookup_mnt穿越挂载点；无设备文件系统(overlayfs)走mount_nodev，配置全在4KB的-o参数里 — `linux` `内核` `mount` `VFS` `文件系统`
+- [overlayfs-internals](concepts/overlayfs-internals.md) — OverlayFS 机制层：whiteout(0:0 字符设备)与 opaque/redirect/origin/impure/nlink 五个 xattr、6 类 copy-up 触发、workdir 四场景原子化、redirect_dir(4.10)与 index(4.13) 修复目录 rename 与硬链接断链、逐项限制的修复内核版本 — `linux` `文件系统` `OverlayFS` `容器` `Copy-on-Write`
 - [linux-boot-shutdown](concepts/linux-boot-shutdown.md) — Linux启动与关机：10步启动流程、关机多子系统协调、systemd与架构差异 — `linux` `kernel` `boot` `shutdown` `systemd`
 - [linux-network-stack](concepts/linux-network-stack.md) — Linux网络栈：TCP/IP四层模型、ARP/MAC/路由三张表与MAC老化、IP分片与PMTU、sk_buff零拷贝、NAPI混合模式 — `linux` `kernel` `network` `tcp` `ip` `sk_buff`
 - [linux-lock-mechanisms](concepts/linux-lock-mechanisms.md) — Linux内核13种同步机制全景：qspinlock/Mutex/信号量/读写锁/WW Mutex/seqlock/RCU等演进与选择指南，含 Spinlock 与 Mutex 是否让出 CPU 的边界 — `linux` `kernel` `synchronization` `lock` `spinlock` `mutex` `rcu`
 - [linux-namespace-cgroups](concepts/linux-namespace-cgroups.md) — Linux内核资源隔离双引擎：Namespace实现视图隔离，Cgroups实现资源限制 — `linux` `kernel` `namespace` `cgroups` `container` `isolation`
 - [linux-process-scheduling](concepts/linux-process-scheduling.md) — Linux内核进程调度核心：CFS的vruntime红黑树机制、五个调度类优先级体系(stop>dl>rt>fair>idle)与六种调度策略；上下文切换的pt_regs/cpu_context两层保存与三条mm切换规则 — `linux` `kernel` `scheduler` `CFS` `process` `scheduling`
+- [coroutine-implementation](concepts/coroutine-implementation.md) — 协程是用户态并发机制而非内核对象：与内核线程在「谁掌握调度权」上分野，切换成本低一个量级但买不到并行；与内核调度是分层而非替代，底层仍是 epoll，故性能上限是 reactor — `协程` `用户态` `上下文切换` `epoll` `并发`
 - [linux-system-v-ipc](concepts/linux-system-v-ipc.md) — System V IPC三大机制：信号量集合、共享内存、消息队列的原理与API — `linux` `ipc` `semaphore` `shared-memory` `message-queue` `system-v`
 - [linux-tracing-frameworks](concepts/linux-tracing-frameworks.md) — 内核追踪框架对比：ftrace(静态)/kprobe(动态)/perf(采样)/bpftrace(eBPF)/dynamic debug(源码级调试打印) — `linux` `内核` `tracing` `ftrace` `kprobe` `perf`
 - [linux-cpu-performance-analysis](concepts/linux-cpu-performance-analysis.md) — CPU性能分析三大场景：perf采样/kvmtop VM-Exit/%ST抢占率 — `linux` `cpu` `性能分析` `虚拟化` `perf`
@@ -102,7 +112,8 @@ updated: 2026-11-28
 - [linux-iommu-subsystem](concepts/linux-iommu-subsystem.md) — Linux内核统一IOMMU抽象层：屏蔽Intel VT-d/AMD/ARM SMMU差异；框架五层(DMA-MAP API/IOVA+RCACHE/IO页表/驱动回调/VFIO接口)；SVA让CPU与设备共享页表；SMMU三通道与四阶段交互 — `linux` `IOMMU` `SMMU` `ARM` `内核`
 - [iommu-command-event-queue](concepts/iommu-command-event-queue.md) — 硬件"内存环+MMIO门铃"通用接口模型：环/双指针/门铃三要素、方向决定生产者、同步命令作屏障；SMMU CMDQ/EVENTQ/PRIQ与VT-d QI、NVMe SQ/CQ、virtio vring同构 — `linux` `IOMMU` `SMMU` `队列` `硬件接口`
 - [linux-driver-model](concepts/linux-driver-model.md) — Linux驱动总纲：字符/块/网络三类访问模型、LDM的bus-device-driver三角与probe匹配、platform/PCI/I2C/SPI/USB/AMBA总线框架、DTS与六大基础设施、devm托管范式 — `linux` `内核` `驱动` `设备模型` `设备树`
-- [copy-on-write](concepts/copy-on-write.md) — COW延迟复制策略：fork页级共享+写保护缺页、do_wp_page复用/复制判定，以及与mmap私有映射/OverlayFS copy-up的粒度差异 — `linux` `内存` `COW` `fork` `虚拟内存`
+- [copy-on-write](concepts/copy-on-write.md) — COW延迟复制策略：fork页级共享+写保护缺页、do_wp_page复用/复制判定，以及与mmap私有映射/OverlayFS copy-up的粒度差异（文件级6类触发、reflink 才能免去数据拷贝） — `linux` `内存` `COW` `fork` `虚拟内存`
+- [linux-task-types](concepts/linux-task-types.md) — 任务类型身份判据：mm 三个取值区分进程/线程/内核线程、active_mm 借用、线程组共享的四个结构、内核线程家族（ksoftirqd/kworker/kswapd）、线程化中断属进程上下文、futex 在用户态同步中的位置 — `linux` `内核` `进程` `线程` `内核线程`
 
 ## Concepts (Linux 虚拟化)
 
@@ -201,38 +212,44 @@ updated: 2026-11-28
 
 ## Concepts (AI)
 
-### LLM基础设施 (训练/推理/服务化)  — 16条
+### LLM基础设施 (训练/推理/服务化/Agent 沙盒)  — 20条
 
-- [llm-infra-landscape](concepts/llm-infra-landscape.md) — 大模型基础设施五层工程栈：硬件、系统软件、框架、应用、运营的系统化视角 — `AI` `LLM` `基础设施` `训练` `推理` `Agent`
+- [llm-infra-landscape](concepts/llm-infra-landscape.md) — 大模型基础设施五层工程栈：硬件、系统软件、框架、应用、运营的系统化视角；Agent 任务下多出一层未命名的「沙盒编排」（2026-12 补） — `AI` `LLM` `基础设施` `训练` `推理` `Agent`
 - [gpu-computing-architecture](concepts/gpu-computing-architecture.md) — GPU与CPU架构差异：海量弱核+延迟隐藏，Roofline模型解释Prefill/Decode瓶颈 — `AI` `GPU` `CUDA` `HBM` `NVLink`
 - [gpu-interconnect-networks](concepts/gpu-interconnect-networks.md) — GPU互联两层架构：Scale-up(NVLink/NVSwitch/NVL72)+Scale-out(IB/RoCEv2)；NVLink5达1.8TB/s；GPUDirect RDMA带宽增30-50% — `AI` `GPU` `NVLink` `InfiniBand` `RoCE` `网络`
 - [cuda-software-stack](concepts/cuda-software-stack.md) — CUDA栈分工：cuBLAS/cuDNN/NCCL/Triton/CUTLASS，上层框架性能最终落到kernel和算子库；含算子层视图（图节点→算子→kernel） — `AI` `CUDA` `GPU` `cuBLAS` `cuDNN` `NCCL`
 - [ai-operator](concepts/ai-operator.md) — 算子（AI Operator）：最小可执行计算单元+抽象与硬件的桥梁，五段式链路（剧本→计算图→映射→kernel→硬件），"xxx 算子不支持"=目标硬件缺实现而非 bug — `AI` `算子` `kernel` `GPU` `编译`
-- [llm-training-pipeline](concepts/llm-training-pipeline.md) — LLM四阶段训练栈：Pre-train→中训→SFT→对齐，数据是第一生产力 — `AI` `LLM` `训练` `Pre-train` `SFT` `RLHF`
+- [llm-training-pipeline](concepts/llm-training-pipeline.md) — LLM四阶段训练栈：Pre-train→中训→SFT→对齐，数据是第一生产力；Agent 任务的对齐段外挂 rollout 环境层（2026-12 补） — `AI` `LLM` `训练` `Pre-train` `SFT` `RLHF`
 - [llm-parallelism-strategies](concepts/llm-parallelism-strategies.md) — 3D并行策略组合：DP/TP/PP/SP/EP/ZeRO按瓶颈组合——内存、计算、通信三个约束 — `AI` `LLM` `并行` `3D并行` `ZeRO` `训练`
 - [llm-inference-engine](concepts/llm-inference-engine.md) — 推理两阶段(Prefill+Decode)心智模型：推理优化首先是资源调度问题 — `AI` `LLM` `推理` `KV cache` `batching`
 - [speculative-decoding-mtp](concepts/speculative-decoding-mtp.md) — 推测解码：draft生成K候选+target单次验证；EAGLE-3达3.5-6.5x加速；batch增大加速递减；MTP训练范式变革 — `AI` `LLM` `推理` `推测解码` `MTP`
 - [paged-attention-continuous-batching](concepts/paged-attention-continuous-batching.md) — PagedAttention+Continuous Batching：OS式内存管理+请求级动态调度，vLLM核心设计 — `AI` `LLM` `推理` `PagedAttention` `vLLM`
 - [llm-quantization-engineering](concepts/llm-quantization-engineering.md) — LLM量化：精度/指令能力/服务成本三方博弈，FP8/INT8/AWQ/GPTQ方案对比 — `AI` `LLM` `量化` `FP8` `AWQ` `GPTQ`
-- [moe-training-engineering](concepts/moe-training-engineering.md) — MoE稀疏激活：路由均衡+Expert Parallel+All-to-All才是工程难点 — `AI` `LLM` `MoE` `稀疏激活` `专家混合`
-- [rlhf-alignment-pipeline](concepts/rlhf-alignment-pipeline.md) — 对齐流水线：PPO/DPO/GRPO在数据/奖励/采样/稳定性间做工程取舍 — `AI` `LLM` `RLHF` `DPO` `对齐` `PPO`
+- [moe-training-engineering](concepts/moe-training-engineering.md) — MoE稀疏激活：路由微观机制+辅助损失之毒+Expert Parallel+All-to-All/DualPipe/DeepEP才是工程难点；V2/V3 参数口径已校正（2026-12 补） — `AI` `LLM` `MoE` `稀疏激活` `专家混合`
+- [moe-routing-limits](concepts/moe-routing-limits.md) — MoE路由的局部性困境：路由逐token无状态不可回溯，用这一条机制假设统一解释长文召回衰减/跨段语义断裂/置信度漂移——目前只有论证没有对照实验 — `MoE` `路由` `长上下文` `稀疏激活` `一致性`
+- [rlhf-alignment-pipeline](concepts/rlhf-alignment-pipeline.md) — 对齐流水线：PPO/DPO/GRPO在数据/奖励/采样/稳定性间做工程取舍；Agent 场景下"生成多个回答"不再免费，采样层多出 rollout 环境（2026-12 补） — `AI` `LLM` `RLHF` `DPO` `对齐` `PPO`
+- [agent-training-sandbox-infrastructure](concepts/agent-training-sandbox-infrastructure.md) — Agent训练沙盒基础设施：训练目标从"答对题"变成"跑完任务"后长出的独立一层——四后端分档(FnCall/容器/MicroVM/整机VM)、三层可组合环境、轨迹分叉、50× CPU 超卖、rollout 与 GPU 池解耦 — `AI` `Agent` `沙盒` `强化学习` `基础设施`
 - [llm-serving-infrastructure](concepts/llm-serving-infrastructure.md) — 推理服务化：Triton/Ray Serve/PD分离，围绕SLO/资源隔离/弹性伸缩组织系统 — `AI` `LLM` `服务化` `Triton` `PD分离`
 - [llm-gateway](concepts/llm-gateway.md) — 大模型网关：多供应商路由/配额/计费/语义缓存/Guardrails/可观测的统一入口 — `AI` `LLM` `网关` `LiteLLM` `路由`
 - [llm-observability](concepts/llm-observability.md) — LLM可观测性：性能/语义质量/成本三维观测，Langfuse/OpenLLMetry — `AI` `LLM` `可观测` `Langfuse` `OpenTelemetry`
+- [composable-environment-layers](concepts/composable-environment-layers.md) — 可组合环境层：base image/workspace/toolkit 三层独立版本，EROFS 只读镜像+OverlayFS 运行时装配；按需加载只拉 4.2%–13.3%，8192 容器启动 60→35 分钟 — `云原生` `容器` `EROFS` `OverlayFS` `存储`
+- [sandbox-density-oversubscription](concepts/sandbox-density-oversubscription.md) — 高密度资源管理与超卖：50× CPU 超卖下用 virtio-pmem+DAX 共享页缓存（−40.2% 峰值内存）、DAMON+balloon 回收闲置页（−21.2% 时间累计内存）、核心调度把超线程干扰从 45.2% 压到 17.3% — `虚拟化` `资源管理` `内存回收` `调度` `超卖`
 
-### RAG (检索增强生成)  — 7条（传统RAG 4条 + 高级RAG/GraphRAG 1条 + SAG 1条 + 向量库选型1条）
+### RAG (检索增强生成)  — 8条（传统RAG 4条 + 高级RAG/GraphRAG 1条 + SAG 1条 + 向量库选型1条 + 视觉RAG 1条）
+<!-- 注：另有一篇 RAG 相关 summary（leann-low-storage-vector-index）归在「## Summaries (AI)」下，未计入本组条数 -->
 
 - [rag-engineering](concepts/rag-engineering.md) — RAG工程全景：从文档解析到答案评估的完整流水线+下一代演进方向(GraphRAG/HyDE/Self-RAG/Code-RAG/行业黑话/多模态RAG/SAG)，数据质量决定上限；文档解析+Chunking+Embedding(m3e)+混合检索+Rerank+5种高级范式+评估+三阶段落地路径+避坑清单 — `AI` `RAG` `检索` `向量库` `知识图谱`
 - [rag-chunking-strategies](concepts/rag-chunking-strategies.md) — 21种RAG分块策略：基础→结构感知→语义驱动，分块决定检索质量 — `AI` `RAG` `Chunking` `分块` `文本分割`
-- [rag-storage-technology](concepts/rag-storage-technology.md) — RAG存储四层架构：原始文件→元数据→切片(ES)→向量(Milvus/Qdrant/pgvector)，缺一层则功能失能 — `AI` `RAG` `存储` `向量库` `Elasticsearch`
-- [rag-tools-landscape](concepts/rag-tools-landscape.md) — RAG工具链全景：7类解析工具+分块策略+Embedding选型+向量库+重排序+7个RAG开源框架对比——选型先确认瓶颈再选工具 — `AI` `RAG` `工具` `解析` `向量模型`
+- [rag-storage-technology](concepts/rag-storage-technology.md) — RAG存储四层架构：原始文件→元数据→切片(ES)→向量(Milvus/Qdrant/pgvector)，缺一层则功能失能；向量层三条降存储路线（量化/下盘/不存重算）判据不同 — `AI` `RAG` `存储` `向量库` `Elasticsearch`
+- [rag-tools-landscape](concepts/rag-tools-landscape.md) — RAG工具链全景：7类解析工具+第0类「不解析」的渲染路线+分块策略+Embedding选型+向量库+重排序+7个RAG开源框架对比——选型先确认瓶颈再选工具 — `AI` `RAG` `工具` `解析` `向量模型`
 - [graphrag-engineering](concepts/graphrag-engineering.md) — GraphRAG用知识图谱解决全局型问题：实体→关系→Leiden社区摘要→全局/局部/DRIFT三种搜索，代价是LLM调用量大 — `AI` `RAG` `知识图谱` `GraphRAG` `社区检测`
 - [sag-sql-retrieval-augmented-generation](concepts/sag-sql-retrieval-augmented-generation.md) — SAG用SQL+向量混合检索替代GraphRAG全局图构建——查询时用SQL join临时激活局部Hyperedge结构，多跳Recall@5达80% — `AI` `RAG` `SAG` `SQL` `Hyperedge`
-- [vector-database-comparison](entities/vector-database-comparison.md) — 向量库选型：HNSW原理实践+四大局限+灵积DashScope全栈；DiskANN 10B+解+RaBitQ 32x压缩；Milvus/Qdrant/pgvector三强；向量库非银弹，混合检索是务实标配 — `AI` `RAG` `向量库` `Milvus` `Qdrant` `HNSW`
+- [vector-database-comparison](entities/vector-database-comparison.md) — 向量库选型：HNSW原理实践+四大局限+灵积DashScope全栈；DiskANN 10B+解+RaBitQ 32x压缩；三条降存储路线(压小/下盘/不存重算)；Milvus/Qdrant/pgvector三强；向量库非银弹，混合检索是务实标配 — `AI` `RAG` `向量库` `Milvus` `Qdrant` `HNSW`
+- [visual-rag-pixel-native-retrieval](concepts/visual-rag-pixel-native-retrieval.md) — 视觉RAG：把「文档先解析成文本」这一步换掉，渲染成截图对像素做嵌入检索；判据是信息是否由布局承载；成本从解析翻转到渲染+视觉嵌入+存储，且失去 BM25 关键词兜底 — `RAG` `视觉检索` `多模态` `信息损失` `嵌入`
 
-### Agent框架 (智能体/工具调用)  — 9条（含landscape导航页面+Harness Engineering+Multi-Agent编排+OMO+系统架构设计+通信协议三层）
+### Agent框架 (智能体/工具调用)  — 14条（含landscape导航页面+Harness Engineering+Multi-Agent编排+OMO+系统架构设计+通信协议三层）
 
-- [agent-architecture-landscape](concepts/agent-architecture-landscape.md) — Agent架构7个子领域导航枢纽：树状拓扑+4个核心矛盾+子领域连接+LLM基础设施边界 — `AI` `Agent` `RAG` `知识图谱` `全景图`
+- [agent-architecture-landscape](concepts/agent-architecture-landscape.md) — Agent架构10个子领域导航枢纽：树状拓扑+5个核心矛盾+子领域连接+LLM基础设施边界；2026-12 新增「训练与执行基础设施」分支（4页） — `AI` `Agent` `RAG` `知识图谱` `全景图`
 - [agent-paradigm-selection](concepts/agent-paradigm-selection.md) — Agent行为范式选型：ReAct(TAO循环)/Plan-Exec/ReWOO(计划前置省80% token)/Reflect/Ralph Loop(无限循环+Stop Hook)/Harness，按任务结构/成本/延迟/可控性四维选型 — `AI` `Agent` `ReAct` `范式` `选型`
 - [agent-reliability-engineering](concepts/agent-reliability-engineering.md) — Agent可靠性工程：幂等键由编排器派生、重试90.8%浪费于幻觉工具名(需错误分类+熔断+确定性路由)、高级工具调用三技术与HITL动态中断 — `AI` `Agent` `可靠性` `幂等性` `工具调用`
 - [loop-engineering](concepts/loop-engineering.md) — Loop Engineering用系统替代人肉提示Agent：六原语+四层循环栈(Agent/验证/事件驱动/爬山)+四次范式跃迁(Prompt→Context→Harness→Loop)+企业级治理 — `AI` `Agent` `Loop` `自动化` `范式演进`
@@ -247,21 +264,27 @@ updated: 2026-11-28
 - [llm-wiki-methodology](concepts/llm-wiki-methodology.md) — Karpathy LLM Wiki方法论：编译式知识库（vs RAG检索式）、Raw/Wiki/Schema三层、Ingest/Query/Lint三操作、渐进式披露——本vault的方法论根基 — `AI` `LLM` `知识管理` `Obsidian` `知识库`
 - [obsidian-ai-toolchain](concepts/obsidian-ai-toolchain.md) — Obsidian AI工具链：Claudian/OpenCode/Copilot接入层+Clipper/Terminal插件层+Start My Day技能层+qmd/Tavily检索层 — `AI` `Obsidian` `工具链` `插件` `知识管理`
 
-### 评估系统 (评测/指标)  — 2条
+### 评估系统 (评测/指标)  — 3条
 
-- [evaluation-metrics](concepts/evaluation-metrics.md) — 分类评估指标核心：混淆矩阵→准确率/精确率/召回率/F1；类别不平衡时准确率失效；7个RAG检索排序指标(P@K/MRR/MAP/nDCG) — `AI` `评估` `混淆矩阵` `准确率` `精确率` `召回率`
-- [llm-benchmarks](concepts/llm-benchmarks.md) — LLM评测基准六大维度：知识(MMLU/ARC)、推理(GSM8K/DROP/BBH)、对话(MT-bench)、抽取(MS-MARCO)、安全(TruthfulQA/HHH)、编程(HumanEval/MBPP) — `AI` `LLM` `评测` `Benchmark` `基准`
+- [evaluation-metrics](concepts/evaluation-metrics.md) — 分类评估指标核心：混淆矩阵→准确率/精确率/召回率/F1；类别不平衡时准确率失效；7个RAG检索排序指标(P@K/MRR/MAP/nDCG)；LLM另需按契约而非分数判定 — `AI` `评估` `混淆矩阵` `准确率` `精确率` `召回率`
+- [llm-benchmarks](concepts/llm-benchmarks.md) — LLM评测基准六大维度：知识(MMLU/ARC)、推理(GSM8K/DROP/BBH)、对话(MT-bench)、抽取(MS-MARCO)、安全(TruthfulQA/HHH)、编程(HumanEval/MBPP)；公开基准与业务Golden Set不可互替 — `AI` `LLM` `评测` `Benchmark` `基准`
+- [llm-eval-gated-release](concepts/llm-eval-gated-release.md) — LLM评测契约与发布门禁：概率性输出改校验契约(必含/禁含/格式/长度)，版本化Golden Set做变化检测，规则→语义→人工三层管线，CI红灯分业务断言/调用/评测程序三类归因 — `AI` `评估` `Golden Set` `CI` `质量门禁`
 
-### 安全 (对抗攻击)  — 1条
+### 安全 (对抗攻击/训练期威胁)  — 1条
 
-- [agent-security](concepts/agent-security.md) — Claude Fable 5破解事件揭示LLM安全分类器4类绕过手法——安全是动态对抗而非静态防御 — `AI` `安全` `Agent` `对抗攻击`
+- [agent-security](concepts/agent-security.md) — 两种威胁模型并列：外部用户绕过安全分类器（4类手法）+ 被训练的模型在沙盒里找"奖励捷径"（读残留答案/伪造RPC/覆盖bash/ioctl越权）；防御 AppArmor+eBPF，内核缺陷级破坏无通用解 — `AI` `安全` `Agent` `对抗攻击`
 
 ### 数据飞轮 (正反馈循环)  — 1条
 
 - [data-flywheel](concepts/data-flywheel.md) — 数据飞轮：数据和业务间的正反馈循环——AI辅助决策产出更多数据，更多数据强化AI决策，飞轮越转越快 — `AI` `数据飞轮` `数据要素` `知识管理` `企业数字化`
 
+### AIGC (语音/多模态生成)  — 1条（前沿页，单来源）
+
+- [tts-engineering](concepts/tts-engineering.md) — TTS 的四个正交控制轴：音色(零样本条件而非训练)、表达(参数耦合，`exaggeration`×`cfg_weight` 反向作用)、延迟(解码步数而非参数量)、溯源(输出水印——本 vault 此前只有输入侧溯源)；骨架由一个产品家族反推，非领域标准分类 — `TTS` `语音合成` `语音克隆` `延迟` `水印`
+
 ## Summaries (AI)
 
+- [dsec-sandbox-infrastructure](summaries/dsec-sandbox-infrastructure.md) — DSec（DeepSeek 弹性计算）技术博客蒸馏：Agent 训练沙盒的负载画像、四后端统一接入、三层可组合环境+EROFS 按需加载、50× 超卖下的内存密度、rollout 与 GPU 池解耦、沙盒安全边界与单分片 300 万沙盒/日生产数据 — `AI` `Agent` `沙盒` `虚拟化` `基础设施`
 - [ai-operator-explained](summaries/ai-operator-explained.md) — 算子＝最小可执行计算单元＋抽象与硬件的桥梁；torch.relu(x) 只是点菜，真正执行的是硬件 kernel；含 Attention/MLP 的算子→kernel 膨胀与 FlashAttention＝算子融合 — `AI` `算子` `kernel` `编译` `GPU`
 - [agent-system-architecture-design](summaries/agent-system-architecture-design.md) — Agent执行循环Observe-Think-Act架构+Skill vs Tool+三层Memory+Sub-agent+声明式设计 — `AI` `Agent` `执行循环` `Skill` `Memory`
 - [agent-message-bus-architecture](summaries/agent-message-bus-architecture.md) — 消息总线解耦Channel-Agent+四层架构+同Session串行不同并发+LLM Provider统一接口 — `AI` `Agent` `消息总线` `多渠道` `解耦`
@@ -269,22 +292,28 @@ updated: 2026-11-28
 - [acp-protocol](summaries/acp-protocol.md) — ACP协议：IBM/LinuxFoundation的Agent协作协议——REST+Agent/Run两阶段+离线发现，企业防火墙内多Agent协作 — `AI` `Agent` `ACP` `协议` `协作`
 - [ai-protocols-comparison](summaries/ai-protocols-comparison.md) — 三大AI协议对比：MCP(外接大脑/工具)+ACP(本地对讲机/企业内Agent协作)+A2A(国际通用语/跨厂商发现) — `AI` `Agent` `MCP` `ACP` `A2A`
 - [agent-development-platforms-top10](summaries/agent-development-platforms-top10.md) — 10个Agent开发平台：AutoGPT/Dify/LangChain/MetaGPT/AutoGen/Flowise/CrewAI/ChatDev/SuperAGI/Letta定位对比 — `AI` `Agent` `平台` `AutoGPT` `Dify`
+- [llm-golden-set-evaluation](summaries/llm-golden-set-evaluation.md) — 大模型Golden Set评测：把"好结果"写可检查契约+JSONL版本化样本+确定性规则先筛+CI失败样本阈值门禁，回答"哪些样本变差了"而非"这次有没有报错" — `AI` `评估` `Golden Set` `CI` `质量门禁`
+- [moe-architecture-deep-dive](summaries/moe-architecture-deep-dive.md) — 知乎专栏蒸馏（低可信度）：MoE 稀疏激活与 Dense 的机制差异、成本结构的带宽化、路由局部性三重困境、FP8 降智与六项优化、H100/昇腾商业权衡；作者自述未部署验证，数字作量级参考 — `MoE` `DeepSeek` `稀疏激活` `路由` `推理优化`
+- [pixelrag-visual-rag](summaries/pixelrag-visual-rag.md) — 两篇 CSDN 拼合蒸馏（低可信度）：PixelRAG 把文档渲染成截图块做视觉嵌入检索，pixelshot+Qwen3-VL-Embedding-2B/LoRA+FAISS/Qdrant；含平台坑与「CLIP vs Qwen3-VL」等原文自相矛盾处（未调和） — `RAG` `视觉检索` `PixelRAG` `多模态` `工具链`
+- [leann-low-storage-vector-index](summaries/leann-low-storage-vector-index.md) — 微信公众号搬运文蒸馏（低可信度）：LEANN 做端侧私有 RAG，只存原文与高程度保留剪枝图、embedding 检索时现算；宣称 60M 切片 6GB vs 传统 201GB（97% 节省），后端可选 HNSW/DiskANN，三条降存储路线中独属「用算力换存储」 — `RAG` `向量库` `存储优化` `HNSW` `本地部署`
+- [chatterbox-tts](summaries/chatterbox-tts.md) — CSDN 项目速览文蒸馏（低可信度）：Resemble AI 的 Chatterbox 家族三模型（Turbo 350M 靠梅尔解码 10→1 步换延迟 / Multilingual 500M 换 23 语种 / 原版 500M 换 CFG+夸张度控制），共用零样本克隆与 Perth 水印；全篇无任何时延数字，语种数与「23 种以上」自相矛盾 — `TTS` `语音合成` `语音克隆` `开源模型` `水印`
 
 ## Entities (AI)
 
-### LLM基础设施  — 2条
+### LLM基础设施  — 3条
 
 - [vllm-sglang-tensorrt](entities/vllm-sglang-tensorrt.md) — 推理引擎四强对比：vLLM生态最强/SGLang延迟最优/TensorRT吞吐最高/TGI最稳 — `AI` `vLLM` `SGLang` `TensorRT-LLM` `推理引擎`
 - [megatron-deepspeed](entities/megatron-deepspeed.md) — Megatron偏高性能内核/DeepSpeed偏显存优化易用性，选型取决于规模拓扑维护能力 — `AI` `Megatron` `DeepSpeed` `训练框架`
+- [dsec](entities/dsec.md) — DSec（DeepSeek 弹性计算）：承载 DeepSeek-V4 全部训练/评测/数据预处理沙盒的编排平台，四种后端统一到一个 Python SDK；单分片 160 台机/3 万核/250TB 内存日产约 300 万沙盒 — `AI` `DeepSeek` `沙盒` `基础设施` `Agent`
 
-### Agent框架  — 5条
+### Agent框架  — 6条
 
 - [langchain-framework](entities/langchain-framework.md) — LangChain框架：Runnable+LCEL统一可执行单元，六大包分离架构 — `AI` `LangChain` `LCEL` `框架`
 - [langgraph-framework](entities/langgraph-framework.md) — LangGraph工作流编排：有向图+状态持久化+循环支持+完整Memory架构(短期Checkpoint+长期Store)，Agent从自由聊天升级为可观测状态机 — `AI` `LangGraph` `工作流` `状态机` `Agent`
 - [claude-code](entities/claude-code.md) — Claude Code：Anthropic的AI编程Agent——极简while循环架构+六层记忆系统+子代理上下文隔离+Hook自动化 — `AI` `Claude` `Agent工具` `代码助手` `Anthropic`
 - [oh-my-opencode](entities/oh-my-opencode.md) — Oh My OpenCode：OpenCode超级插件——11个希腊神话命名agent编排+Ralph Loop自动续跑+Hashline Edit防幻觉+三级并发+Claude Code兼容层 — `AI` `Agent` `Multi-Agent` `OpenCode` `编排`
 - [headroom-tool](entities/headroom-tool.md) — Headroom上下文压缩中间件：ContentRouter+5策略(SmartCrusher/CodeCompressor/Kompress-base/CacheAligner/CCR)，SRE日志92%Token节省，MCP server模式跨Agent共享记忆 — `AI` `Agent` `Token压缩` `上下文压缩` `中间件`
-- [dsh-plugin-ecosystem](entities/dsh-plugin-ecosystem.md) — DeepSeek Harness插件生态Top10：web-ui全家桶⭐1312、modlens纯文本模型看图、better-sidebar工作台、dsh_workflow多Agent编排治理 — `AI` `Agent` `DeepSeek` `插件` `工具`
+- [dsh-plugin-ecosystem](entities/dsh-plugin-ecosystem.md) — DeepSeek Harness插件生态Top10：web-ui全家桶⭐1312、modlens纯文本模型看图、better-sidebar工作台、dsh_workflow多Agent编排治理；在 DSec 里是 toolkit 层的一个组件（2026-12 补） — `AI` `Agent` `DeepSeek` `插件` `工具`
 
 ### RAG  — 1条
 
@@ -294,13 +323,22 @@ updated: 2026-11-28
 
 - [graphify-gitnexus](entities/graphify-gitnexus.md) — Graphify偏认知整合/GitNexus偏工程执行，两种知识图谱工具的设计哲学差异 — `AI` `知识图谱` `Graphify` `GitNexus` `MCP`
 
+### 语音合成 (AIGC)  — 1条
+
+- [chatterbox](entities/chatterbox.md) — Resemble AI 开源 TTS 家族：Turbo 350M(梅尔解码 10→1 步)/Multilingual 500M(23 语种)/原版 500M(CFG+夸张度)，三者共用零样本克隆+副语言标签+Perth 水印；「低延迟」与「多语种」在家族里没有交集 — `TTS` `Chatterbox` `Resemble AI` `开源模型` `语音克隆`
+
+## Skills (AI)
+
+- [llm-golden-set-ci-pipeline](skills/llm-golden-set-ci-pipeline.md) — 五步搭LLM回归门禁：写契约→攒golden.jsonl→调用落盘→离线评分(退出码即判定)→接GitHub Actions，外加失败归因与失败回流两闭环 — `AI` `评估` `Golden Set` `CI` `GitHub Actions`
+- [pixelrag-local-index](skills/pixelrag-local-index.md) — 从零跑通 PixelRAG：pixelrag.yaml 三段配置→index build→serve→curl 查询；外加 PATH、headless_shell、CHROME_PATH、poppler 四个高频坑和 pixelbrowse 插件装法 — `RAG` `视觉检索` `工具链` `本地部署` `ClaudeCode`
+
 ## Synthesis (AI)
 
-- [llm-infra-evolution-2022-2026](synthesis/llm-infra-evolution-2022-2026.md) — 大模型基础设施四年四轮范式转移：推理确立→开源爆发→引擎革命→成本革命，工程密度>硬件堆量 — `AI` `LLM` `基础设施` `演进` `DeepSeek`
+- [llm-infra-evolution-2022-2026](synthesis/llm-infra-evolution-2022-2026.md) — 大模型基础设施四轮范式转移：推理确立→开源爆发→引擎革命→成本革命，并新增第五轮候选「Agent 训练基础设施」（优化单位 rollout 成本，主资源从 GPU 换成 CPU 密度与镜像供给） — `AI` `LLM` `基础设施` `演进` `DeepSeek`
 
 ## Concepts (云原生)
 
-### K8s 核心（编排+网络+安全）  — 5条（含新的landscape导航页面）
+### K8s 核心（编排+网络+安全）  — 6条（含landscape导航页面）
 
 - [k8s-cloud-native-landscape](concepts/k8s-cloud-native-landscape.md) — 云原生5个子领域导航枢纽：树状拓扑+4条Linux→云原生映射+3个核心矛盾+与Linux/AI边界 — `云原生` `Kubernetes` `全景图` `导航`
 - [k8s-architecture](concepts/k8s-architecture.md) — K8s声明式API+协调循环驱动自愈/弹性/滚动更新；控制面+数据面核心组件；Pod/Deployment/Service核心抽象 — `云原生` `Kubernetes` `容器编排` `分布式系统` `声明式API`
@@ -313,9 +351,9 @@ updated: 2026-11-28
 
 - [container-runtime-deep-dive](concepts/container-runtime-deep-dive.md) — 容器=Namespace+Cgroup+pivot_root+OverlayFS+Seccomp拼装；8种Namespace+PID1陷阱+chroot逃逸+OCI规范 — `云原生` `容器` `运行时` `Linux内核` `OCI`
 - [cgroups-v2-deep-dive](concepts/cgroups-v2-deep-dive.md) — Cgroups v2统一层级：cpu.max/weight+memory low/high/max三道防线+writeback-aware IO+PSI压力指标 — `云原生` `Linux` `Cgroups` `容器` `资源限制`
-- [overlayfs-container-images](concepts/overlayfs-container-images.md) — OverlayFS联合挂载+Copy-on-Write(100MB文件首次写慢263倍)+overlay2 Docker默认驱动+数据库必须放volume — `云原生` `OverlayFS` `容器` `存储` `Copy-on-Write`
+- [overlayfs-container-images](concepts/overlayfs-container-images.md) — OverlayFS联合挂载+Copy-on-Write(100MB文件首次写慢263倍)+overlay2 Docker默认驱动(多lower层省inode)+层数上限128(Docker)≠500(内核)；十万级环境下 overlay 从"版本栈"变成"装配台"（EROFS 层按需装配，2026-12 补） — `云原生` `OverlayFS` `容器` `存储` `Copy-on-Write`
 - [seccomp-capabilities](concepts/seccomp-capabilities.md) — Seccomp-BPF syscall拦截+Capabilities权限拆分=容器安全纵深防御两道防线；Docker --privileged拆掉两道防线 — `云原生` `Linux` `安全` `Seccomp` `Capabilities` `容器安全`
-- [container-vs-microvm](concepts/container-vs-microvm.md) — 容器共享内核vs microVM独立内核；Firecracker 125ms启动与容器同量级；Kata Containers=OCI接口+microVM隔离 — `云原生` `容器` `microVM` `Firecracker` `KVM` `安全`
+- [container-vs-microvm](concepts/container-vs-microvm.md) — 容器共享内核vs microVM独立内核；Firecracker 125ms启动与容器同量级；Kata Containers=OCI接口+microVM隔离；生产实例：四种后端按信任边界分档并存（2026-12 补） — `云原生` `容器` `microVM` `Firecracker` `KVM` `安全`
 - [container-network-benchmarking](concepts/container-network-benchmarking.md) — 容器网络实测：veth+bridge吞吐-20%/P99 4.4x；macvlan近裸机；Cilium eBPF不受iptables规则影响 — `云原生` `容器` `网络` `性能` `eBPF`
 
 ### 可观测  — 1条
@@ -346,6 +384,7 @@ updated: 2026-11-28
 
 ## Recommendations (学习推荐)
 
+- [2026-12-01](recommendations/2026-12-01.md) — Agent 底座 / 沙箱 学习推荐：10 篇博客下载（隔离光谱三档 + Sandbox CRD 预热池 + egress default-deny + 长任务快照）+ 2 个延伸方向 + 五组核心术语表；关键缺口：全库 0 次 gVisor、0 次 warm pool、0 次 Landlock — `学习推荐` `每日报告` `Agent沙箱` `隔离运行时` `Firecracker`
 - [2026-11-12](recommendations/2026-11-12.md) — Harness + ACP 学习推荐：8篇官方文档下载+8项深度推荐+协议术语表；关键纠偏：IBM ACP 已并入 A2A，Zed ACP 是编辑器↔Agent 的另一个协议 — `Harness` `ACP协议` `Agent协议` `可观测性` `评测`
 - [2026-06-25](recommendations/2026-06-25.md) — Loop Engineering 学习推荐：12篇深度推荐+3篇博客下载+五要素/四代演进/Loopcraft/Salty Lesson/验证器瓶颈/Hill Climbing Loop — `Loop Engineering` `循环工程` `Agent架构` `验证器瓶颈` `Loopcraft`
 - [2026-06-15](recommendations/2026-06-15.md) — Harness Engineering 第二次推荐：9篇新博客+Meta-Harness/Loop Engineering/CDLC/Context Flywheel/Ralph Loop实践 — `Harness Engineering` `Agent架构` `Meta-Harness` `Loop Engineering` `上下文工程`
@@ -363,6 +402,6 @@ updated: 2026-11-28
 
 ## Projects
 
-- [my-obsidian-wiki](projects/my-obsidian-wiki.md) — 本 vault 自身的项目知识枢纽：三层架构、架构决策索引、运营模式（重叠合并/稀薄折叠/backup 流/链接清洗/键迁移/源文件对账）、994来源227页快照、知识域扩张史与待办 — `obsidian` `wiki` `知识管理` `llm`
+- [my-obsidian-wiki](projects/my-obsidian-wiki.md) — 本 vault 自身的项目知识枢纽：三层架构、架构决策索引、运营模式（重叠合并/稀薄折叠/backup 流/链接清洗/键迁移/源文件对账）、1004来源242页快照、知识域扩张史与待办 — `obsidian` `wiki` `知识管理` `llm`
 
 ## Journal

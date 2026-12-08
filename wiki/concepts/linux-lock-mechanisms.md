@@ -18,6 +18,8 @@ relationships:
     type: related_to
   - target: "[[concepts/kernel-lockup-detection]]"
     type: related_to
+  - target: "[[concepts/linux-task-types]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 锁机制
 source_files: ["1 Linux 锁机制全景介绍.md", "Linux SpinLock锁（自旋锁）.md", "Linux Mutex锁（互斥锁 ）.md", Linux RCU锁.md, "Linux rwLock锁（读写锁）.md"]
 summary: Linux内核同步机制完整框架：从Spinlock到RCU的演进与选择指南。Spinlock忙等不让出CPU(隐含preempt_disable/qspinlock+MCS)、Mutex先乐观自旋后schedule睡眠让路、RWLock/Seqlock读写分离、RCU读零开销(宽限期机制)、WW Mutex/Local Lock/Bit Spinlock等扩展。决策树指导锁选择。
@@ -30,7 +32,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: core
 created: 2026-06-01
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 
 # Linux锁机制全景
@@ -238,6 +240,16 @@ RCU（Read-Copy-Update）是读侧零开销的同步机制：
 
 **Bit Spinlock**：在单个bit上实现自旋锁（`bit_spin_lock`/`bit_spin_unlock`），用于 `page->flags` 等位域，极低内存开销。
 
+### 边界之外：用户态锁 futex
+
+本页全部机制保护的都是**内核数据结构**，因此必须在特权态完成。用户态线程共享地址空间后的互斥，走的是另一条路——**futex（fast userspace mutex）**，内核只提供"睡眠基础设施"，不提供锁本身。
+
+- **快路径完全不进内核**：`pthread_mutex_lock()` 无竞争时用原子指令改一个用户态整数就完成加锁，内核毫不知情。这也是它"fast"的来源。
+- **慢路径才陷入内核**：竞争时 `FUTEX_WAIT` 把线程挂到内核等待队列上睡眠，解锁方 `FUTEX_WAKE` 唤醒至多 n 个等待者。
+- **与内核 mutex 的镜像关系**：两者都会睡眠，但内核 mutex 的锁与等待队列都在内核里，futex 的锁值在用户空间、内核只管队列。 ^[inferred]
+
+因此选锁决策树只适用于内核侧；用户态"该用自旋还是阻塞"由 glibc 的 pthread 实现决定（典型做法是短暂自旋后再进 futex 等待）。线程模型背景见 [[concepts/linux-task-types]]。
+
 ### 性能对比
 
 相对开销比较（基准：无操作=1x，无竞争单次操作）：
@@ -271,6 +283,7 @@ RCU（Read-Copy-Update）是读侧零开销的同步机制：
 - PREEMPT_RT 对 spinlock 转换为 rt_mutex 的完整影响——是否所有spinlock都应被转换？调度器和中断核心用raw_spinlock豁免，其余被转换的spinlock在中断上下文的行为如何？ ^[ambiguous]
 - RCU宽限期的精确延迟在不同负载下的表现——高负载下宽限期可能显著延长（`synchronize_rcu` 典型 ~10-100ms）。 ^[inferred]
 - RWLock的写者饥饿问题在哪些内核版本中是否已有缓解策略？ ^[inferred]
+- futex 的 PI（优先级继承）变体（`FUTEX_LOCK_PI`）与内核 `rt_mutex` 的关系：robust futex 在持锁线程异常退出时如何避免死锁，现有来源未涉及。 ^[inferred]
 
 ## Mutex vs Spinlock vs Semaphore 核心对比
 
@@ -292,6 +305,7 @@ RCU（Read-Copy-Update）是读侧零开销的同步机制：
 - 内存屏障与acquire/release语义：[[concepts/memory-barriers]]
 - CPU缓存一致性与锁的缓存行为：[[concepts/cpu-cache-coherence]]
 - IO模型与锁的关系：[[concepts/linux-io-models]]
+- 用户态锁（futex）与线程模型：[[concepts/linux-task-types]]
 
 ## 来源
 

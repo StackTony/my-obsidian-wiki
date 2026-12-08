@@ -4,7 +4,7 @@ category: projects
 tags: [obsidian, wiki, 知识管理, llm]
 aliases: [本vault, my-obsidian-wiki]
 sources: [projects/my-obsidian-wiki]
-summary: 本 vault 自身的项目知识枢纽：Karpathy 式 LLM wiki（raw/wiki/schema 三层），2026-06-01 经 wiki-setup 诞生，11 个知识域、994 来源、227 内容页；架构决策索引、运营模式、ingest 对账教训与待办债务。
+summary: 本 vault 自身的项目知识枢纽：Karpathy 式 LLM wiki（raw/wiki/schema 三层），2026-06-01 经 wiki-setup 诞生，11 个知识域、1005 来源、244 内容页；架构决策索引、运营模式、ingest 对账教训与待办债务。
 provenance:
   extracted: 0.71
   inferred: 0.26
@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-09
 tier: supporting
 created: 2026-11-09
-updated: 2026-11-28
+updated: 2026-12-01
 relationships:
   - target: "[[concepts/linux-os-virtualization-landscape]]"
     type: related_to
@@ -32,7 +32,10 @@ relationships:
 
 - **定位**：基于 obsidian-wiki 框架的 Karpathy 式 LLM wiki，老板的知识第二大脑——LLM 负责所有整理维护（写 `wiki/`），人类是产品经理和审核者。
 - **诞生**：2026-06-01 经 `/wiki-setup` 初始化（首日即执行过 rebuild，快照存于 `wiki/_archives/2026-06-01-rebuild/`）。
-- **规模快照**（2026-11-28）：11 个知识域、994 个已 ingest 来源、227 个内容页（concepts 100 / summaries 62 / entities 20 / skills 22 / synthesis 7 / recommendations 15 / projects 1）、86 个 git 提交；另有 22 个磁盘文件未登账（见待办）。
+- **规模快照**（2026-12-01）：11 个知识域、1005 个已 ingest 来源、244 个内容页（concepts 108 / summaries 69 / entities 21 / skills 23 / synthesis 7 / recommendations 15 / projects 1）；另有 21 个磁盘文件未登账（见待办）。
+  - 口径说明：`total_pages` 计 recommendations 但不计 `index/log/hot` 三个根文件，与磁盘 `concepts+summaries+entities+skills+synthesis+projects+recommendations` 之和一致，不存在计数漂移。
+  - 本轮快照（2026-12-01）含**同日两轮 ingest**：① DSec 来源 1 篇（25.7 KB，知乎技术博客）→ **5 新建 + 10 更新页**，Agent 域首次长出「训练与执行基础设施」分支（4 页），子领域数 9→10（1003→1004 来源、237→242 页）；② OverlayFS 来源 1 篇（46.9 KB，CSDN 两篇连排）→ **2 新建 + 4 更新页**，Linux 文件系统域补上"机制层"（1004→1005 来源、242→244 页）。
+  - 上一轮快照（2026-11-30：1003 来源 / 237 页）之后的净增量 = 上述两轮之和。第二轮同时在 [[concepts/overlayfs-container-images]] 上做了一次**事实纠错**（原文误把"删除目录"记为建 opaque，实为建 whiteout），这类错误的成因是旧页只有容器侧来源、缺内核机制侧来源——可作为"同一主题需要多视角来源才能自纠"的实例。
 - **仓库**：GitHub `StackTony/my-obsidian-wiki`；工作流为定期"vault backup"全量提交 + remote 推送。
 - **双重身份**：既是知识库，又是 Obsidian 沉浸式主页——根目录 `dashboard.md` 定义沉浸式面板（快捷操作/天气/倒数日/音乐卡片），`.dashboard-backup/` 存面板配置备份。
 
@@ -67,6 +70,8 @@ relationships:
 - **跨领域同构比领域内细节更值得沉淀**：SMMU 的 CMDQ/EVENTQ 与 VT-d Queued Invalidation、NVMe SQ/CQ、virtio vring、io_uring SQ/CQ 是同一个"内存环 + 双指针 + MMIO 门铃"范式，因此单独抽成 [[concepts/iommu-command-event-queue]] 而非塞进 IOMMU 页。同理 tick 是调度/时间/定时器三个子系统的公共分母，单独立 [[concepts/linux-tick-and-hz]]。**能跨 2 个以上子系统复用的抽象，才值得从摘要里升格为概念页。** ^[inferred]
 - **来源的"两层混淆"要靠源码对照纠正**：NO.625 原文把 `pt_regs` 与 `cpu_context` 都说成"保存在 task_struct 的内核栈"，实际前者在内核栈顶部、后者在 `task_struct.thread`。这类错误在教材式文章中很常见，纠正时**保留被纠正的旧表述并标 `^[ambiguous]`**，让读者看得见修正痕迹，而不是静默改写。 ^[inferred]
 - **对账要先辨"改名"再谈"新增"**：2026-11-28 扫盘得到 22 个未登账文件，逐一比对后只有 17 个是真新增，1 个是新增空占位，4 个是 git 重命名/移动（Mutex、SpinLock 改名 98–99% 相似，AIGC 两篇 100% 移动）。若按"22 个新源"直接 ingest，会重复蒸馏两篇锁机制文章。流程见 [[skills/ingest-integrity-verification]]。
+- **"结构性来源"单文件也能出 5 页**：2026-12-01 DSec 一篇 25.7 KB 的技术博客产出 1 摘要 + 3 概念 + 1 实体。判据不是篇幅而是**来源内部是否同时含三层知识**——负载画像（现象层）、四后端/三层环境/超卖的取舍（机制层）、`pack_diff`+轨迹分叉+rollout 解耦（决策层）。与"原子域成篇"的区别：那次是同一机制拆成机制/抽象/操作三层，这次是同一系统的**现象→机制→决策**三层，后者更容易长出概念页而非技能页。 ^[inferred]
+- **索引的"条数"标注会静默漂移**：`index.md` 的分节标题带 `— N条` 手写计数，每次增删条目要同步改，否则标题与列表不符。2026-12-01 发现并修复三处历史漂移（`### Agent框架` 标 9 条实为 14 条、实体侧标 5 条实为 6 条、`### K8s 核心` 标 5 条实为 6 条），均非当轮 ingest 引入。**不要信任标题里的数字，按 `grep -c` 实测重算**；同类漂移也应定期扫。 ^[inferred]
 
 ## 待办
 
