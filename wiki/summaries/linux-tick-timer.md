@@ -8,8 +8,10 @@ relationships:
     type: related_to
   - target: "[[concepts/kernel-timer-wheel]]"
     type: related_to
+  - target: "[[concepts/hrtimer]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 时钟系统
-source_files: [Linux 内核 tick 定时器.md]
+source_files: [Linux 内核 tick 定时器（jiffies）.md]
 summary: tick 定时器全景：HZ/节拍定义、clocksource/clockevent 硬件抽象、timer_list 五级时间轮注册-触发-销毁链路、NO_HZ 与 HZ 取舍。
 provenance:
   extracted: 0.70
@@ -20,7 +22,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-17
 tier: supporting
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-08
 ---
 
 # Linux 内核 tick 定时器
@@ -85,9 +87,10 @@ ARM 通用定时器同时提供物理计数 `CNTPCT` 与虚拟计数 `CNTVCT`（
 - 源文的源码示例横跨多个内核版本：`tvec_base`、`setup_timer`、`xtime` 都是旧接口（`xtime` 自 2.6.24 起被 timekeeper 取代，`setup_timer` 自 4.15 起被 `timer_setup` 取代） ^[inferred]。当前 time wheel 是 8 级 per-CPU `timer_base` 带 bitmap ^[inferred]，本页保留源文语义，未按新版本改写。
 - §3.1 的 `scheduler_tick` 示例用 `time_slice` 递减，属 O(1) 调度器时代写法，与同节 CFS 的 vruntime 叙述不是同一版本 ^[ambiguous]。
 - 源文给出的 NO_HZ 配置名与启动参数（`nohz=on`）与真实内核配置项（`CONFIG_NO_HZ_IDLE` / `CONFIG_NO_HZ_FULL`）不一致 ^[ambiguous]。
-- tick 与 hrtimer 的分工边界（何时由 hrtimer 接替周期 tick）源文只有 `hrtimer_run_queues()` 一句，需要新来源补齐。
+- tick 与 hrtimer 的分工边界（何时由 hrtimer 接替周期 tick）源文只有 `hrtimer_run_queues()` 一句。**已由 [[summaries/linux-hrtimer]] 补齐**：`NO_HZ` 下周期调度 tick 本身就是一个周期性 hrtimer，`tick_sched_timer` 挂在 hrtimer 上；`hrtimer_run_queues()` 是低分辨率模式下每 jiffy 的兜底检查，高精度模式激活后立即返回。
 
 ## 来源
 
-- 原始文档：`raw/sources/Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器.md`（知乎专栏，2026-11-13 落入 raw）
+- 原始文档：`raw/sources/Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器（jiffies）.md`（知乎专栏，2026-11-13 落入 raw，2026-12-08 重命名）
 - 派生页面：[[concepts/linux-tick-and-hz]]、[[concepts/clocksource-and-clockevent]]、[[concepts/kernel-timer-wheel]]、[[skills/linux-kernel-timer-template]]
+- 后续来源：[[summaries/linux-hrtimer]] — 补齐 tick/hrtimer 分工与高精度路径

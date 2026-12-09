@@ -74,17 +74,6 @@
         "concepts/linux-virtio-architecture.md"
       ]
     },
-    "Linux 虚拟化/IO虚拟化/设备直通 iommu+sriov、vfio.md": {
-      "ingested_at": "2026-06-01",
-      "size_bytes": 939,
-      "content_hash": "sha256:a2a693cfdee6dd19b6b76c83ededef8bda76957f4b32b7655e2a5657181f105b",
-      "source_type": "document",
-      "project": null,
-      "pages_created": [
-        "concepts/linux-device-passthrough.md"
-      ],
-      "pages_updated": []
-    },
     "Linux 虚拟化/libvirt/virsh 常用命令汇总表.md": {
       "ingested_at": "2026-06-01",
       "size_bytes": 7641,
@@ -11077,27 +11066,6 @@
       "renamed_from": "Linux 操作系统/Linux 进程调度/Linux 软锁Softlockup和硬锁Hardlockup区别.md",
       "note": "2026-12-02 键迁移：来源目录由 `Linux 进程调度` 改名为 `Linux 进程管理`；SHA-256 与已蒸馏版本完全一致，摘要无需重蒸馏，仅修路径"
     },
-    "Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器.md": {
-      "ingested_at": "2026-11-17",
-      "size_bytes": 52153,
-      "content_hash": "sha256:c9bd7b3cc67c0aa1dcd3590645743e8b140dbbd6c69a03bbd423e90014dc3448",
-      "source_type": "document",
-      "project": null,
-      "pages_created": [
-        "summaries/linux-tick-timer.md",
-        "concepts/linux-tick-and-hz.md",
-        "concepts/clocksource-and-clockevent.md",
-        "concepts/kernel-timer-wheel.md",
-        "skills/linux-kernel-timer-template.md"
-      ],
-      "pages_updated": [
-        "concepts/linux-process-scheduling.md",
-        "concepts/kernel-lockup-detection.md",
-        "concepts/linux-interrupt-system.md",
-        "concepts/linux-os-virtualization-landscape.md"
-      ],
-      "modified_at": "2026-11-13T11:40"
-    },
     "Obsidian使用/claude的json备份.md": {
       "ingested_at": "2026-10-21",
       "size_bytes": 913,
@@ -11832,14 +11800,23 @@
       "note": "0 字节占位文件，未产生页面；空文件 SHA-256 固定，不可用作改名判据；待补内容后 ingest"
     },
     "Linux 操作系统/Linux 内核 IO 栈/Linux IO分类汇总/Linux 用户态驱动IO（SPDK、DPDK）.md": {
-      "ingested_at": "2026-11-11",
-      "size_bytes": 0,
-      "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ingested_at": "2026-12-09",
+      "modified_at": "2026-12-09",
+      "size_bytes": 2625,
+      "content_hash": "sha256:f99eab81a0076711d23fa5ceab90ea4009c07b9e3270fbd11a5c0b9b8f17716a",
       "source_type": "document",
       "project": null,
-      "pages_created": [],
-      "pages_updated": [],
-      "note": "0 字节占位文件，未产生页面；空文件 SHA-256 固定，不可用作改名判据；待补内容后 ingest"
+      "pages_created": [
+        "concepts/userspace-io-spdk-dpdk.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-device-passthrough.md",
+        "concepts/zero-copy-memory-mapping.md",
+        "concepts/linux-virtio-architecture.md",
+        "concepts/linux-io-models.md",
+        "concepts/linux-io-stack.md"
+      ],
+      "note": "同日交叉引用扫描后补登三页：virtio 架构、io-models、io-stack 均在首次写 manifest 之后手工加了反向链接（链接方向与时序导致无法预知），故补记至 pages_updated"
     },
     "Linux 操作系统/Linux 文件系统/Linux 常见的文件系统/ext4 文件系统.md": {
       "ingested_at": "2026-11-11",
@@ -12104,7 +12081,7 @@
       "project": null,
       "pages_created": [],
       "pages_updated": [],
-      "note": "0 字节空文件，仅登账占位，未蒸馏"
+      "note": "孤儿账（2026-12-09 复扫）：源文件已不在磁盘（最后一次出现于提交 89a4e6a，不在 git 工作区删除列表）；原为 0 字节占位页，未蒸馏。知识已由同日入库的 AI 人工智能/AI infra/算子.md（26,825 B）承接（summaries/ai-operator-explained.md、concepts/ai-operator.md），故仅余账面。待老板裁定：删条目或标 archived"
     },
     "Linux 操作系统/Linux 进程管理/Linux 用户进程，用户线程，内核线程.md": {
       "ingested_at": "2026-11-30",
@@ -12346,13 +12323,129 @@
         "entities/chatterbox.md"
       ],
       "pages_updated": []
+    },
+    "Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器（jiffies）.md": {
+      "ingested_at": "2026-12-08",
+      "size_bytes": 52162,
+      "content_hash": "sha256:d4ead191bcbc21d763e03f323c01877ce8facd6c5f5f3aece0716cffe7d64278",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "concepts/clocksource-and-clockevent.md",
+        "concepts/kernel-timer-wheel.md",
+        "concepts/linux-tick-and-hz.md",
+        "skills/linux-kernel-timer-template.md",
+        "summaries/linux-tick-timer.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-process-scheduling.md",
+        "concepts/kernel-lockup-detection.md",
+        "concepts/linux-interrupt-system.md",
+        "concepts/linux-os-virtualization-landscape.md"
+      ],
+      "modified_at": "2026-12-08T15:10:00",
+      "renamed_from": "Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器.md",
+      "note": "原 manifest 键为 GBK/UTF-8 乱码，2026-12-08 修正；文件同时被重命名并做了 Markdown 语法层面的微调"
+    },
+    "Linux 操作系统/Linux 时钟系统/Linux 用户态时钟与内核tick时钟区别.md": {
+      "ingested_at": "2026-12-08",
+      "size_bytes": 2028,
+      "content_hash": "sha256:8af92b76fb27a8472a82db2008b28e1a717cb2c81e2bb65daabdbfaf08520d79",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "concepts/user-space-clocks-and-vdso.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-tick-and-hz.md",
+        "concepts/clocksource-and-clockevent.md",
+        "summaries/linux-tick-timer.md"
+      ],
+      "modified_at": "2026-12-08T15:18:00"
+    },
+    "Linux 操作系统/Linux 时钟系统/Linux 高精度定时器 hrtimer.md": {
+      "ingested_at": "2026-12-08",
+      "size_bytes": 61069,
+      "content_hash": "sha256:74dac7907bbe4d303ef5dae295d3e0dab399e942c7ab48fe9ed1bd6031e45af5",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-hrtimer.md",
+        "concepts/hrtimer.md",
+        "skills/hrtimer-usage-patterns.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-tick-and-hz.md",
+        "concepts/clocksource-and-clockevent.md",
+        "concepts/kernel-timer-wheel.md",
+        "summaries/linux-tick-timer.md",
+        "skills/linux-kernel-timer-template.md"
+      ],
+      "modified_at": "2026-12-08T15:35:00"
+    },
+    "Linux 操作系统/Linux 时钟系统/Linux 定时器.md": {
+      "ingested_at": "2026-12-08",
+      "size_bytes": 36911,
+      "content_hash": "sha256:26646ab3ee6dc371d3f27fe7ba96a75bf78ad52a80b667c2ade36c8df135e576",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-timers.md",
+        "concepts/posix-timers-and-itimer.md",
+        "concepts/timer-implementation-structures.md"
+      ],
+      "pages_updated": [
+        "concepts/kernel-timer-wheel.md",
+        "concepts/linux-tick-and-hz.md",
+        "concepts/hrtimer.md"
+      ],
+      "modified_at": "2026-12-08T15:58:18"
+    },
+    "Linux 虚拟化/设备直通/设备直通 IOMMU、VFIO和SRIOV.md": {
+      "ingested_at": "2026-06-01",
+      "size_bytes": 920,
+      "content_hash": "sha256:363fa3a7a8eaa54147a5114840257b130e27e679cfb3ec25981365bcabea95ee",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "concepts/linux-device-passthrough.md"
+      ],
+      "pages_updated": []
+    },
+    "Linux 虚拟化/设备直通/Virtio 与 VFIO.md": {
+      "ingested_at": "2026-12-08",
+      "size_bytes": 11648,
+      "content_hash": "sha256:38373b83a0c0dd8284edbcadbbbc00e70663e6fb42bc7483eee68a857685d959",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [
+        "concepts/linux-device-passthrough.md"
+      ]
+    },
+    "物理硬件/PCIe/PCIe AER详解.md": {
+      "ingested_at": "2026-12-09",
+      "size_bytes": 10577,
+      "content_hash": "sha256:28e2220bc07a7a8c69b745669cf9b3181d46b843819fbe98cffa8c6011566901",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "concepts/pcie-aer-architecture.md"
+      ],
+      "pages_updated": [
+        "concepts/pcie-error-aer-nvme-drive-loss.md",
+        "summaries/linux-pci-subsystem.md",
+        "skills/nvme-pcie-drop-troubleshooting.md",
+        "synthesis/hardware-layer-debugging-landscape.md"
+      ],
+      "modified_at": "2026-12-09T11:01"
     }
   },
   "projects": {
     "my-obsidian-wiki": {
       "source_repo": "github.com/StackTony/my-obsidian-wiki",
-      "last_synced": "2026-11-28",
-      "last_commit_synced": "1b667726330e418e07df598ca24961e0030ed6c9",
+      "last_synced": "2026-12-08",
+      "last_commit_synced": "89a4e6a8621c999361393b600a9325aaf40fa24d",
       "pages_in_vault": [
         "projects/my-obsidian-wiki.md",
         "skills/raw-source-link-sanitization.md",
@@ -12363,20 +12456,37 @@
         "concepts/kernel-timer-wheel.md",
         "skills/linux-kernel-timer-template.md",
         "summaries/linux-smmu-hw-sw-interaction.md",
-        "concepts/iommu-command-event-queue.md"
+        "concepts/iommu-command-event-queue.md",
+        "summaries/linux-timers.md",
+        "concepts/posix-timers-and-itimer.md",
+        "concepts/timer-implementation-structures.md",
+        "concepts/hrtimer.md",
+        "concepts/user-space-clocks-and-vdso.md",
+        "summaries/linux-hrtimer.md",
+        "skills/hrtimer-usage-patterns.md",
+        "summaries/linux-overlayfs-stacked-fs.md",
+        "concepts/overlayfs-internals.md",
+        "summaries/dsec-sandbox-infrastructure.md",
+        "concepts/agent-training-sandbox-infrastructure.md",
+        "entities/dsec.md",
+        "concepts/ai-operator.md",
+        "entities/chatterbox.md",
+        "summaries/pixelrag-visual-rag.md",
+        "concepts/visual-rag-pixel-native-retrieval.md",
+        "summaries/leann-low-storage-vector-index.md"
       ]
     }
   },
-  "last_ingest": "2026-12-03",
+  "last_ingest": "2026-12-09",
   "created": "2026-06-01",
   "stats": {
-    "total_sources_ingested": 1010,
-    "total_pages": 256,
-    "total_concepts": 112,
-    "total_summaries": 74,
+    "total_sources_ingested": 1015,
+    "total_pages": 265,
+    "total_concepts": 118,
+    "total_summaries": 76,
     "total_entities": 22,
-    "total_skills": 24,
+    "total_skills": 25,
     "total_synthesis": 7,
-    "last_updated": "2026-12-03"
+    "last_updated": "2026-12-09"
   }
 }

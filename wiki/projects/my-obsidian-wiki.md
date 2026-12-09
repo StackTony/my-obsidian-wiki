@@ -4,7 +4,7 @@ category: projects
 tags: [obsidian, wiki, 知识管理, llm]
 aliases: [本vault, my-obsidian-wiki]
 sources: [projects/my-obsidian-wiki]
-summary: 本 vault 自身的项目知识枢纽：Karpathy 式 LLM wiki（raw/wiki/schema 三层），2026-06-01 经 wiki-setup 诞生，11 个知识域、1005 来源、244 内容页；架构决策索引、运营模式、ingest 对账教训与待办债务。
+summary: 本 vault 自身的项目知识枢纽：Karpathy 式 LLM wiki（raw/wiki/schema 三层），2026-06-01 经 wiki-setup 诞生，11 个知识域、1013 来源、247 内容页；架构决策索引、运营模式、ingest 对账教训与待办债务。
 provenance:
   extracted: 0.71
   inferred: 0.26
@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-09
 tier: supporting
 created: 2026-11-09
-updated: 2026-12-01
+updated: 2026-12-08
 relationships:
   - target: "[[concepts/linux-os-virtualization-landscape]]"
     type: related_to
@@ -32,10 +32,12 @@ relationships:
 
 - **定位**：基于 obsidian-wiki 框架的 Karpathy 式 LLM wiki，老板的知识第二大脑——LLM 负责所有整理维护（写 `wiki/`），人类是产品经理和审核者。
 - **诞生**：2026-06-01 经 `/wiki-setup` 初始化（首日即执行过 rebuild，快照存于 `wiki/_archives/2026-06-01-rebuild/`）。
-- **规模快照**（2026-12-01）：11 个知识域、1005 个已 ingest 来源、244 个内容页（concepts 108 / summaries 69 / entities 21 / skills 23 / synthesis 7 / recommendations 15 / projects 1）；另有 21 个磁盘文件未登账（见待办）。
-  - 口径说明：`total_pages` 计 recommendations 但不计 `index/log/hot` 三个根文件，与磁盘 `concepts+summaries+entities+skills+synthesis+projects+recommendations` 之和一致，不存在计数漂移。
-  - 本轮快照（2026-12-01）含**同日两轮 ingest**：① DSec 来源 1 篇（25.7 KB，知乎技术博客）→ **5 新建 + 10 更新页**，Agent 域首次长出「训练与执行基础设施」分支（4 页），子领域数 9→10（1003→1004 来源、237→242 页）；② OverlayFS 来源 1 篇（46.9 KB，CSDN 两篇连排）→ **2 新建 + 4 更新页**，Linux 文件系统域补上"机制层"（1004→1005 来源、242→244 页）。
-  - 上一轮快照（2026-11-30：1003 来源 / 237 页）之后的净增量 = 上述两轮之和。第二轮同时在 [[concepts/overlayfs-container-images]] 上做了一次**事实纠错**（原文误把"删除目录"记为建 opaque，实为建 whiteout），这类错误的成因是旧页只有容器侧来源、缺内核机制侧来源——可作为"同一主题需要多视角来源才能自纠"的实例。
+- **规模快照**（2026-12-08）：11 个知识域、1013 个已 ingest 来源、247 个内容页（concepts 116 / summaries 76 / entities 22 / skills 25 / synthesis 7 / projects 1）+ recommendations 16 = `total_pages` 263；另有 32 个磁盘文件未登账（见待办）。
+  - 口径说明：`total_pages` 计 recommendations 但不计 `index/log/hot` 三个根文件，与磁盘 `concepts+summaries+entities+skills+synthesis+projects+recommendations` 之和一致，不存在计数漂移（2026-12-08 按 `glob('*.md')` 实测复核，与 manifest `stats` 逐项相等）。
+  - **2026-11-28 中断上下文轮**（`c1ac13a`，2026-11-28 16:39，是 `1b66772..HEAD` 两个提交中的第一个，早于 12-01 窗口故单列）：来源 994→1000、页 226→231；wiki 侧 20 个文件 +965/−94，新建 `summaries/linux-process-context-switch`（190 行，本轮最大单页）+ `linux-interrupt-context-vs-process-context` + `linux-thread-five-states-java` + `ai-operator-explained` + `concepts/ai-operator`，另更新调度/锁机制/中断系统/GPU/CUDA/vLLM/TLB 等 15 页——这一轮是"上下文切换源码链路"闭环，补齐了 11-17 tick 轮留下的调度侧缺口。 ^[inferred]（计数按 `git show --numstat` 实测）
+  - **2026-12-01 → 2026-12-08 六轮增量**（来源 1000→1013、页 231→263，净 +13 源 / +32 页；连同上一轮，全 delta 为 994→1013 源 / 226→263 页 = +19 源 / +37 页）：① **12-01 LEARN** Agent 底座/沙箱推荐（`recommendations/2026-12-01.md` 九章 + 10 篇博客 140,513 字符落 `Self learn/Agent沙箱/`，7 项量化缺口）——0 页面改写；② **12-01 LINT** 全库体检 317 项（orphans 5 / broken_links 0 / stale 91 / contradictions 0 / prov_issues 73 但为系统口径）；③ **12-01 DAILY-UPDATE** 判明 **mtime 在本库无意义**，改 SHA-256+CRLF 三重比对（fresh 974）；④ **12-01 INGEST OverlayFS**（2 新建 + 4 更新 + 1 事实纠错）；⑤ **12-03 三轮 ingest**（PixelRAG / Chatterbox / LEANN，全部低可信度、判据优先于参数）；⑥ **12-08 两轮 ingest**（时钟系统目录三源合并 4 新建 + 5 更新，随后 Linux 定时器 3 新建 + 3 更新）。最后一轮为**未提交状态**，见下条。
+  - **未提交工件（重要）**：2026-12-08 的定时器轮产物（`summaries/linux-timers`、`concepts/posix-timers-and-itimer`、`concepts/timer-implementation-structures` 等）仍只在工作区、未进任何 commit。因此 `last_commit_synced: 89a4e6a` 记录的是「已蒸馏到该提交」而非「磁盘内容全在该提交里」——两者本轮不重合。
+  - **两处事实纠错/闭合**：① OverlayFS 轮修正"删除目录建 opaque"（实为 whiteout，opaque 的真实用途是在被删目录位置**新建**同名目录时遮住下层）；② 定时器轮部分闭合 [[concepts/kernel-timer-wheel]] 自 2026-11-17 起自承的「级联成本无来源」债务（补入位宽 8/6/6/6/6 → 2^32 tick 与级联成本尖峰）。
 - **仓库**：GitHub `StackTony/my-obsidian-wiki`；工作流为定期"vault backup"全量提交 + remote 推送。
 - **双重身份**：既是知识库，又是 Obsidian 沉浸式主页——根目录 `dashboard.md` 定义沉浸式面板（快捷操作/天气/倒数日/音乐卡片），`.dashboard-backup/` 存面板配置备份。
 
@@ -72,17 +74,20 @@ relationships:
 - **对账要先辨"改名"再谈"新增"**：2026-11-28 扫盘得到 22 个未登账文件，逐一比对后只有 17 个是真新增，1 个是新增空占位，4 个是 git 重命名/移动（Mutex、SpinLock 改名 98–99% 相似，AIGC 两篇 100% 移动）。若按"22 个新源"直接 ingest，会重复蒸馏两篇锁机制文章。流程见 [[skills/ingest-integrity-verification]]。
 - **"结构性来源"单文件也能出 5 页**：2026-12-01 DSec 一篇 25.7 KB 的技术博客产出 1 摘要 + 3 概念 + 1 实体。判据不是篇幅而是**来源内部是否同时含三层知识**——负载画像（现象层）、四后端/三层环境/超卖的取舍（机制层）、`pack_diff`+轨迹分叉+rollout 解耦（决策层）。与"原子域成篇"的区别：那次是同一机制拆成机制/抽象/操作三层，这次是同一系统的**现象→机制→决策**三层，后者更容易长出概念页而非技能页。 ^[inferred]
 - **索引的"条数"标注会静默漂移**：`index.md` 的分节标题带 `— N条` 手写计数，每次增删条目要同步改，否则标题与列表不符。2026-12-01 发现并修复三处历史漂移（`### Agent框架` 标 9 条实为 14 条、实体侧标 5 条实为 6 条、`### K8s 核心` 标 5 条实为 6 条），均非当轮 ingest 引入。**不要信任标题里的数字，按 `grep -c` 实测重算**；同类漂移也应定期扫。 ^[inferred]
+- **可信度判据是内容形态，不是目录归属**：CLAUDE.md 规定 `raw/sources/Self learn/` 为低可信度区，但 2026-12-03 三轮 ingest 的来源全部在 `Self learn/` 之外，仍全部标 `credibility: low`——判据是**内容形态**：CSDN 速览文、微信公众号搬运文、两篇 CSDN 拼合文，都属于未经审核的二手转述。反例同样成立：同目录下 9 月的技术文集因为老板逐篇确认过，仍算高可信度。**目录只是默认值，落笔时按内容重新判一次**。 ^[inferred]
+- **同一主题的三个文件可能是三种来源形态，不能一视同仁**：2026-12-01 DSec 目录里三份同名主题文档分别是 ① 25.7 KB 知乎转载（`原文：zhuanlan.zhihu.com/p/…`，被蒸馏的实际来源）、② 56.5 KB `# 深度解析报告`（LLM 生成的分析，正文开头即自陈）、③ 91.3 KB arXiv 论文译文（`arXiv:2609.22978`）。只有 ① 被登账。**判据：文首若有 `原文：`/`arXiv:`/`# 深度解析报告` 这类自陈，先定性再决定谁当 source**；把 ② 消化进 page 会让"来源"变成"另一个 LLM 的推断"，层级就塌了。 ^[inferred]
+- **用户态延时是 hrtimer 的精度，不是 HZ 的精度**：来源的 API 对照表直接给出 `nanosleep()` → 内核 `nanosleep` → hrtimer、「精度契约由 hrtimer 兑现」，且最有力的一条旁证是内核源码注释里 hrtimer 的四个消费者有三个是用户态 API（`itimers`/POSIX timers/`nanosleep`）。所以"睡眠至少睡一个 tick"只属于 2.6.16 之前的纯 tick 时代；现代内核 `usleep(1)`/`nanosleep` 的精度不由 `CONFIG_HZ`（作者机器 250 → 4 ms 的"低精度天花板"）决定。**凡讲"HZ 决定延时精度"的旧表述，先确认它是不是只在低精度回退路径上成立**。 ^[inferred]（"回退路径仍按 tick 粒度"这一句是通用内核知识，来源未展开，勿当作来源结论引用）
 
 ## 待办
 
-- **manifest vault_path 过期**：顶层 `vault_path` 仍是旧机器路径（`C:\Users\23363\Data\code\...`），实际在 `D:\lkj_Data\`——多次上报，待老板决策修复。
+- ~~**manifest vault_path 过期**~~ → **2026-12-08 已修复**：顶层 `vault_path` 现为 `D:\lkj_Data\my-obsidian-wiki`（此前是旧机器路径 `C:\Users\23363\Data\code\...`，连续多轮上报未动，本轮直接改）。注意 `source_repo` 仍是 `github.com/StackTony/my-obsidian-wiki`，与机器路径解耦——这是正确的：账本要能跨机器复用，`vault_path` 才是本机唯一允许的绝对路径。
 - **draft 页面待人工审核**：几乎全部页面 `lifecycle: draft`；CLAUDE.md 未来候选已记录 `--consolidate` 自动提升模式（30天+confidence>0.7），引入时机待定。
 - **CLAUDE.md 已记录的未来候选**：QMD 语义检索（vault>100 页后）、projects 子目录结构（≥3 活跃项目时）、`_raw/` 暂存区模式、跨项目 wiki-update。
-- **待 ingest 积压（22 个磁盘文件未登账 = 17 真新增非空 + 1 新增空占位 + 4 重命名/移动，2026-11-28 扫盘）**：磁盘 1012 个 `.md`/`.html` vs manifest 994 条。真新增非空 17 篇——`Self learn/Harness Engineering/` 2 篇（30.9 / 19.0 KB，`credibility: low`）、`Self learn/ACP协议/` 6 篇（12.3 / 7.0 / 5.7 / 5.5 / 2.7 / 2.2 KB，`credibility: low`）、`AI 人工智能/AI Agent/提问+逆向工程/` 3 篇（16.3 / 9.3 / 0.7 KB）、`物理硬件/芯片/CPLD和FPGA.md`（2.7 KB）、`Linux 操作系统/Linux 进程调度/Linux 进程的五种状态.md`（2.7 KB）、`物理硬件/磁盘/Raid卡缓存策略.md`（2.6 KB）、`Linux 操作系统/Linux 中断系统/Linux 中断上下文和进程上下文.md`（1.05 KB）、`Linux 锁机制/Linux rwLock锁（读写锁）.md`（172 B）、`AI 人工智能/AIGC/ComfyUI官网及资源包.md`（58 B）；新增空占位 1 篇 `Linux 锁机制/Linux MCS锁.md`；重命名/移动 4 个（Mutex 98%、SpinLock 99% 仅改名、AIGC 两篇 100% 纯移动）——后 4 个**不可当新源重复蒸馏**。另 `Linux VFS 虚拟文件系统.md` 已登账但只有 180 B，等同未入库。扫描与辨别方法见 [[skills/ingest-integrity-verification]]。
+- **待 ingest 积压（2026-12-08 重扫：磁盘 1039 个 `.md`/`.html` vs manifest 1013 条）**：**32** 个磁盘文件未登账 / 3 组重命名（其中 2 组需键迁移）/ 6 条过期键 / 未登账合计 **483,228 B**。**已排除的假积压**：2026-11-28 那份 22 条清单里 17 条真新增，经查 12-03 各轮已正确登账（DSec→5 页、PixelRAG→3、Chatterbox→3、LEANN→1、MoE→3、Golden→3、中断上下文→1、用户进程→2、overlayfs→2）——**"文件在磁盘上"不等于"没入库"，报积压前必须逐条去 manifest 反查产出页**。真积压集中在三类：① `Self learn/` 下 12-01 LEARN 落地的 Agent 沙箱博客（`credibility: low`）——**磁盘实测 9 个文件 / 150,468 B**，而 `recommendations/2026-12-01.md` 记的是"10 篇 / 140,513 字符"，两者不符，差额待查（可能有一篇被删除或被改写）；② `Self learn/ACP协议/` 6 个文件在 manifest 里**完全没有键**（键只存在于旧路径 `AI 人工智能/AI Agent/各种协议/` 下 4 条），属路径迁移未做；③ 若干零产出主题目录——`计算.md`、`Agent沙箱技术选型`、`RAE`、`STAR`、`CPLD`、`Raid` 在 manifest 里登记条目但 `pages` 为空，另有 `Self learn/Harness Engineering/` 21 个已登账条目 `pages` 全为空（2 个文件甚至未登账）。另有 `Linux VFS 虚拟文件系统.md` 已登账但仅 180 B，等同未入库。扫描与辨别方法见 [[skills/ingest-integrity-verification]]。
 - **空占位来源（13 个 0 字节）**：内存管理 3（MMU / 缺页异常 / 虚拟地址和物理地址）、IO 栈 2（异步AIO、用户态驱动IO）、文件系统 3（ext4 / proc / sysfs）、网络 1（NAT协议）、AI 2（ACL访问控制 / Ollama 本地运行）、数据结构 1（有向无环图）、锁机制 1（MCS锁，2026-11-28 新增）。补内容后再 ingest；0 字节文件 SHA-256 相同（`e3b0c442…`），不能作改名判据。
 - **文件名与内容不符（新发现，待人工处置）**：`Linux 操作系统/Linux 进程调度/Linux 进程的五种状态.md` 实际讲的是 **Java 线程的五种状态**（新建/就绪/运行/阻塞/死亡），却放在 Linux 目录下；其描述的模型与 [[concepts/linux-process-scheduling]] 的 R/D/T/Z/S 表**不一致**。入库时应标 `^[ambiguous]` 并明确它属于 Java 线程模型，不能当作 Linux 进程状态来源，否则会污染调度页。 ^[ambiguous]
 - **ACP 事实漂移待纠偏**：`summaries/acp-protocol` 与 `concepts/agent-communication-protocols` 仍把 ACP 写成独立的三方协议，而 IBM ACP 已并入 A2A、Zed ACP 是编辑器↔Agent 的另一条线（2026-11-12 Learn 流程发现，报告在 `recommendations/2026-11-12.md`）。下次碰到 A2A/ACP 源时优先改这两页，不要只加新页。
-- **manifest 残留旧键（2026-11-28 对账：2 条已迁移、2 条待人工确认）**：当日扫盘发现 4 条键指向不存在的路径。**已迁移 2 条**——`Linux Mutex锁.md`→`Linux Mutex锁（互斥锁 ）.md`、`Linux SpinLock锁.md`→`Linux SpinLock锁（自旋锁）.md`（注意 Mutex 文件名 `）` 前有一个空格，键必须逐字照抄）。**待确认 2 条**：`Linux 操作系统/Linux 内核 IO 栈/Linux 缓存IO和直接IO.md`（13.3 KB，内容已由 `Linux 直接IO、缓存IO、内存映射mmap.md` 取代，键仍挂 `concepts/linux-io-models`；删除动作提交于 `d605389`，早于上次同步点 `c17eaef`，属长期遗留）、`Self learn/cpp_blog/【NO.358】ClickHouse 查询优化详细介绍.md`（45.0 KB，`raw/sources` 下已无此文件，无产出页）。**迁移规则要修正**：早期记的「保留 hash」是错的——改名同时内容也微调（Mutex 17,259→16,893 B、SpinLock 28,664→28,208 B，各删了数百字节并加了一条定义 bullet），所以正确做法是**保留 `ingested_at`/`pages_created`、刷新 `size_bytes`+`content_hash`**；只有纯移动（字节级不变）才连哈希一起搬。另 `1 Linux 锁机制全景介绍.md` 与 `Linux RCU锁.md` 虽未改名，本轮也因内容变化（前者 +78 行：忙等/睡眠/无锁三分树、Spinlock 三代演进图、两处新 wikilink 指向改名后的文件）同步了哈希。对照证明：`git show c17eaef:wiki/.manifest.json` 与本轮 manifest 的差集只有新增 2 条（SMMU、tick 源），`removed` 为空——说明这些键是长期积累，且**两次改名从未回写账本**。 ^[inferred]
+- **manifest 残留旧键（2026-12-08 重扫：共 6 条）**：①已迁移——`Linux Mutex锁.md`→`Linux Mutex锁（互斥锁 ）.md`、`Linux SpinLock锁.md`→`Linux SpinLock锁（自旋锁）.md`（注意 `）` 前有空格，键须逐字照抄）；②**待迁移 3 条**——`Self learn/cpp_blog/【NO.560】…`→`【NO.560】OK…`、`【NO.586】…`→`【NO.586】OK…`（619/622/624/625 四个同类改名**已带 `OK` 前缀**，只剩这两个漏了）、`AI 人工智能/AI Agent/Deepseek Harness/DSH几个插件推荐.md`→目录已并入 `Deepseek/`；③**待确认 2 条**——`Linux 操作系统/Linux 内核 IO 栈/Linux 缓存IO和直接IO.md`（13.3 KB，内容已由 `Linux 直接IO、缓存IO、内存映射mmap.md` 取代，键仍挂 `concepts/linux-io-models`；删除动作提交于 `d605389`，早于上次同步点，属长期遗留）、`Self learn/cpp_blog/【NO.358】ClickHouse 查询优化详细介绍.md`（45.0 KB，磁盘已无此文件，无产出页）。**迁移规则**：早期记的「保留 hash」是错的——改名常伴随内容微调（Mutex 17,259→16,893 B、SpinLock 28,664→28,208 B），正确做法是**保留 `ingested_at`/`pages_created`、刷新 `size_bytes`+`content_hash`**；只有纯移动（字节级不变）才连哈希一起搬。 ^[inferred]
 - **来源路径已对齐**：`Linux 设备驱动管理` → `Linux 驱动管理`（11 页）、`Linux 驱动管理/Linux IOMMU` → `Linux 内核 IO 栈/Linux IOMMU`（10 页，manifest 8 键按 basename 迁移）；`log.md` 历史条目按约定不回改。**raw 目录仍在被重组**，ingest 前需重新扫盘。
 - **断链实为 0**：2026-11-17 复核全库 222 页、约 1,750 条 wikilink，脚本报的 2 条全是假阳性（`[:space:]` POSIX 字符类撞 wikilink 语法、log 里带反引号的历史修复记录）——不必再当遗留债务追。
 - **工具链缺失时降级为手工记账**：本机 `obsidian-wiki` CLI 未安装，`cache-check`/`batch-plan`/`code-understand`/`memory sync` 全部不可用，`/wiki-update` 的 Step 3b 与 Step 7 只能跳过，manifest/index/log/hot 四处靠 Python + Edit 手工维护。降级本身可接受（SHA-256 与 git 差集足以复现 delta），但**每次都要在回复里明说跳过了什么**，否则下次 session 会以为缓存层是健康的。 ^[inferred]

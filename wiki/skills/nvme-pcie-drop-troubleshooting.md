@@ -8,6 +8,8 @@ relationships:
     type: implements
   - target: "[[concepts/linux-io-stack]]"
     type: uses
+  - target: "[[concepts/pcie-aer-architecture]]"
+    type: related_to
 source_dir: 物理硬件/PCIe
 source_files: [PCIE错误类型与NVMe掉盘根因诊断指南.md, NVMe掉盘真相：PCIe链路错误与AER诊断关系.md]
 summary: NVMe掉盘PCIe根因四步排查：lspci链路速率/位宽初筛→setpci读AER+dmesg时间戳对齐→nvme-cli直读控制器→最小系统法隔离；四类高频场景速查与PRS健康度监控思路。
@@ -20,7 +22,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-06
 tier: supporting
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-09
 ---
 
 # NVMe掉盘PCIe根因排查实操手册
@@ -58,7 +60,7 @@ dmesg | grep -i "aer\|pcie.*error" | grep -E "(severity=Non-Fatal|type=Transacti
 
 周期性读取AER寄存器配合 `fio` 压测复现掉盘，将错误计数突增的时间点与内核掉盘日志对齐：CE暴涨对应物理层扰动；CE平稳而NF突增对应事务层/驱动/Switch问题。
 
-注意：来源文章用 `setpci -s <dev> CAP_EXP+48.w` 读取并按"错误计数"解读，但AER状态寄存器按PCIe规范是位标志而非计数器，此法语义存疑 ^[ambiguous]——dmesg日志流是更可靠的证据源；内核亦在sysfs暴露AER统计接口可作为替代。 ^[inferred]
+注意：来源文章用 `setpci -s <dev> CAP_EXP+48.w` 读取并按"错误计数"解读，但AER状态寄存器按PCIe规范是位标志而非计数器——[[concepts/pcie-aer-architecture]] 的来源把寄存器组描述为**状态 / 掩码 / 级别**三件套，掩码与状态按错误类型逐位对应，位标志语义成立 ^[inferred]。因此 `setpci` 读出的值应**按位解读**（哪一位置位＝哪类错误发生过），不能当累加计数看；精确位域仍需对照 PCIe 规范。 `dmesg` 日志流仍是更可靠的证据源；内核亦在sysfs暴露AER统计接口可作为替代。 ^[inferred]
 
 ### 3. 设备层深挖：直读NVMe控制器状态
 
@@ -87,7 +89,14 @@ sudo nvme id-ctrl /dev/nvme0n1 | grep -E "(cntlid|fr|oaes|oacs)"
 
 将"是否掉盘"升级为"掉盘风险值"：`PRS = CE×0.1 + NF×5 + F×50 + LinkDown×100`，>10黄色预警、>50红色告警、>200立即停机；每分钟setpci/lspci采集一轮，输出JSON供ELK等外部系统消费，avg_prs超阈值时告警并可自动执行`nvme reset`软复位。阈值与权重为作者经验值，未经独立验证，落地前需自行校准。 ^[ambiguous]
 
+### 主动复现：aer-inject 注错
+
+真实 PCIe 错误靠碰运气才能撞上，验证排查链路与恢复路径是否走得通要用**注错**。**aer-inject**（Linux AER Test Suite，内核 git 上的 `gong.chen/aer-inject.git`）可以按错误类型向指定设备注入 CE / NFE / FE，让 dmesg 报错行、`pci_error_handlers` 回调、NVMe 控制器复位这条链人为跑一遍。^[inferred]
+
+价值在于**把被动等故障变成主动验证**：想确认"这条 dmesg 报错确实来自链路层而不是驱动"、想确认"NVMe 驱动注册的 `slot_reset` 真的会被调用"，注错是唯一可控手段。恢复状态机本身的机制见 [[concepts/pcie-aer-architecture]]。
+
 ## 来源
 
 - [[summaries/pcie-error-nvme-drive-loss-guide]] — 来源文章蒸馏
+- [[concepts/pcie-aer-architecture]] — AER 寄存器组、上报路径与 `pci_error_handlers` 恢复状态机（aer-inject 出处见该页）
 - [[concepts/linux-io-stack]] — IO栈分层中的位置

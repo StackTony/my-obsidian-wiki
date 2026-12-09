@@ -15,7 +15,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-10
 tier: supporting
 created: 2026-11-10
-updated: 2026-12-02
+updated: 2026-12-09
 relationships:
   - target: "[[concepts/linux-io-stack]]"
     type: related_to
@@ -166,6 +166,7 @@ sys_read() → generic_file_read()              # 检查 f_flags & O_DIRECT
 
 - [[concepts/linux-io-stack]] — IO栈分层架构与Block层调度
 - [[concepts/zero-copy-memory-mapping]] — 零拷贝工具组（sendfile/splice/mmap/io_uring/DPDK）
+- [[concepts/userspace-io-spdk-dpdk]] — 五种模型之外的第六条路径：**不换 IO 模型，而是把设备从内核拿走**——解绑原生驱动、绑 `vfio-pci`、用户态轮询队列（DPDK 网络 / SPDK 存储）
 - [[concepts/coroutine-implementation]] — epoll 的用户态消费者：协程用同步写法封装多路复用，但不新增任何 I/O 能力
 - [[summaries/linux-page-cache]] — Page Cache机制详解
 - [[concepts/linux-memory-management]] — 内核内存管理

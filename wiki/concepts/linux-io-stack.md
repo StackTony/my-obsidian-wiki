@@ -28,7 +28,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: supporting
 created: 2026-06-01
-updated: 2026-11-12
+updated: 2026-12-09
 ---
 
 # Linux IO栈
@@ -231,6 +231,7 @@ IO栈与 [[concepts/linux-memory-management]] 的 Page Cache 紧密交互，Writ
 - DMA地址翻译与IOMMU：[[summaries/linux-iommu-deep-dive]]、[[concepts/linux-dma-mapping]] — `dma_map_single` 后经 swiotlb/intel_dma_ops 分流；启用Intel IOMMU后DMA地址表现为IOVA而非物理地址，是IO栈中地址语义的重要变化
 - 实操指南：[[skills/linux-io-debugging]]
 - 综合分析：[[synthesis/linux-kernel-subsystem-interactions]]
+- 用户态旁路（不走本页这五层）：[[concepts/userspace-io-spdk-dpdk]] — 解绑原生驱动、绑 `vfio-pci`、把设备交给用户态轮询（DPDK 网络 / SPDK 存储）；本页描述的是“走内核”那条路径，两者是同一块硬件上的互斥选择
 
 ## 来源
 

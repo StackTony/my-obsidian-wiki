@@ -153,7 +153,7 @@ vDPA(vhost Data Path Acceleration)即是让virtio数据平面不需主机干预�
 - [[1）设备初始化流程]]
 - [[2）消息通知机制（ioeventfd和irqfd）]]
 - [[3）数据共享机制（vring环）]]
-- [[设备直通 iommu+sriov、vfio]]
+- [[设备直通 IOMMU、VFIO和SRIOV]]
 - [[virtio-blk和virtio-scsi的理解]]
 
 [^1]: [[2）消息通知机制（ioeventfd和irqfd）]]

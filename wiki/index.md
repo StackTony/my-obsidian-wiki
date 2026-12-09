@@ -1,6 +1,6 @@
 ---
 title: Wiki Index
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # Wiki Index
@@ -64,6 +64,8 @@ updated: 2026-12-02
 - [linux-memory-reclaim-triggers](summaries/linux-memory-reclaim-triggers.md) — 内存回收全景：zone 三水位与分配慢路径、文件页/匿名页/页表回收、swap cache 与 page cache 对偶、shrink_zone→lruvec→list→page_list 执行链，以及快速/直接/kswapd 三种回收差异与 swappiness/zone_reclaim_mode 调参 — `linux` `内核` `内存` `回收` `kswapd`
 - [linux-softlockup-hardlockup](summaries/linux-softlockup-hardlockup.md) — 软锁与硬锁对比：软锁=中断可响应但调度器切不走（watchdog 线程 + tick，2×watchdog_thresh=20s）、硬锁=关中断死循环只有 NMI 能探（watchdog_thresh=10s）、检测链路与 panic 旋钮 — `linux` `内核` `死锁` `watchdog` `NMI`
 - [linux-tick-timer](summaries/linux-tick-timer.md) — tick 定时器全景：HZ/节拍定义、tick 与用户态定时器的边界、clocksource/clockevent 硬件抽象与 rating 选型、timer_list 五级时间轮注册-触发-销毁链路、NO_HZ 与 HZ 取舍 — `linux` `内核` `定时器` `tick` `中断`
+- [linux-hrtimer](summaries/linux-hrtimer.md) — hrtimer 源码级拆解：per-CPU 红黑树按 ktime_t 排序、clockevent 单次编程、__run_hrtimer 三段解锁回调、reprogram 与 hang 检测、hrtimer_active 的 seqlock 无锁判定、八种 base 与低分辨率回退 — `linux` `内核` `定时器` `hrtimer` `红黑树`
+- [linux-timers](summaries/linux-timers.md) — 单篇长文的跨层蒸馏：2.6.16 分水岭与 hrtimer 仍靠 tick_sched_timer 模拟节拍、clocksource/clockevent 两抽象、用户态 sleep→alarm→__setitimer→hrtimer 全链与 SIGALRM 互斥、itimer 三种时间域与已知丢信号 BUG、POSIX timer 的 SIGEV_THREAD 由 glibc 辅助线程伪造、应用层小根堆与多级时间轮的级联尖峰 — `linux` `内核` `定时器` `posix` `时间轮`
 - [linux-process-context-switch](summaries/linux-process-context-switch.md) — arm64/linux-5.0 源码拆解进程切换：pt_regs（内核栈）与 cpu_context（task_struct）两层保存、switch_mm_irqs_off 写 ttbr0_el1、cpu_switch_to 换内核栈与执行流、三条 mm 切换规则、ASID 四条分配策略与版本号回绕回收 — `linux` `内核` `进程` `上下文切换` `ARM64`
 - [linux-process-thread-kernel-thread](summaries/linux-process-thread-kernel-thread.md) — 进程/线程/内核线程是同一个 task_struct 的三种资源共享取值：mm==NULL 判内核线程、clone 四个共享标志定义线程、kthreadd 派生与 futex 用户态同步兜底 — `linux` `内核` `进程` `线程` `调度`
 - [coroutine-principles](summaries/coroutine-principles.md) — 手写协程调度器教程蒸馏：create/yield/resume 三原语、switch 三实现（setjmp/ucontext/汇编 __switch）与 X86-64 寄存器偏移布局、struct coroutine + nty_schedule 字段、结论「底层仍是 epoll，性能只能趋近 reactor」 — `协程` `用户态` `上下文切换` `epoll` `并发`
@@ -82,9 +84,13 @@ updated: 2026-12-02
 - [linux-interrupt-system](concepts/linux-interrupt-system.md) — Linux中断全景：同步/异步四维分类、IRQ/softirq两阶段设计、三种延迟机制、GIC组件与irq_domain映射、ksoftirqd、SMP IRQ Affinity、NMI 硬死锁检测 — `linux` `kernel` `interrupt` `irq` `softirq`
 - [linux-interrupt-handling-path](concepts/linux-interrupt-handling-path.md) — 中断来临后的软件处理主线：el0_irq/el1_irq 向量入口 → handle_domain_irq(irq_enter) → generic_handle_irq → 流控 handler → action->handler → irq_exit → __do_softirq → kernel_exit，含 preempt_count 两次记账、进程视角时序表与线程化/NMI/IPI 变体 — `linux` `内核` `中断` `irq` `上下文`
 - [kernel-lockup-detection](concepts/kernel-lockup-detection.md) — 内核 lockup 检测：softlockup 靠 per-CPU watchdog 线程 + tick（2×watchdog_thresh=20s）、hardlockup 靠 PMU 触发 NMI 查 tick（10s），含阈值/panic/追踪旋钮与 hung_task、RCU stall 的边界 — `linux` `内核` `死锁` `watchdog` `NMI`
-- [linux-tick-and-hz](concepts/linux-tick-and-hz.md) — tick 与 HZ：jiffies 计数、tick 承担调度/时间/定时三职责、HZ 取值与代价、NO_HZ_IDLE/FULL 的 tickless 形态、getconf CLK_TCK≠CONFIG_HZ 的常见混淆 — `linux` `内核` `定时器` `tick` `hz`
-- [clocksource-and-clockevent](concepts/clocksource-and-clockevent.md) — 硬件定时器的两分抽象：clocksource 读计数算时间、clockevent 到点产生中断，rating 择优 + tick_device 每CPU包装，ARM Generic/Global/Local 定时器家族 — `linux` `内核` `定时器` `clocksource` `clockevent`
-- [kernel-timer-wheel](concepts/kernel-timer-wheel.md) — timer_list 时间轮：per-CPU 五级分槽按 expires-jiffies 入链、TIMER_SOFTIRQ 中 __run_timers→expire_timers 执行、del_timer_sync 的进程上下文与不可持锁约束、4.15 后 8 级 timer_base 演进 — `linux` `内核` `定时器` `softirq` `时间轮`
+- [linux-tick-and-hz](concepts/linux-tick-and-hz.md) — tick 与 HZ：jiffies 计数、tick 承担调度/时间/定时三职责、HZ 取值与代价、NO_HZ_IDLE/FULL 的 tickless 形态、getconf CLK_TCK≠CONFIG_HZ 的常见混淆、jiffies 回绕与 hrtimer 时代的剩余职责 — `linux` `内核` `定时器` `tick` `hz`
+- [clocksource-and-clockevent](concepts/clocksource-and-clockevent.md) — 硬件定时器的两分抽象：clocksource 读计数算时间、clockevent 到点产生中断，rating 择优 + tick_device 每CPU包装，ARM Generic/Global/Local 定时器家族，tick 与 hrtimer 两个消费者 — `linux` `内核` `定时器` `clocksource` `clockevent`
+- [hrtimer](concepts/hrtimer.md) — hrtimer：per-CPU 红黑树 + ktime_t 纳秒精度取代 jiffies 粒度，直接 one-shot 编程 clockevent；与时间轮的结构对比、三种时间基座与 _SOFT 变体、timer_list/hrtimer 选择判据 — `linux` `内核` `定时器` `hrtimer` `红黑树`
+- [user-space-clocks-and-vdso](concepts/user-space-clocks-and-vdso.md) — 用户态 clock_gettime 到纳秒不靠 tick：vDSO 把 clocksource(TSC) 换算参数映射进进程地址空间，读时间变成一次内存读加乘法；含三条时间路径对比与 HZ 为什么不能靠调高解决 — `linux` `内核` `定时器` `vdso` `tsc`
+- [kernel-timer-wheel](concepts/kernel-timer-wheel.md) — timer_list 时间轮：per-CPU 五级分槽按 expires-jiffies 入链、TIMER_SOFTIRQ 中 __run_timers→expire_timers 执行、del_timer_sync 的进程上下文与不可持锁约束、五级位宽 8/6/6/6/6 与 2^32 tick≈497 天跨度、级联成本尖峰、4.15 后 8 级 timer_base 演进 — `linux` `内核` `定时器` `softirq` `时间轮`
+- [posix-timers-and-itimer](concepts/posix-timers-and-itimer.md) — 用户态定时器四代 API：alarm 只是 setitimer(ITIMER_REAL) 的薄壳、sleep 是 alarm 加 SIGALRM handler、usleep 两条实现、SIGALRM 导致的互斥、itimer 三种时间域与丢信号 BUG、POSIX timer 的多实例/线程通知/纳秒三项改进、timer_getoverrun 与 glibc 伪造 SIGEV_THREAD — `linux` `用户态` `定时器` `posix` `信号`
+- [timer-implementation-structures](concepts/timer-implementation-structures.md) — 应用层定时器容器的两种正统结构：小根堆（堆顶即最早到期、插入 O(lg n)、批量到期 O(n lg n)）与多级时间轮（水表式分级、平均 O(1)、级联尖峰），含 ACE 哈希槽变体与 Netty/libevent 场景判据 — `linux` `定时器` `数据结构` `时间轮` `堆`
 - [linux-memory-management](concepts/linux-memory-management.md) — Linux内存管理：meminfo参数、Page Cache架构、内存黑洞、伙伴系统/SLAB两级分配、zone三水位与三种回收、LRU双链表与swap cache、写时复制COW，并向下承接分页/页表/TLB原理基础 — `linux` `kernel` `memory` `meminfo` `page-cache` `lru`
 - [zone-watermark](concepts/zone-watermark.md) — zone 三水位(min/low/high)：各自触发动作、分配后剩余>水位+保留页框的判定、min_free_kbytes 推导 low/high、快速/直接/kswapd 的水位差异 — `linux` `内核` `内存` `水位线` `watermark`
 - [lru-page-reclaim](concepts/lru-page-reclaim.md) — LRU 双链表回收：五个链表只回收非活动页、PTE Accessed 与 PG_referenced 决定升降级、page->_count 归零与 _count==2 判定、priority/swappiness 扫描预算 — `linux` `内核` `内存` `LRU` `页面回收`
@@ -114,12 +120,13 @@ updated: 2026-12-02
 - [linux-driver-model](concepts/linux-driver-model.md) — Linux驱动总纲：字符/块/网络三类访问模型、LDM的bus-device-driver三角与probe匹配、platform/PCI/I2C/SPI/USB/AMBA总线框架、DTS与六大基础设施、devm托管范式 — `linux` `内核` `驱动` `设备模型` `设备树`
 - [copy-on-write](concepts/copy-on-write.md) — COW延迟复制策略：fork页级共享+写保护缺页、do_wp_page复用/复制判定，以及与mmap私有映射/OverlayFS copy-up的粒度差异（文件级6类触发、reflink 才能免去数据拷贝） — `linux` `内存` `COW` `fork` `虚拟内存`
 - [linux-task-types](concepts/linux-task-types.md) — 任务类型身份判据：mm 三个取值区分进程/线程/内核线程、active_mm 借用、线程组共享的四个结构、内核线程家族（ksoftirqd/kworker/kswapd）、线程化中断属进程上下文、futex 在用户态同步中的位置 — `linux` `内核` `进程` `线程` `内核线程`
+- [userspace-io-spdk-dpdk](concepts/userspace-io-spdk-dpdk.md) — 用户态驱动IO：DPDK管网络数据面、SPDK管存储I/O并复用其大页/绑核/VFIO底座；解绑→driver_override→vfio-pci三行命令、SQ/CQ与RX/TX轮询队列差异 — `linux` `IO` `DPDK` `SPDK` `VFIO`
 
 ## Concepts (Linux 虚拟化)
 
-- [linux-virtio-architecture](concepts/linux-virtio-architecture.md) — Virtio半虚拟化IO框架：前后端分离+四种架构演进(传统→vhost→vhost-user→vDPA) — `linux` `虚拟化` `virtio` `IO虚拟化` `半虚拟化`
+- [linux-virtio-architecture](concepts/linux-virtio-architecture.md) — Virtio半虚拟化IO框架：前后端分离+四种架构演进(传统→vhost→vhost-user→vDPA)；损耗5%-15%(全虚拟化30%-50%、VFIO<1%) — `linux` `虚拟化` `virtio` `IO虚拟化` `半虚拟化`
 - [linux-interrupt-virtualization](concepts/linux-interrupt-virtualization.md) — 中断虚拟化三种场景：物理设备中断→vCPU、虚拟外设中断→vCPU、Guest IPI — `linux` `虚拟化` `中断` `VGIC` `KVM`
-- [linux-device-passthrough](concepts/linux-device-passthrough.md) — 设备直通三大技术：IOMMU(Intel VT-d DMA重映射+隔离，PCIe TLP以BDF标记设备)、SR-IOV(PF/VF)、VFIO(用户态驱动，Group/Container)；透通要求EPT与IOMMU映射一致 — `linux` `虚拟化` `直通` `IOMMU` `SR-IOV` `VFIO`
+- [linux-device-passthrough](concepts/linux-device-passthrough.md) — 设备直通三大技术：IOMMU(Intel VT-d DMA重映射+隔离，PCIe TLP以BDF标记设备)、SR-IOV(PF/VF)、VFIO(用户态驱动，Group/Container)；透通要求EPT与IOMMU映射一致；损耗梯度：全虚拟化30%-50%、Virtio 5%-15%、VFIO<1% — `linux` `虚拟化` `IOMMU` `SR-IOV` `VFIO`
 - [iommu-group-domain-isolation](concepts/iommu-group-domain-isolation.md) — IOMMU Group是DMA隔离最小硬件单元(同组共享domain页表PGD，须整体直通)；PCIe-PCI桥下游共享Source Identifier被迫同组；VFIO_IOMMU_MAP_DMA四步映射流程 — `linux` `IOMMU` `VFIO` `隔离` `虚拟化`
 - [vm-address-translation-chain](concepts/vm-address-translation-chain.md) — 虚拟化四层地址空间：GVA→GPA(虚机页表，遍历本身经EPT)→HPA(EPT)；HVA由Qemu mmap+KVM_SET_USER_MEMORY_REGION桥接；设备透传要求HPA1(EPT)==HPA2(IOMMU) — `linux` `虚拟化` `EPT` `KVM` `内存`
 
@@ -136,6 +143,7 @@ updated: 2026-12-02
 - [gdb-debugging-guide](skills/gdb-debugging-guide.md) — GDB调试实操速查：断点/观察点/执行控制/内存查看/多线程/多进程/Core Dump/QEMU调试 — `linux` `gdb` `调试` `QEMU` `断点` `观察点`
 - [linux-char-device-driver-template](skills/linux-char-device-driver-template.md) — 字符设备驱动六步骨架：定义dev_t/cdev→alloc_chrdev_region申请设备号→实现file_operations→cdev_init/cdev_add→class_create/device_create或mknod→逆序注销，含读写回调与注册注销代码片段 — `linux` `驱动` `字符设备` `内核模块` `实操`
 - [linux-kernel-timer-template](skills/linux-kernel-timer-template.md) — 内核定时器模块六步骨架：timer_setup/setup_timer→mod_timer注册→回调里续期→del_timer_sync注销，附卸载竞态、软中断上下文、jiffies回绕等六个高频坑 — `linux` `内核` `定时器` `模块` `实操`
+- [hrtimer-usage-patterns](skills/hrtimer-usage-patterns.md) — hrtimer 使用与取消规范：init/setup→start→回调→cancel 骨架，上下文选择、cancel 返回值三态、重编程丢失、同刻到期风暴等五个高频坑 — `linux` `内核` `定时器` `hrtimer` `实操`
 - [sre-interview-question-map](skills/sre-interview-question-map.md) — 三份面试记录的问题地图：按虚拟化/文件系统/网络/内存/调度分组，逐题标注 wiki 已有覆盖页与补源缺口 — `面试` `SRE` `运维` `知识地图` `复盘`
 
 ## Skills (Linux 虚拟化)
@@ -153,7 +161,7 @@ updated: 2026-12-02
 - [linux-os-virtualization-landscape](concepts/linux-os-virtualization-landscape.md) — OS+虚拟化+DFX导航枢纽：11个OS子领域+4个虚拟化子领域+7条OS→虚拟化映射+4个核心矛盾（同时在Concepts中索引） — `linux` `虚拟化` `全景图` `内核` `DFX`
 - [linux-kernel-subsystem-interactions](synthesis/linux-kernel-subsystem-interactions.md) — Linux内核六大子系统交互机制：preempt_count统一上下文追踪、softirq跨子系统分发、Page Cache交汇点、锁跨上下文协调 — `linux` `内核` `子系统交互` `preempt_count` `softirq` `page-cache` `锁`
 - [linux-dfx-tool-landscape](synthesis/linux-dfx-tool-landscape.md) — DFX调试工具全景图：六大领域(CPU/IO/内存/网络/追踪/vmcore)+代码调试+硬件层×三种模式(监控/追踪/事后)的工具矩阵与互补关系 — `linux` `DFX` `调试` `工具全景` `性能分析`
-- [virtio-architecture-evolution](synthesis/virtio-architecture-evolution.md) — Virtio四种架构演进分析：数据面从软件模拟到硬件直通，性能与灵活性的核心矛盾 — `linux` `虚拟化` `virtio` `vhost` `DPDK` `vDPA`
+- [virtio-architecture-evolution](synthesis/virtio-architecture-evolution.md) — Virtio四种架构演进分析：数据面从软件模拟到硬件直通，性能与灵活性的核心矛盾；并区分「virtio内部offload阶梯」与「全虚拟化→Virtio→VFIO」两条演进轴 — `linux` `虚拟化` `virtio` `vDPA` `性能优化`
 
 ## Summaries (物理硬件)
 
@@ -173,6 +181,7 @@ updated: 2026-12-02
 ## Concepts (物理硬件)
 
 - [pcie-error-aer-nvme-drive-loss](concepts/pcie-error-aer-nvme-drive-loss.md) — PCIe错误体系与NVMe掉盘机理：CE/NFE/FE三级错误对应协议栈容错层级，链路错误不进SMART形成观测盲区，错误累积触发控制器复位 — `硬件` `PCIe` `AER` `NVMe` `可靠性`
+- [pcie-aer-architecture](concepts/pcie-aer-architecture.md) — PCIe AER 协议与内核软件栈：CE/NFE/FE 三级分类、状态/掩码/级别寄存器组、MSI 与固件双上报路径、pcie_port_service_driver 的 Root Port/RCEC 绑定、pci_error_handlers 恢复状态机、firmware-first 经 ACPI APEI 交 OS — `硬件` `PCIe` `AER` `内核` `固件`
 - [ssd-trim-write-amplification](concepts/ssd-trim-write-amplification.md) — SSD介质语义：NAND页读块擦不对称→read-modify-write与写放大，TRIM缝合文件系统删除语义与介质知情断层 — `硬件` `SSD` `TRIM` `NAND` `写放大`
 - [memory-spd-xmp-ecc](concepts/memory-spd-xmp-ecc.md) — 内存硬件基础：SPD自描述EEPROM+XMP超频预设；ECC纠错从冗余到汉明码——纠1bit检2bit — `硬件` `内存` `SPD` `XMP` `ECC`
 
@@ -402,6 +411,6 @@ updated: 2026-12-02
 
 ## Projects
 
-- [my-obsidian-wiki](projects/my-obsidian-wiki.md) — 本 vault 自身的项目知识枢纽：三层架构、架构决策索引、运营模式（重叠合并/稀薄折叠/backup 流/链接清洗/键迁移/源文件对账）、1004来源242页快照、知识域扩张史与待办 — `obsidian` `wiki` `知识管理` `llm`
+- [my-obsidian-wiki](projects/my-obsidian-wiki.md) — 本 vault 自身的项目知识枢纽：三层架构、架构决策索引、运营模式（重叠合并/稀薄折叠/backup 流/链接清洗/键迁移/源文件对账）、1013来源247页快照、知识域扩张史与待办 — `obsidian` `wiki` `知识管理` `llm`
 
 ## Journal

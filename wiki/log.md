@@ -4,6 +4,89 @@ title: Wiki Log
 
 # Wiki Log
 
+## [2026-12-08] UPDATE | 本 vault 自同步（`/wiki-update`，delta 覆盖 2026-12-01→2026-12-08 六轮）
+
+- [2026-12-08T17:12] UPDATE project="my-obsidian-wiki" source_repo=github.com/StackTony/my-obsidian-wiki commit_from=1b66772 commit_to=89a4e6a commits=2 pages_created=0 pages_updated=3 manifest_pages_in_vault=10->27 mode=append staged=false
+
+### delta 与对账
+
+- `git merge-base --is-ancestor 1b667726330e418e07df598ca24961e0030ed6c9 HEAD` → exit 0（祖先可达，无需回退全量扫描）。区间内 **2 个提交**：`c1ac13a 中断上下文和进程上下文`、`89a4e6a update`；提交态 wiki 差异 **30 A + 48 M**。
+- **工作区另有未提交的 2026-12-08 定时器轮产物**（3 新 + 4 改，见下一条 INGEST 记录）。因此本轮 `last_commit_synced: 89a4e6a` 的语义是「已蒸馏到该提交」，**不等于**「磁盘内容全部在该提交里」——差值就是这批未提交页，已在项目页明写。
+- 规模实测复核（`glob('*.md')` 逐目录计数）：concepts 116 / summaries 76 / entities 22 / skills 25 / synthesis 7 / projects 1 = **247 内容页**，+ recommendations 16 = **263** = manifest `stats.total_pages`，逐项相等，零漂移。
+
+### 本轮蒸馏（0 新页 / 3 页更新）
+
+- `projects/my-obsidian-wiki.md` — 规模快照 1005/244 → **1013/247/263**；「本轮快照」单条扩为 **六轮增量叙事**（12-01 LEARN / LINT / DAILY-UPDATE / OverlayFS，12-03 三轮 ingest，12-08 两轮 ingest）；新增 3 条「关键模式」（内容形态优于目录的可信度判据、同主题三形态来源分辨、用户态延时链不经过 jiffies）+ 1 条「未提交工件」记账说明；待办重写（`vault_path` 债务闭合、积压重测为 29 未登账 / 3 重命名 / 6 过期键 / 447,078 B）。
+- `index.md` — Projects 条目 `1004来源242页` → `1013来源247页`（该数字自 2026-11-28 起从未随 ingest 更新，是本轮发现的最长漂移）。
+- `.manifest.json` — `projects["my-obsidian-wiki"]` 的 `last_synced` 2026-11-28→2026-12-08、`last_commit_synced` 1b66772→89a4e6a、`pages_in_vault` 10→27（补齐六轮里沉淀的 17 页）。**`sources`（1013 条）与 `stats` 未改动**，diff 仅限该子对象；行尾保持 CRLF（原文件 12,438 处 CRLF，改后 12,455 处，无混合行尾）。
+- `hot.md` — 未改。文件已是 `updated: 2026-12-08` 且 91 KB / 178 行，远超「~500 字」规格；本轮无新的跨主题结论，增量近似为零，按「不为凑格式而扩写」处理（超规格本身仍记为待办）。
+
+### 降级与跳过（必须明说的）
+
+- `obsidian-wiki` CLI 未安装 → Step 3b（`code-understand` 焦点图）与 Step 7（QMD 刷新）**跳过**，Step 6 的 `memory sync` 不可用 → index/log/hot 三处手工维护。`QMD_WIKI_COLLECTION` 亦未设置。
+- 联网核验**未做**：tavily MCP `rea` CONNECT_TIMEOUT 30000ms。CLAUDE.md 规定 tavily 配额耗尽前不得启用原生 WebSearch，本轮是连接失败而非配额耗尽，故亦未降级。
+- **未执行 git commit / push**（老板未要求）。
+
+## [2026-12-08] INGEST | Linux 定时器（知乎长文，单来源，跨三层：内核时钟 / 用户态 API / 应用层结构）
+
+- [2026-12-08T16:10] INGEST source="Linux 操作系统/Linux 时钟系统/Linux 定时器.md" bytes=36911 sha256=26646ab3ee6dc371d3f27fe7ba96a75bf78ad52a80b667c2ade36c8df135e576 pages_created=3 pages_updated=3 mode=append staged=false
+
+### 来源画像
+
+- 形式：456 行 / 36,911 B，知乎专栏 `zhuanlan.zhihu.com/p/399441638`，无署名作者、无发表日期。三段式长文：§1「Linux内核时钟系统和定时器实现」（lines 3-59）、§2「用户层定时器API接口」（lines 61-386，本文主体）、§3「自定义定时器实现方案」（lines 388-456）。
+- 来源已被清洗：原文夹带的 `zhida.zhihu.com` 关键词外链与「【文章福利】…加群 812855908」营销块未进入蒸馏。原文一处笔误 `hlsit_head`（应为 `hlist_head`）在引用时已按原文保留于引号内，正文统一用正确拼写。
+- 可信度：目录 `Linux 操作系统/` 不属 `Self learn/` → 按规则为**高可信度**，**未**加 `credibility: low`。但需注意本文 §2 的 glibc 源码片段是**转述而非逐行引用**，个别结论（如 `__setitimer` 的具体实现形态）未在本地可验证。
+- 置信度：单来源 + blog 质量 0.55 → `min(1/3,1.0)×0.5 + 0.55×0.5 = 0.44`。三个新页统一取 0.44。**未按第二来源上调**——即便 `kernel-timer-wheel` / `linux-tick-and-hz` / `hrtimer` 三个被更新页因此各有了 3 个来源，本轮也未回填它们的 `base_confidence`（见「遗留」）。
+- 联网核验：**未做**。tavily MCP `rea` CONNECT_TIMEOUT 30000ms（连续第六个 session）。但本轮**不依赖联网**——来源是本地全文，所有 claim 均可回溯到原文行号；未启用原生 WebSearch（CLAUDE.md 规定 tavily 达月度上限前不得启用，而这是连接失败而非配额耗尽）。
+
+### 判据增量（本页为什么值得记）
+
+§1 与 vault 已有的 `linux-tick-and-hz` / `kernel-timer-wheel` / `hrtimer` **高度重叠**，蒸馏价值低。真正的增量在 §2 与 §3，且两者填的都是**此前 grep 命中数为零**的空白：
+
+1. **用户态四代定时器 API 是同一根链条。** 此前 vault 里 `alarm(` **零命中**、`setitimer` 仅作为「典型代表」一词出现过一次。本轮确立：`sleep(s)` → 注册 SIGALRM handler → `alarm(s)` → glibc `__setitimer(ITIMER_REAL,…)` → 内核 itimer（2.6.16 起建在 hrtimer 上）；`usleep` 走 `__nanosleep` 或 BSD 的 `select`；`nanosleep` 直接落 hrtimer。**这条链上没有任何一环读 jiffies**——直接修正了 `linux-tick-and-hz` 原先「用户态 sleep 与 tick 无直接调用关系」的模糊表述，把中间环节补上了。
+2. **SIGALRM 是一条硬性互斥约束。** 原文写死：「alarm(), sleep()系列，以及后面的间隔定时器itimer都是基于SIGALRM信号进行触发的。所以它们是不能同时使用的。」这是排障时「进程莫名收到 SIGALRM」「sleep 被提前唤醒」类问题的根因，vault 此前完全没有记录。
+3. **itimer 有一个官方承认的丢信号 BUG，且 POSIX timer 的三项改进正对着 itimer 的三个痛点。** 高负载下 `ITIMER_REAL` 可能在上一个信号尚未递送时再次到期，第二个信号**直接消失**（不是排队）。POSIX timer 用「多实例 / 信号或线程或自定义 / 纳秒」三项改进对应，并把「错过次数」变成可查询的数字（`timer_getoverrun` 返回 9 表示 1 ms 定时器实跑 10 ms）。
+4. **`SIGEV_THREAD` 是 glibc 伪造出来的。** 内核在中断上下文没有创建线程的能力，所以 glibc 用「一个全局辅助线程 + 一个 `SIGEV_SIGNAL|SIGEV_THREAD_ID` 的普通 POSIX timer + `SIGTIMER` 携带函数指针」三层接力模拟。这是一个「用户态补内核语义缺口」的典型样本。
+5. **应用层定时器结构是另一套问题。** `小根堆` / `最小堆` / `min-heap` 在 vault 中**零命中**。本轮引入了小根堆（堆顶即最早到期、插入 O(lg n)、批量到期 O(n lg n)、驱动方式是 `epoll_wait(timeout=堆顶-now)`）与多级时间轮（水表模型、平均 O(1)、cascade 尖峰），并明确它们与内核 `timer_list` 是**同一族算法、不同约束**——这一区分写在了新页的 blockquote 开头，避免与 `kernel-timer-wheel` 混为一谈。
+6. **`kernel-timer-wheel` 自报的缺口被部分关闭。** 该页「未解问题」原先写「时间轮 8 级实现中 `calc_wheel_index()` 的具体哈希与级联（cascade）成本，本 vault 无来源」。本轮补上了级联叙事、旧实现的位宽参数与阈值宏，该 bullet 已改写为**诚实的「部分关闭」**（cascade 有来源了，`calc_wheel_index()` 仍无）。
+
+### 新建页面（3 个）
+
+- `summaries/linux-timers.md` — 单来源跨层蒸馏（11,564 B）。slug 取 `linux-timers` 而非 `linux-timers-user-api`，因为来源横跨三层。六条核心观点 + 「内核侧：从时间轮到 hrtimer 的过渡」/「用户态：sleep 系列的实现链」（5 行表）/「itimer：三种时间域 + 一个官方 BUG」/「POSIX timer：itimer 的正统替代」/「glibc 如何伪造 SIGEV_THREAD」（4 步）/「应用层：为什么还要自己造」。`provenance 0.70/0.25/0.05`。
+- `concepts/posix-timers-and-itimer.md` — 用户态 API 概念页（9,548 B）。四代 API 六行对照表（粒度/通知/实例数/自动重装/状态）+ 完整实现链 code fence + itimer 三种时间域表 + `timer_getoverrun` 语义 + `SIGEV_THREAD` 三层接力 + 四条常见陷阱。`provenance 0.72/0.24/0.04`。
+- `concepts/timer-implementation-structures.md` — 应用层数据结构页（8,595 B）。开篇 blockquote 明确划界（应用层 ≠ 内核 `timer_list`）。小根堆 / 单级时间轮的跨度表 / ACE 哈希槽变体（`spoke_index = (触发时间 >> 分辨率位数) & (槽数 - 1)`）/ 多级时间轮水表模型 / 级联成本 / 三者七维对比表。`provenance 0.68/0.28/0.04`。
+
+### 更新页面（3 个）
+
+- `concepts/kernel-timer-wheel.md`（4 处编辑）— 新增 `### 分级的具体参数：位宽 8/6/6/6/6 → 2^32 tick`（含 497 天跨度、五个 `WHEEL_THRESHOLD_LEVEL_*` 宏、移位量 8/14/20/26/32）与 `### 级联（cascade）与它的成本尖峰`；扩展版本演进说明；重写「未解问题」第一条为部分关闭；补 `source_files` 与来源。
+- `concepts/linux-tick-and-hz.md`（3 处编辑）— 把原先「用户态 sleep 与 tick 无直接调用关系」那句补成完整链条，并新增 SIGALRM 互斥的副作用提示；补 `source_files` 与来源。
+- `concepts/hrtimer.md`（4 处编辑）— 新增 `### 内核自己列出的四类消费者`（内联源码注释：itimers / POSIX timers / nanosleep / precise in-kernel timing），并点出四项里三项是用户态 API；补 `source_files` 与来源。
+
+### 索引 / 日志 / 快照
+
+- `index.md`：`## Summaries (Linux)` 追加 `linux-timers`（紧跟 `linux-hrtimer`）；`## Concepts (Linux 操作系统)` 追加 `posix-timers-and-itimer` 与 `timer-implementation-structures`，并把 `kernel-timer-wheel` 的描述扩写加入「五级位宽 8/6/6/6/6 与 2^32 tick≈497 天跨度、级联成本尖峰」。沿用文件实际的 `- [slug](path.md) — 描述 — \`tag\`` 反引号格式，非 CLAUDE.md 的 `( #tag)` 写法。frontmatter `updated` 2026-12-02 → 2026-12-08。
+- `log.md`：本条目（置于文件顶部，newest-first）。
+- `hot.md`：已更新 Recent Activity / Active Threads / Key Takeaways。
+
+### stats 重算（以实际文件数为准）
+
+- sources 1012 → **1013**；pages 260 → **263**；concepts 114 → **116**；summaries 75 → **76**；entities 22（不变）、skills 25（不变）、synthesis 7（不变）、recommendations 16（不变）、projects 1（不变）。
+
+### 工具降级
+
+- `obsidian-wiki` CLI 不在 PATH → manifest 手工读写（`python -I -c`），未用 `cache-check` / `cache-update` / `lint` / `memory`。写入时 `newline='\r\n'` 导致 EOF 出现 `\r\r\n`，已修正为单 CRLF 并重新 `json.load` 校验通过。
+- tavily MCP `rea` CONNECT_TIMEOUT（第 6 次）→ 未做联网核验，未启用原生 WebSearch。本轮不依赖联网。
+- Python 无 `yaml` 模块 → grep/sed 读 frontmatter，未解析 YAML。
+- `QMD_WIKI_COLLECTION` 未设置 → 跳过 QMD refresh。
+- CJK 内容全部走 Read 工具，未用 Bash `cat`/`ls` 直接打印（避免 GBK 控制台乱码与截断）。
+
+### 遗留
+
+- **疑似重复来源（待老板裁定）**：`raw/sources/Self learn/cpp_blog/【NO.560】Linux内核时钟系统和定时器实现.md` 与本轮来源的同名首节，很可能就是同一篇知乎文章的另一份抓取。它在 manifest 中仍是 `uncovered_source`（`pages_created` 为空）。**本轮未 ingest 它**——若确为重复，ingest 只会产出第二个 `linux-timers` 并需要 dedup；若确有差异（例如带图或带更新），则应作为第二来源把相关页 confidence 从 0.44 上调到 0.608。请老板决定。
+- **三个被更新页的 `base_confidence` 未回填**：`kernel-timer-wheel` / `linux-tick-and-hz` / `hrtimer` 现在各有 3 个来源（在 vault 内已满足 2 个独立来源的条件），按公式可以上调到 0.608 或更高，但本轮**未改动**——它们是既有页面，confidence 变更属于对既有信任评级的重估，不应夹带在 ingest 里静默完成。
+- `concepts/timer-implementation-structures.md` 中「8/6/6/6/6 是位宽而非槽数」的判断是**推断**：原文措辞自相矛盾（称「spoke 个数」却乘 2 的幂），我按「乘积式与阈值宏的移位量 8/14/20/26/32」反推为位宽解释，并标了 `^[ambiguous]`。若老板能确认原文/源码，可去掉该标记。
+- 待老板裁定（累计）：`credibility: low` 是否应回到 CLAUDE.md 的目录规则；`hot.md` 已达 ~71 KB 远超「~500字」规范；`summaries/linux-process-context-switch` 的跨树 `source_dir` 表达问题；`tts-engineering` 的 `tier: peripheral` 是否合适。
+
 ## [2026-12-03] INGEST | Chatterbox TTS（CSDN 项目速览文，单来源，低可信度）
 
 - [2026-12-03T20:03] INGEST source="AI 人工智能/AIGC/Chatterbox TTS-文本转语音工具.md" bytes=4061 sha256=b537d8a9168d9548c44201253658fd1525f794369985664f4bc99930c42541e3 pages_created=3 pages_updated=0 mode=append staged=false
@@ -1465,3 +1548,202 @@ title: Wiki Log
 - **`moe-routing-limits` 的 `tier: supporting`** — 入链当前仅 1（来自 `moe-training-engineering`），未达 core 门槛（≥5 或桥梁位置）。若后续 MoE / 长上下文 / Agent 可靠性主题把它引用到 5 条以上，lint 应提示提升 ^[inferred]。
 - **「无辅助损失负载均衡 + 四步路由 + DeepEP 三项优化」单一来源** — 这些机制描述与官方技术报告大体一致但**未经官方文档核对**，全部挂在同一篇 blog 上。若将来 ingest DeepSeek-V3 技术报告或 DeepEP 仓库 README，应以官方版本覆盖本轮的 `^[ambiguous]` 标注。
 - **前轮遗留仍在**：①`summaries/linux-process-context-switch` 的 `source_dir` 单值无法表达跨树双来源（待老板裁定 schema 扩展 or 认定规范来源）；②`hot.md` 体积远超「~500 字」规范。
+
+## [2026-12-08] INGEST | Linux 时钟系统（目录三源合并：tick 改名键迁移 + hrtimer 专题 + 用户态时钟，4 新建 / 5 更新）
+
+- [2026-12-08T15:45] INGEST source_dir="Linux 操作系统/Linux 时钟系统" sources=3 pages_created=4 pages_updated=5 mode=append staged=false
+
+### 来源画像（三种不同处置）
+
+| 文件 | 大小 | sha256 | 判定 |
+|---|---|---|---|
+| `Linux 内核 tick 定时器（jiffies）.md` | 52,162 B | `d4ead191…` | 改名 + 格式微调，语义未变 → 实质按 `modified` 处理但**不重蒸馏**：9 字节的 Markdown 语法差异不值得改写 5 篇已审核页，**只迁移 manifest 键 + 修正页面里的旧文件名串** |
+| `Linux 用户态时钟与内核tick时钟区别.md` | 2,028 B | `8af92b76…` | 真新增（3 条编号要点，短问答体） |
+| `Linux 高精度定时器 hrtimer.md` | 61,069 B | `74dac790…` | 真新增（1,395 行 CSDN 源码级长文） |
+
+三篇同目录、内容相交（用户态那篇的结论正是另外两篇的边界条件），故**单轮合并 ingest**，共享一次跨分类传播。
+
+**tick 那篇的哈希沿革（如实记录，不是 `unchanged`）**：`57921df`（2026-11-16）该文件在旧名 `Linux 内核 tick 定时器.md` 下是 **0 字节**（`e3b0c442…`）；manifest 在 2026-11-17 登记的是 `c9bd7b3c…` / 52,153 B；HEAD `89a4e6a`（2026-12-08 15:17）填入内容并改名，得 `d4ead191…` / 52,162 B。**比登记值多 9 字节**，属 Markdown 语法层面微调（manifest `note` 已记「文件同时被重命名并做了 Markdown 语法层面的微调」）。因此严格按 Append 表它是 `modified`；本轮选择不重蒸馏的理由是——9 字节纯排版差异不会改变任何 claim，重跑只会伪造 5 篇页面的 `updated`。
+
+### 新建页面（4 个）
+
+- **summaries/linux-hrtimer** — hrtimer 源码级蒸馏：per-CPU `hrtimer_cpu_base` + 按 `ktime_t` 排序的红黑树（左端即最早到期）、`__run_hrtimer()` 三段 `raw_write_seqcount_barrier(&base->seq)` 且在回调期间放开 `cpu_base->lock`、`hrtimer_reprogram()` → `tick_program_event(expires_next, 1)` 与 hang 检测、`hrtimer_active()` 的 seqlock 无锁判定（绝不允许假阴性）、`hrtimer_cancel()` 三态返回值 + `hrtimer_cancel_wait_running()`、八种 base（MONOTONIC/REALTIME/BOOTTIME/TAI 各带 `_SOFT` 变体）、`__hrtimer_setup()` 的 POSIX 魔数改写、`hrtimer_run_queues()` 低分辨率回退、`switch_hrtimer_base()` + `smp_call_function_single_async()` 跨 CPU 迁移。
+- **concepts/hrtimer** — **判据页**：hrtimer 相对 `timer_list` 换掉的不是「数据结构」而是**排序键与触发源**——`ktime_t`（64 位纳秒，无 jiffies 回绕）取代无符号长整型、硬件 one-shot 精确中断取代「下次 tick 扫到才执行」；含与时间轮的结构对比、三种时间基座与 `_SOFT` 变体表、`timer_list`/hrtimer 的选择判据（**几十 ms 到秒级用 hrtimer 是「不必要的性能浪费」**）。
+- **concepts/user-space-clocks-and-vdso** — 回答「用户态 `clock_gettime` 为什么能到纳秒而 tick 不能」：vDSO 把 clocksource（x86 上是 TSC）的换算参数**映射进进程地址空间**，读时间变成「一次内存读 + 一次乘法」，全程不陷入内核；含三条时间路径（tick/jiffies、hrtimer、clocksource+vDSO）的精度/能否排未来事件/开销对比表，以及「为什么不能靠调高 HZ 解决亚毫秒需求」。
+- **skills/hrtimer-usage-patterns** — init/setup → start → 回调 → cancel 的可照抄骨架，加五个高频坑：上下文选择（硬中断 vs `_SOFT`）、`hrtimer_cancel()` 返回值的 0/1/-1 三态语义、重编程丢失、同一时刻批量到期的中断风暴、相对/绝对模式与 POSIX 时钟的隐式改写。
+
+### 已有页面更新（5 个）
+
+- **summaries/linux-tick-timer** — 补 `relationships` 指向 `concepts/hrtimer`；「未解问题」第 4 条（亚毫秒精度的实现路径）标为已由本轮来源补齐；来源段扩为三源。
+- **concepts/linux-tick-and-hz** — 新增三节：`### tick 在 hrtimer 时代的剩余职责`（调度记账 / RCU 静默态判定 / lockup 心跳 / deferrable 定时器——**高精度模式下 tick 没消失，只是不再管到期扫描**）、`### jiffies 回绕`（32 位约 49.7 天，必须 `time_after()` 系列；`ktime_t` 64 位纳秒约 292 年）、`### 三种时间读取路径的精度对比`。
+- **concepts/clocksource-and-clockevent** — 新增 `### 第二个消费者：hrtimer`：clockevent 不只驱动 tick，hrtimer 用同一批 `set_next_event()` 做 one-shot 编程；由此推出「必须具备 `CLOCK_EVT_FEAT_ONESHOT` 才能进高精度模式」。修正 `source_files` 中的旧文件名。
+- **concepts/kernel-timer-wheel** — 新增 `### 与 hrtimer 的选择边界` 五列表（时延量级 / 精度要求 / 触发源 / 上下文 / 典型用例），落一句判据：**时延短于几个 jiffy 就必须 hrtimer；长于几十毫秒用 hrtimer 是纯浪费**。
+- **skills/linux-kernel-timer-template** — 进阶用法补 hrtimer 对照入口，修正 `source_files` 旧文件名。
+
+### 关键判断
+
+1. **目录里 3 个文件 ≠ 3 次 ingest**。`Linux 内核 tick 定时器（jiffies）.md` 与 manifest 中已登记的 `Linux 内核 tick 定时器.md` 是同一文件改名（basename 反查确认同一路径谱系；SHA-256 相差 9 字节，见上「哈希沿革」）。严格按 Append 表是 `modified`，但 9 字节纯语法差异不构成内容变化——重蒸馏会白白改写 5 篇已审核页面并伪造 `updated`。只做键迁移（`renamed_from`）与页面内文件名串修正。**全库现已无指向旧文件名的有效引用**；`hot.md` / `log.md` 里的旧串是历史记录，不追溯重写。
+2. **两篇新源的关系是「同一判据的两端」而非两篇并列文档**。用户态那篇的第 3 条（tick 是粗粒度心跳、亚毫秒走 hrtimer）与 hrtimer 长文的全部工程细节互为前提，故合并为一轮：`concepts/hrtimer` 给出实现，`concepts/user-space-clocks-and-vdso` 给出「为什么用户态看起来不受 HZ 限制」，`concepts/linux-tick-and-hz` 的三路径对比表把两端接起来。
+3. **hrtimer 长文是源码级但单来源**，`base_confidence: 0.44`（`min(1/3,1)×0.5 + 0.55×0.5`，blog 权重 0.55）——未因篇幅长、细节多而上调。source 位于 `raw/sources/Linux 操作系统/` 下（非 `Self learn`），按 CLAUDE.md 可信度分级属**高可信度**，故**未加** `credibility: low`。
+4. **用户态那篇是 3 条要点的短问答，不是完整文档**。它的价值在**边界陈述**而非细节：它解释了「`clock_gettime` 到纳秒」与「tick 只有 ms」为什么不矛盾（两条完全不同的路径），这恰好是本 vault 时钟域此前缺的那块拼接。
+
+### 索引 / 日志 / 快照
+
+- `index.md`：Summaries (Linux) +1（`linux-hrtimer`）、Concepts (Linux 操作系统) +2（`hrtimer` / `user-space-clocks-and-vdso`）、Skills (Linux 操作系统) +1（`hrtimer-usage-patterns`）；`linux-tick-and-hz`、`clocksource-and-clockevent` 两条描述扩写。
+- `hot.md`：Recent Activity 增条目；时钟域 Active Thread 的「仍缺口：hrtimer 专题」已闭合；Key Takeaways 增 3 条。
+- `.manifest.json`：`sources` 1010→**1012**（新增 2 条键：用户态时钟、hrtimer；jiffies 那条为既有键改名，不增计数）；`stats` 按磁盘实测重算。
+- `log.md`：本条。
+
+### stats 重算（以 `os.listdir` 实测为准）
+
+`total_sources_ingested` 1010（HEAD 值）→**1012**、`total_pages` 260（concepts 114、summaries 75、entities 22、skills 25、synthesis 7、projects 1、journal 0、recommendations 16）、`total_concepts` **114**、`total_summaries` **75**、`total_entities` **22**、`total_skills` **25**、`total_synthesis` **7**、`last_updated` **2026-12-08**。
+
+### 工具降级
+
+`obsidian-wiki` CLI 未在 PATH（`cache-check` / `memory index|hot|log` 全不可用）→ 手工执行；目录 3 文件，未达 `batch-plan` 的 >20 文件阈值；vault 无 `.env` → `WIKI_STAGED_WRITES=false` 直写 `wiki/`；`wiki/_meta/` 不存在（无 `taxonomy.md`、无 `trust-ledger.json`）→ 标签取库内在用词表（本轮新增 `hrtimer` / `vdso` / `tsc` / `红黑树` / `clockevent` 均为已有或近邻词）；`QMD_WIKI_COLLECTION` 未设置 → QMD 跳过。**tavily-search MCP `rea` 服务器 CONNECT_TIMEOUT 30s（本 session 再次失败）**；本轮三源均为本地全文、hrtimer 篇自带源码，无联网需求，故未触发全局联网搜索规则的降级路径——CLAUDE.md 规定月配额耗尽前不得启用原生 WebSearch/WebFetch。
+
+### 遗留
+
+- **`user-space-clocks-and-vdso` 单源且源极短**（2,028 B / 3 条要点）。页内多处是「由另两篇推出的必然结论」（如 vDSO 数据页的更新时机、`CLOCK_MONOTONIC` 与 `CLOCK_REALTIME` 在 vDSO 里的不同处理），已逐条 `^[inferred]`。若将来引入内核文档或 `man vdso(7)`，应优先核对 `vvar`/`vDSO` 两页的映射与 seqcount 重试逻辑。
+- **hrtimer 篇的源码版本未标注**。文中出现 `__hrtimer_setup()`、`tick_program_event(expires_next, 1)` 等较新符号，但未给内核版本号；vault 现有时钟页面混着 4.x–6.x 三代叙述，比对时注意函数名差异。
+- **时钟域仍缺三块**：timekeeping/timekeeper（墙上时间如何由 clocksource 累积、NTP 校正）、broadcast clockevent（深 C-state 下本地 clockevent 关闭后的唤醒）、虚拟化时钟（kvm-clock / TSC scaling）。三块均已在相关页面「未解问题」记档。
+- **前轮遗留仍在**：①`summaries/linux-process-context-switch` 的 `source_dir` 单值无法表达跨树双来源（待老板裁定）；②`hot.md` 体积远超「~500 字」规范（本轮继续增长，累计已明显偏离）；③`index.md` 用反引号标签而 CLAUDE.md 规范写 `( #tag)`——**全库既存格式**，本轮按邻近条目保持一致，未单方面「修正」。
+
+## [2026-12-08] INGEST | 设备直通目录（1 键迁移 + 1 新源；0 新建 / 3 更新）
+
+- [2026-12-08T16:20] INGEST source_dir="Linux 虚拟化/设备直通" sources=2 pages_created=0 pages_updated=3 mode=append
+  - `设备直通 IOMMU、VFIO和SRIOV.md`（920 B）— **纯移动**，原 `Linux 虚拟化/IO虚拟化/设备直通 iommu+sriov、vfio.md`。与 HEAD blob 字节一致（sha256 `363fa3a7…`），manifest 只做**键迁移**，不增 `total_sources_ingested`。
+  - `Virtio 与 VFIO.md`（11,648 B，sha256 `38373b83…`）— 新源，掘金 `p/7550884024509251603`，7 节，无命令、无代码块。
+- 更新页面：`concepts/linux-device-passthrough`（主合并目标）、`concepts/linux-virtio-architecture`、`synthesis/virtio-architecture-evolution`。
+
+### 核心判断
+
+1. **目录里有 2 个文件 ≠ 2 次 ingest**。移动的那份若按新源处理，会把 `total_sources_ingested` 虚增 1，并把 `pages_created`（`concepts/linux-device-passthrough`）重复计一次。按 CLAUDE.md「只有纯移动（字节级不变）才连哈希一起搬」：键搬家、哈希**重算**——因为 manifest 里存的是 939 B / `a2a693cf…`，而磁盘与 HEAD 都是 920 B / `363fa3a7…`，这是**早于本次移动就已存在的漂移**，不是移动造成的。
+2. **掘金那篇的骨架已存在，只取增量**。Available/Used Ring 生产者-消费者模型、四种架构演进表，在 `concepts/linux-virtio-architecture` 与 `synthesis/virtio-architecture-evolution` 里都已有等价表述——这两块**一字未动**，避免为凑「更新」而改写已成型段落。
+3. **真正的增量是三条量化 + 一条结构性区分**：损耗梯度（全虚拟化 30%-50% / Virtio 5%-15% / VFIO <1%）、「单次 I/O 仅 2 次内存操作」、七维对比表；以及 synthesis 层发现原文的「四步演进」与本 vault 既有的「四步演进」**不是同一条轴**（前者是 virtio 内部的 offload 阶梯，后者跨的是「要不要 virtio 语义」这个边界）。这一条是本次唯一的跨页洞察，已 `^[inferred]`。
+4. **原文有一处技术可疑陈述**：「Kubernetes 的 containerd 与 CNI 插件（如 Calico）结合 Virtio 实现容器间高性能网络通信」。容器与 Host 共享内核网络栈，不走 Virtio 设备模型；Calico 也不以 Virtio 为数据面。已整段标 `^[ambiguous]` 并说明理由，而不是照抄进正文。^[ambiguous]
+5. **损耗区间的基准条件原文未给**（测试平台、报文尺寸、单向/双向）。小包与大包的 virtio 差异可达数倍，故三处引用均标注为「量级参考」，并在 `linux-device-passthrough` 的未解问题里单列一条。^[ambiguous]
+
+### 置信度与标签
+
+- `concepts/linux-device-passthrough`：`base_confidence` 维持 **0.78**。按 CLAUDE.md，该字段是**时不变估计**（来源数量 × 质量），新增一篇 juejin 搬运文不改变独立证据谱系——真正的支撑仍是 IOMMU 六部曲与 ARM SMMU 图解。`updated` → 2026-12-08；`provenance` 0.62 / 0.28 / 0.10。
+- `concepts/linux-virtio-architecture`：0.775 维持不变；`provenance` 0.68 / 0.25 / 0.07。
+- `synthesis/virtio-architecture-evolution`：0.65 维持不变；`provenance` 0.48 / 0.42 / 0.10（本页绝大部分是跨源连接，推断占比高属正常）。
+- **标签超限修正 2 处**（CLAUDE.md 上限 5 个）：`concepts/linux-device-passthrough` 6→5（去掉与 `aliases` 重复的 `直通`）；`synthesis/virtio-architecture-evolution` 7→5（去掉 `vhost`、`DPDK`——两者已被 `virtio` 与正文覆盖）。`index.md` 三行标签尾巴同步收敛为 5 个。
+- **未加 `credibility: low`**。该文件虽为掘金搬运文，但位于 `raw/sources/Linux 虚拟化/`（非 `Self learn/`），按 CLAUDE.md 目录规则属高可信度。**此处留一个待裁定项**：规则按目录划，而本文件实质是二手汇总，是否应允许按内容形态覆盖目录规则，请老板裁定。
+
+### 索引 / 日志 / 快照
+
+- `index.md`（CRLF，414 行）：更新 3 条——`linux-virtio-architecture`（补 5%-15% / 30%-50% / <1%）、`linux-device-passthrough`（补损耗梯度，标签尾巴 6→5）、`virtio-architecture-evolution`（补两条演进轴的区分，标签 7→5）。
+- `.manifest.json`：`sources` 1013→**1014**（1 条键迁移 + 1 条新增）；`last_ingest` 与 `stats.last_updated` → 2026-12-08；`total_pages` **维持 263**（本轮 0 新建）。
+- `hot.md`：Recent Activity 增条目、Active Thread 更新、Key Takeaways 增 2 条。
+- `log.md`：本条。
+
+### 漂移发现（已记录，未擅自处理）
+
+- **`raw/sources/Linux 虚拟化/IO虚拟化/virtio整体介绍.md` 磁盘 15,493 B vs manifest 15,651 B**，`git status` 为 ` M`（自 2026-06-01 后真实修改过）。该文件是 `synthesis/virtio-architecture-evolution` 的**唯一来源**，按 lint 第 1 条属「来源比页面新」。**需老板点头才重蒸**——重蒸会改写一张已成型综合分析页。
+- 上条同期发现（非本轮引入）：`Linux 操作系统/Linux 内核 IO 栈/Linux IO下发流程.md` 为 ` M`；`Self learn/cpp_blog/【NO.97】…md` 为 ` M`；`【NO.560】`→`OK【NO.560】` 的改名需一次键迁移。
+
+### 工具降级
+
+`obsidian-wiki` CLI 未在 PATH（`cache-check` / `batch-plan` / `ingest-guard` / `memory sync` 全不可用）→ 哈希、delta、manifest、index、log、hot 全部手工执行（`python -I` + `Edit`）。目录 2 文件，未达 `batch-plan` 的 >20 文件阈值（该步本就应跳过）；无代码文件，`ast-extract` 亦跳过。`.env` 无 `WIKI_STAGED_WRITES` → 直写 `wiki/`。`QMD_WIKI_COLLECTION` 未设置 → QMD 跳过。**tavily-search MCP `rea` 服务器 CONNECT_TIMEOUT 30s**（本 session 再次失败）；两源均为本地全文，无联网需求，未触发降级到原生 WebSearch/WebFetch 的条件。
+
+### 遗留
+
+- **`设备直通` 目录已空壳化**：两个文件都在，但旧路径 `IO虚拟化/设备直通 iommu+sriov、vfio.md` 已不存在于磁盘。若老板在别处还有指向旧路径的笔记，需同步。
+- **`concepts/linux-device-passthrough` 的 `source_files` 含 4 条跨树相对路径**（`Linux 操作系统/Linux 内核 IO 栈/…`）。CLAUDE.md 要求相对 `source_dir`，但单值 `source_dir` 无法表达跨树多源——与 `summaries/linux-process-context-switch` 是同一 schema 缺口，**待老板裁定**。
+- 前轮遗留仍在：`hot.md` 体积远超「~500 字」规范；`index.md` 用反引号标签而 CLAUDE.md 写 `( #tag)`（全库既存格式，按邻近条目保持一致）；时钟系统 12-08 条目插在 1552 行（早于 12-02 三段，时序错位，未重排）。
+## [2026-12-09] INGEST | PCIe AER 详解（协议 / 内核软件栈 / 固件三层；1 新建 / 4 更新）
+
+- [2026-12-09T11:11] INGEST source_dir="物理硬件/PCIe" sources=1 pages_created=1 pages_updated=4 mode=append staged=false
+  - `PCIe AER详解.md`（10,577 B，sha256 `28e2220b…`）— 纠缠态新源。同目录已有 3 篇均已 ingest（`PCIE错误类型与NVMe掉盘根因诊断指南` 26,275 B / `NVMe掉盘真相：PCIe链路错误与AER诊断关系` 4,730 B / `芯片功耗` 280 B），本篇与前三篇**视角不重叠**：前三篇是「掉盘症状 → 怎么查」，本篇是「AER 协议本身 → 内核怎么实现 → 固件怎么插手」。
+- 新建：`concepts/pcie-aer-architecture`。
+- 更新：`concepts/pcie-error-aer-nvme-drive-loss`、`summaries/linux-pci-subsystem`、`skills/nvme-pcie-drop-troubleshooting`、`synthesis/hardware-layer-debugging-landscape`。
+
+### 核心判断
+
+1. **必须新建概念页，不能塞进现有三页**。理由是量过的：把 `pci_error_handlers|pci_ers_result|PCIE_PORT_SERVICE_AER|pcie_port_service|APEI|firmware-first|aer-inject|_OSC|RCEC` 这组词在整个 `wiki/**/*.md` 里 grep，**只命中一行**——`summaries/linux-pci-subsystem.md:134`，而且还是作为「未解问题」写的。`物理硬件/PCIe` 域此前完全没有协议层的落点，三篇既有页的身份都是「症状与诊断」，硬并入会让它们失焦。
+2. **四页的增量方向各自不同，不是「顺手加一段」**：
+   - `concepts/pcie-error-aer-nvme-drive-loss`（症状侧机理）——把「AER 状态寄存器是位标志还是计数器」这个悬着的 `^[ambiguous]` **降级为 `^[inferred]`**：本篇来源独立地把寄存器组描述为**状态 / 掩码 / 级别**三件套，掩码与状态按错误类型逐位对应，位标志语义在构造上即成立。残余 `^[ambiguous]` 只保留「精确位域仍需对照 PCIe 规范 / `aer.c`」。
+   - `summaries/linux-pci-subsystem`（PCI 子系统总览）——它的「AER 三级策略只有结论、缺状态机」**已闭合**：状态机是 `error_detected → mmio_enabled → slot_reset → resume` 四个 `pci_error_handlers` 回调，由 `pci_channel_state_t` 描述通道状态、`enum pci_ers_result` 承载驱动判决，NVMe 的 `nvme_err_handler` 是现成实例。它的 `_OSC` 未解问题也**部分闭合**（`_OSC` 协商 AER 由固件还是 OS 接管），但热插拔侧明确仍开。
+   - `skills/nvme-pcie-drop-troubleshooting`（排查手册）——补上此前**完全缺位的「主动复现」维**：aer-inject 按类型注入 CE/NFE/FE，把 dmesg 报错行 → `pci_error_handlers` 回调 → NVMe 控制器复位这条链人为跑一遍。手册原先只能「等故障」，现在可以「造故障」。
+   - `synthesis/hardware-layer-debugging-landscape`（硬件层全景）——本篇给了**第六条规律之外的两个加强**：规律 1（静默失败链）升级到最强形态——firmware-first 下「dmesg 无 AER 报错」连「链路没出错」都推不出，**连「错误发生过」这个事实本身都可能落在可见层之外**；规律 4（带外观察平面）扩容——firmware-first 是「带内但带外于 OS」的**第四个平面**，判据是查 `_OSC` 协商结果与 APEI/GHES 固件日志，而不是断定「没有错误」。
+3. **原文的技术可疑处已隔离，未照抄**：本篇把 AER 恢复写成「驱动注册 `pci_error_handlers` 即可」，但内核里 AER 的**上报入口**是 `pcie_port_service_driver`（绑 Root Port / RCEC），不是普通 `pci_driver`——两者是配套关系而非同一件东西。页面按「port service driver 负责发现与上报、设备驱动的 `pci_error_handlers` 负责决策与恢复」写入，并 `^[inferred]`。
+4. **「错误计数」语义的连锁修正**。上一轮排查手册里 `setpci -s <dev> CAP_EXP+48.w` 按「错误计数」解读被标为 `^[ambiguous]`；本轮来源支持位标志语义，故**判定偏向位标志**并同步改写手册那段（按位解读：哪一位置位＝哪类错误发生过，不能当累加计数看）。这是**跨页一致性修正**，不是新增 claim。
+
+### 置信度与标签
+
+- `concepts/pcie-aer-architecture`：`base_confidence` = `min(1/3,1)×0.5 + 0.55×0.5` = **0.44**（单来源，知乎专栏，blog 权重 0.55）。**未因篇幅或细节密度上调**。`provenance` 0.66 / 0.29 / 0.05——协议分类与寄存器组是提取，ERS 与 firmware-first 的分工是推断。
+- **四个被更新的页面 `base_confidence` 一律不动**。CLAUDE.md 明确该字段是**时不变估计**，新增一篇 blog 级来源不改变既有页的独立证据谱系；同理未下调任何既有页（重犯上一轮已回滚过的错）。
+- **未加 `credibility: low`**。该文件位于 `raw/sources/物理硬件/PCIe/`（非 `Self learn/`），按 CLAUDE.md 目录规则属高可信度。**但实质是知乎专栏**——与 12-08 设备直通轮同一处待裁定：规则按目录划，是否允许按内容形态覆盖目录规则。
+- 标签 `[硬件, PCIe, AER, 内核, 固件]` 共 5 个，未超限；均为 `物理硬件` / `Linux 操作系统` 域在用词。
+
+### 索引 / 日志 / 快照
+
+- `index.md`（CRLF）：`## Concepts (物理硬件)` 在 `pcie-error-aer-nvme-drive-loss` 之后插入 `pcie-aer-architecture` 一条，标签尾巴 5 个。CRLF 414→**415**，LF-only 0，行数 416。
+- `.manifest.json`（CRLF）：`sources` 1014→**1015**；`stats.total_pages` 263→**264**、`total_concepts` 116→**117**、`total_sources_ingested` **1015**、`last_updated` **2026-12-09**；`last_ingest` **2026-12-09**。CRLF 12,465→**12,482**。
+- `hot.md`：Recent Activity 增条目；Key Takeaways 增「OS 看不见 ≠ 没人看见」。
+- `log.md`：本条。
+- **来源透明补齐（收尾）**：`concepts/pcie-error-aer-nvme-drive-loss` 与 `summaries/linux-pci-subsystem` 的 `## 来源` 各补一条 「补充（2026-12-09）：`raw/sources/物理硬件/PCIe/PCIe AER详解.md` — 本轮…由此文触发」，指向 `[[concepts/pcie-aer-architecture]]`。**只加 来源节 prose，不动 `source_files`** —— 前轮曾误把该文件追加进 `source_files` 并已回滚，两页的 AER claim 直接来自概念页的二次蒸馏而非原始文件，故 `source_files` 保持原样。
+
+### 工具降级
+
+`obsidian-wiki` CLI 未在 PATH（`cache-check` / `batch-plan` / `ingest-guard` / `memory sync|index|hot|log` / `trust-check` 全不可用）→ 哈希、delta、manifest、index、log、hot 全部手工执行（`python -I` + `Edit`/`Write`）。单文件来源，未达 `batch-plan` 的 >20 文件阈值；无代码文件，`ast-extract` 跳过。vault 无 `.env` → `WIKI_STAGED_WRITES=false` 直写 `wiki/`；`wiki/_meta/` 不存在 → 标签取自库内在用词，未做词表校验。`QMD_WIKI_COLLECTION` 未设置 → QMD 跳过。**tavily-search MCP `rea` 服务器 CONNECT_TIMEOUT 30s**（本 session 持续失败）；本轮来源为本地全文，无联网需求，故未触发降级到原生 WebSearch/WebFetch 的条件。
+
+### 遗留
+
+- **`concepts/pcie-aer-architecture` 是单来源页，且来源是知乎专栏**。协议分类（CE/NFE/FE）、寄存器组、ERS 四条回调、firmware-first 这几块，在 PCIe Base Spec 与内核 `drivers/pci/pcie/aer.c` 里都有权威版本，但本轮**没有官方文档可核**。若将来 ingest PCIe 规范或内核 AER 源码解读，应优先覆盖本页的推断部分。
+- **firmware-first 的生效范围存疑**（页内 `^[ambiguous]`）：哪些平台默认开、`_OSC` 协商失败时回落到谁、APEI/GHES 与原生 AER 是否可能同时上报同一条错误——三条都未解决。这也是 `synthesis/hardware-layer-debugging-landscape` 新增「第四平面」段落的证据短板。
+- **APEI → OS 的数据格式未展开**（页内 `^[ambiguous]`）：GHES 的错误记录如何转成内核 dmesg 的一行，本轮来源只说了「经 APEI 上报」，没有报文结构。
+- **RCEC（Root Complex Event Collector）只提到名字**：多根端口聚合上报的机制、以及它与 RCiEP 的关系，本篇未展开。
+- **前轮遗留仍在**：①`credibility` 分级按目录还是按内容形态（12-08 起待裁定）；②单值 `source_dir` 无法表达跨树多源（`summaries/linux-process-context-switch`、`concepts/linux-device-passthrough` 同此缺口）；③`raw/sources/Linux 虚拟化/IO虚拟化/virtio整体介绍.md` 磁盘 15,493 B vs manifest 15,651 B，需老板点头才重蒸；④`hot.md` 体积远超「~500 字」规范；⑤`index.md` 用反引号标签而 CLAUDE.md 写 `( #tag)`（全库既存格式，按邻近条目保持一致）。
+
+## [2026-12-09] INGEST | 用户态驱动IO（SPDK、DPDK）（0 字节占位补齐，1 新建 / 5 更新，来源数不变）
+
+- [2026-12-09T11:49] INGEST source_dir="Linux 操作系统/Linux 内核 IO 栈/Linux IO分类汇总" sources=1 pages_created=1 pages_updated=5 mode=append staged=false
+  - `Linux 用户态驱动IO（SPDK、DPDK）.md`（2,625 B，sha256 `f99eab81…`）— **补账轮**：manifest 早在 2026-11-11 就为这条路径登了记，但登记时磁盘上是 0 字节（`sha256:e3b0c442…` 即空文件哈希，`note` 原文写「待补内容后 ingest」）。本轮原文补到 2,625 B，走「修改来源」路径**重新蒸馏**，`sources` 维持 1015，同时清掉一条 `uncovered_sources`/`no_pages` 欠账。
+  - 新建：`concepts/userspace-io-spdk-dpdk`。更新：`concepts/linux-device-passthrough`、`concepts/zero-copy-memory-mapping`。
+  - **2026-12-09 回改**：首次写 manifest 时 `pages_updated` 只记了两页，之后做交叉引用完整性扫描时又手工加了三页反向链接，因此补登为 **5 页**：`concepts/linux-virtio-architecture`（+222 B）、`concepts/linux-io-models`（+231 B）、`concepts/linux-io-stack`（+280 B）。三页均只加了一行指向新页的定位性链接 + `updated` 改为 2026-12-09，正文其余未动。
+
+### 核心判断
+
+1. **必须新建概念页，不能并入现有 DPDK 页**。理由是量过的：`SPDK` 在 `wiki/**/*.md` 里**只命中 1 个文件**（`hot.md` 的待办清单）；`driver_override` **零命中**；`NVMe-oF` **零命中**；`DPDK` 命中 7 个文件但身份全是**零拷贝工具**（`concepts/zero-copy-memory-mapping` ×8）或 **virtio 后端**（`concepts/linux-virtio-architecture` ×9），没有任何一处讲「SPDK 与 DPDK 是什么关系、设备怎么被用户态接管」。硬并入会让那两页各自失焦。
+2. **本页的增量是「判据」，不是「介绍」**。来源真正说清的是三件 vault 里没有的事：①两者**不是并列产品**，是同一底座上的两个数据面——DPDK 提供大页内存、CPU 亲和性绑定、VFIO/UIO 三条 OS 旁路手段，SPDK 直接复用（DPDK 甚至作为 SPDK 的 submodule）；②「用户态运行、内核旁路、零拷贝、轮询驱动」四条是**共同设计前提**，不是 DPDK 独有特性；③**协议栈宽度才是分野**——DPDK 是通用底座，SPDK 只覆盖 NVMe / NVMe-oF。
+3. **队列模型的「不同」是同构的**。原文分别写 SPDK 的 SQ/CQ 与 DPDK 的 RX/TX，看似两套东西；页内点明它们都是「**提交侧 / 完成侧分离**」再加「**纯轮询、无中断**」，只是一个在存储侧、一个在网络侧。这一句是 `^[inferred]`，原文没有并列比较。
+4. **接管流程是本次最硬的可执行增量，且落点在设备直通页**。`concepts/linux-device-passthrough` 此前第 119 行只有结论「直通配置需手动绑定 IOMMU 组、解绑设备」，**一条命令都没有**。本轮补上 `unbind → driver_override → bind vfio-pci` 三行 sysfs 序列，并点明 `driver_override` 的**顺序约束**：必须先写 `driver_override` 再 `bind`，否则 `vfio-pci` 靠 `id_table` 做匹配时匹配不上。**三行 `echo` 按 Content Trust Boundary 只作内容蒸馏，未执行。**
+5. **刻意不重复已有解释**。`concepts/zero-copy-memory-mapping` 拥有「DPDK = 零拷贝手段」这个框，新页拥有「架构 / 关系 / 接管流程」这个框，因此新页**不重讲 UIO、大页、PMD**，只在未解问题里指向。该页只加一个指向段 + 一条 `related_to` 边 + 一行来源归属注记。
+6. **未建实体页 `entities/spdk` / `entities/dpdk`**（本轮明确决定并记账）。判据是体量：2,625 B 来源拆成两个实体页，只会得到两份互相近重复的 stub，而概念页已经同时承载两者的定位、依赖与差异。实体页留给将来有独立来源（官方文档、性能报告）时再建。
+7. **源内杂质已隔离，未照抄**：①脚注序号 `13` 悬空、原文无对应注释；②「基本流程」一节在文内出现三次（三个 `#` 标题下各一遍），蒸馏时合并为一份流程，不重复三遍。
+
+### 置信度与标签
+
+- `concepts/userspace-io-spdk-dpdk`：`base_confidence` = `min(1/3,1)×0.5 + 0.55×0.5` = **0.44**（单来源，blog 权重 0.55）。**未因细节密度上调**。`provenance` 0.74 / 0.22 / 0.04——定位、依赖关系、三条命令是提取；四原则的共同性、两种队列模型的同构、`driver_override` 的顺序约束是推断。
+- **两个被更新页的 `base_confidence` 一律不动**（`concepts/linux-device-passthrough`、`concepts/zero-copy-memory-mapping`）。CLAUDE.md 明确该字段是时不变估计，新增一篇 blog 级来源不改变既有页的独立证据谱系。
+- **未加 `credibility: low`**：文件位于 `raw/sources/Linux 操作系统/…`（非 `Self learn/`），按目录规则属高可信度。但实质是**网页汇编稿**（悬空脚注序号、`**1、**` 式手工编号）——与 12-08 定时器、12-09 AER 同一处待裁定的老问题：规则按目录划，是否允许按内容形态覆盖。
+- 标签 `[linux, IO, DPDK, SPDK, VFIO]` 共 5 个，未超限。
+
+### 索引 / 日志 / 快照
+
+- `index.md`（CRLF）：`## Concepts (Linux 操作系统)` 在 `linux-task-types` 之后插入 `userspace-io-spdk-dpdk` 一条，标签尾巴 5 个。CRLF 415→**416**，行数 416→**417**。
+- `concepts/linux-device-passthrough.md`（CRLF 158）：`source_files` 增一条跨树路径、`relationships` 增第 9 条边（`related_to` 新页）、工程约束段增接管流程交代、`## 来源` 增一条、`updated` 2026-12-08→**2026-12-09**。11,752→**12,485 B**。
+- `concepts/zero-copy-memory-mapping.md`（CRLF 236）：DPDK 局限段后增指向段（含一行来源归属注记，说明该段不属本页原有 `消息队列` 来源）、`relationships` 增第 5 条边、`updated` 2026-11-12→**2026-12-09**。11,910→**12,397 B**。`source_files` **未动**——该页 `source_dir` 是单值 `消息队列`，追加 `Linux 操作系统` 路径会破坏语义。
+- `.manifest.json`（CRLF）：`sources` **1015 维持**（同路径改哈希，非新增）；该条 `size_bytes` 0→**2,625**、`content_hash` 空文件哈希→`sha256:f99eab81…`、`ingested_at`/`modified_at` →**2026-12-09**、`pages_created` `[]`→`["concepts/userspace-io-spdk-dpdk"]`、`pages_updated` `[]`→两页（同日交叉引用扫描后补登为**五页**，见上方「2026-12-09 回改」）、**`note` 作废删除**（「待补内容后 ingest」已完成）；`stats.total_pages` 264→**265**、`total_concepts` 117→**118**、`last_updated` **2026-12-09**。
+- `hot.md`（保持 LF-only，CRLF 0）：Recent Activity 增条目（置顶，原 AER 条目下移）、Active Threads「空占位补齐进度」13→**12**（**2026-12-09 回改**：原记 14→13 有误——根目录 `到底什么是算子？大模型的底层动力单元详解` 在 `89a4e6a` 已不在磁盘，真实基数是 13 而非 14） 并新开「用户态旁路」一条支线、Key Takeaways 增「删掉内核，而非换更快的内核」。191→**194** 行，102,765→**107,858 B**（初写 107,186 B；同日回改「13 → **12** 个 0 字节」后 +142 B，再补登三条交叉引用链接后 +530 B —— 上列 107,328 B 为补链前中间值，以 107,858 B 为准）。
+- `log.md`：本条。
+
+### 工具降级
+
+`obsidian-wiki` CLI 未在 PATH（`cache-check` / `batch-plan` / `ingest-guard` / `memory sync|index|hot|log` / `trust-check` 全不可用）→ 哈希、delta、manifest、index、log、hot 全部手工执行（`python -I` + `Edit`/`Write`）。单文件来源，未达 `batch-plan` 的 >20 文件阈值；无代码文件，`ast-extract` 跳过。vault 无 `.env` → `WIKI_STAGED_WRITES=false` 直写 `wiki/`；`wiki/_meta/` 不存在 → 标签取自库内在用词，未做词表校验。`QMD_WIKI_COLLECTION` 未设置 → QMD 跳过。**tavily-search MCP `rea` 服务器 CONNECT_TIMEOUT 30s**（本 session 持续失败）；本轮来源为本地全文，无联网需求，未触发降级到原生 WebSearch/WebFetch 的条件。
+
+### 遗留
+
+- **蒸馏比 1.61×，高于 1.5× 目标**（页面 **4,224 B** / 来源 2,625 B；4,230 B 为 `tier` 回改前数值）。原因是新页要承担「两者关系判据 + 接管流程 + 队列模型对照」三件事，而来源本身只是三段式速览稿。若老板认为该页偏厚，可把「接管流程」整段移入 `skills/` 另立排错手册。
+- **同目录 `Linux 异步AIO libaio、io_uring.md` 磁盘上是 0 字节**，manifest 内同样是空文件哈希。`raw/` 对 AI 只读，**仅报告不动手**——需老板补内容后再来一轮。
+- **`Linux 用户态驱动IO（SPDK、DPDK）.md` 是网页汇编稿却落在高可信度目录**：悬空脚注 `13`、`**1、**` 手工编号。credibility 规则按目录划还是按内容形态划，仍待裁定（与 12-08 定时器、12-09 AER 同）。
+- **源内三处未展开**：①`spdk_nvme` 如何绕过内核 `nvme` 模块的复位 / 超时语义；②DPDK 独占 CPU 核的核数配比与 NUMA 约束；③SPDK 的 SQ/CQ 与 io_uring 的 SQ/CQ 是否可直接对照（后者可中断驱动）。已写入新页「未解问题」，其中第三条标 `^[ambiguous]`。
+- **前轮遗留仍在**：①`credibility` 分级按目录还是按内容形态（12-08 起待裁定）；②单值 `source_dir` 无法表达跨树多源（`summaries/linux-process-context-switch`、`concepts/linux-device-passthrough`、`concepts/zero-copy-memory-mapping` 同此缺口）；③`raw/sources/Linux 虚拟化/IO虚拟化/virtio整体介绍.md` 磁盘 15,493 B vs manifest 15,651 B，需老板点头才重蒸；④`hot.md` 体积远超「~500 字」规范（现 107 KB / 194 行）；⑤`index.md` 用反引号标签而 CLAUDE.md 写 `( #tag)`（全库既存格式，按邻近条目保持一致）；⑥`concepts/pcie-aer-architecture` 仍是单来源 0.44 页，待官方规范来源覆盖。
+- **2026-12-09 收尾复核三条账面口径**（只读扫描，未改任何知识页）：①`raw/sources/` 下零字节 `.md` 实为 **12** 个，但 manifest 内空文件哈希（`sha256:e3b0c442…`）条目有 **13** 条——多出的一条是根目录 `到底什么是算子？大模型的底层动力单元详解.md`，磁盘上 `exists=False`、最后出现于提交 `89a4e6a`、**不在 `git status` 的删除列表里**（说明该删除已提交，与尚未提交的「设备直通」删除不同）。已给该条 manifest 补 `note` 标为**孤儿账**并说明知识已由 `AI 人工智能/AI infra/算子.md`（26,825 B）承接，只动账面不删条目（删条目需老板裁定）。②`uncovered_sources` 手工复算：**748** 条条目 `pages_*` 为空（`no_pages`），但 `pages_missing` = **0**，且 748 条中无一条能按文件名匹配到现存页面——即**真实未蒸馏**，不是命名不一致。构成：`Self learn/` **711** 条（均 2026-09-16，`note` 是 registered; pending topic distillation）+ 无 `note` 无页 **25** 条（含 7 篇 AI infra 长文，19.5–59 KB）+ 12 条 0 字节占位。属**既有欠账，非本轮回归**。③wikilink 断链手工复核仍为 **0**：检查器报的 3 个目标均为已记录的误报（`log.md` 第 302 行自述「真实断链数为 0」，第 701/1078 行是当时的修复记录；`summaries/linux-interrupt-monitoring-script.md` 那一处是一段 grep -E 命令片段）。
+- **`credibility: low` 已应用于 713/1015 条 manifest 条目**（剩 302 条无字段）。因此「credibility 分级待裁定」的提法应修正为：**已按目录批量落地，真正未决的是「要不要允许按内容形态覆盖目录判定」**。本轮源（网页汇编稿落在高可信度目录）是第三个同类数据点。
+- **本轮未建 `summaries/userspace-io-spdk-dpdk.md`（偏离 CLAUDE.md Ingest 第 2 步，已记账）**：CLAUDE.md 流程第 2 步写的是「蒸馏写入 `wiki/summaries/[source-name].md`」，而本轮只写了 concept 页。客观数据：全 vault 267 条有产出的 manifest 条目里，只有 78 条带 `summaries/` 页（约 29%），不写 summary 已是本 vault 的多数做法；但同一 session 的「Linux 定时器」就写了 `summaries/linux-timers.md`，而「PCIe AER」和本轮都没写，说明我自己的执行不一致。不补写的理由：2,625 B 来源已被单个 concept 页全覆盖，再写一页 summary 会是近乎逐句重复，反而拉高本已 1.61× 的蒸馏比。待老板裁定：summary 页是否强制（若强制，本轮与 AER 都需回补）。
+- **交叉引用扫描后补登 3 页（已回改 manifest 与本条记录）**：新页自带 `relationships: replaces → [[concepts/linux-io-stack]]`，但 io-stack 当时只在延伸阅读里列了 IO 模型与 IOMMU，没有回指。扫描后确定 4 个候选，落实 3 个：① `concepts/linux-virtio-architecture`（该页把 DPDK 写成 vhost-user 后端，与新页的「独立绕过路线」定位表面冲突，必须解释区分）；② `concepts/linux-io-models`（定位为「五种 IO 模型之外的第六条路径」）；③ `concepts/linux-io-stack`（本页描述的五层内核栈与用户态旁路是同一块硬件上的互斥选择）。未落实的 2 个：`synthesis/virtio-architecture-evolution`（纯 Virtio 演化综合，桥接已由 `concepts/linux-virtio-architecture` 承担）、`concepts/iommu-group-domain-isolation`（其「用户态驱动」是 IOMMU Container/Group 语使，与 DPDK 语义不同）。
+- **新页 `tier` 从 `supporting` 改为 `core`**（回改，有实测依据）：初写时按「新页默认 supporting」落字，此时入链 4 条；补完 io-stack 后对知识页入链为 **5**（device-passthrough×2、zero-copy×2、io-models、io-stack、virtio，按页计 5 页），触发 CLAUDE.md「入链 ≥5 → core」阈值。
