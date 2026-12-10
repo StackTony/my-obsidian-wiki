@@ -1,7 +1,7 @@
 ---
 title: Virtio架构演进：从软件模拟到硬件直通
 category: synthesis
-tags: [linux, 虚拟化, virtio, vhost, DPDK, vDPA, 性能优化]
+tags: [linux, 虚拟化, virtio, vDPA, 性能优化]
 relationships:
   - target: "[[concepts/linux-virtio-architecture]]"
     type: derived_from
@@ -12,18 +12,18 @@ relationships:
   - target: "[[concepts/linux-network-stack]]"
     type: uses
 source_dir: Linux 虚拟化/IO虚拟化
-source_files: [virtio整体介绍.md]
-summary: Virtio四种架构的演进分析——传统virtio→vhost-net→vhost-user(DPDK)→vDPA，数据面从全软件模拟逐步演进到硬件直通，性能与灵活性之间的权衡是核心矛盾。
+source_files: [virtio整体介绍.md, 设备直通/Virtio 与 VFIO.md]
+summary: Virtio四种架构的演进分析——传统virtio→vhost-net→vhost-user(DPDK)→vDPA，数据面从全软件模拟逐步演进到硬件直通。并区分了它与「全虚拟化→Virtio→VFIO→SR-IOV」这条粗粒度演进轴。
 provenance:
-  extracted: 0.50
-  inferred: 0.40
+  extracted: 0.48
+  inferred: 0.42
   ambiguous: 0.10
 base_confidence: 0.65
 lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: supporting
 created: 2026-06-01
-updated: 2026-06-11
+updated: 2026-12-08
 ---
 
 # Virtio架构演进：从软件模拟到硬件直通
@@ -49,6 +49,12 @@ Virtio的演进本质上是**数据面逐步脱离QEMU用户态**的过程——
 | vhost-net | Guest→KVM exit→内核vhost→TAP→硬件 | 2+ | QEMU数据面offload到内核 |
 | vhost-user | Guest→KVM exit→DPDK用户态→硬件 | 1+ | QEMU数据面offload到DPDK |
 | vDPA | Guest→硬件[[concepts/linux-device-passthrough|设备直通]] | 0 | 数据面完全offload到硬件 |
+
+### 两条容易混淆的「演进四步」
+
+本页这张表讲的是 **virtio 内部的数据面 offload 阶梯**（传统 → vhost-net → vhost-user → vDPA），四步都在 virtio 语义之内。另有一条更粗粒度的轴常被也称作"四步演进"：**全虚拟化 → Virtio → VFIO → SR-IOV+VFIO**。后者跨越的是"要不要 virtio 语义"这个边界，而不是 offload 到哪一层。
+
+两条轴的量化落点不同：粗粒度轴有明确的损耗区间——全虚拟化 **30%-50%**、Virtio **5%-15%**、VFIO **< 1%**；细粒度轴（vhost-net/vhost-user/vDPA）则没有公认的量化基准，只有上下文切换次数的结构性差异。^[inferred] 把两者混为一谈会导致"vDPA = 设备直通"的误读：vDPA 数据面走硬件，但仍保留 virtio 标准接口与控制面，可迁移性远好于 VFIO。详见[[concepts/linux-device-passthrough]]的损耗梯度与七维对比表。
 
 ### 与中断系统的交叉
 
@@ -88,3 +94,4 @@ vDPA并非终点——它依赖硬件支持virtio ring标准，且控制面仍�
 - [[concepts/linux-virtio-architecture]] — virtio四种架构详解
 - [[summaries/virtio-io-notification-mechanism]] — ioeventfd/irqfd通知机制
 - `raw/sources/Linux 虚拟化/IO虚拟化/virtio整体介绍.md` — 架构对比表、演进逻辑
+- `raw/sources/Linux 虚拟化/设备直通/Virtio 与 VFIO.md` — 粗粒度演进轴（全虚拟化→Virtio→VFIO→SR-IOV）的损耗区间与选型逻辑

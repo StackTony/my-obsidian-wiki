@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: core
 created: 2026-06-02
-updated: 2026-11-12
+updated: 2026-12-09
 relationships:
   - target: "[[concepts/kafka-architecture]]"
     type: uses
@@ -23,6 +23,8 @@ relationships:
   - target: "[[concepts/linux-memory-management]]"
     type: related_to
   - target: "[[concepts/copy-on-write]]"
+    type: related_to
+  - target: "[[concepts/userspace-io-spdk-dpdk]]"
     type: related_to
 ---
 
@@ -184,6 +186,8 @@ io_uring绕过系统调用执行内核操作→绕过seccomp等安全监控。Go
 
 ### DPDK代价
 失去内核网络栈功能（无TCP/IP/防火墙/QoS）、CPU核心独占、开发复杂、调试困难、安全性风险、可移植性差
+
+DPDK 在网络侧之外还是一条用户态驱动路线：存储侧的 SPDK 复用它的同一套大页/绑核/VFIO 底座，两者共用的解绑与绑定命令、以及各自的队列模型见 [[concepts/userspace-io-spdk-dpdk]]。（此段来自 `raw/sources/Linux 操作系统/Linux 内核 IO 栈/Linux IO分类汇总/Linux 用户态驱动IO（SPDK、DPDK）.md`，非本页原有 `消息队列` 来源）
 
 ## Kafka的零拷贝实现
 

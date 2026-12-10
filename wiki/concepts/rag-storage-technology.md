@@ -14,7 +14,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-13
 tier: supporting
 created: 2026-06-13
-updated: 2026-06-13
+updated: 2026-12-03
 relationships:
   - target: "[[concepts/rag-engineering]]"
     type: implements
@@ -100,10 +100,14 @@ RAG系统的存储不是"一个向量库就够了"——而是四层架构：原
 | **LanceDB** | Lance列式 | 嵌入式、零服务器、低成本 |
 | **Turso** | libSQL分布式 | 边缘部署、全球复制 |
 
-**存储优化**：
-- **RaBitQ**：32×量化压缩，精度损失<5%，存储成本大幅下降 ^[inferred]
-- **DiskANN**：磁盘索引，10B+向量不全部常驻内存
-- **多向量模式**：ColBERT每个token存一个向量，存储膨胀~30×
+**存储优化**——三条路线，判据不同（不是同一条路上的程度差别）：
+
+- **① 压得更小（量化）**：**RaBitQ** 32×量化压缩，精度损失<5%，存储成本大幅下降 ^[inferred]
+- **② 搬到更便宜的介质**：**DiskANN**磁盘索引，10B+向量不全部常驻内存
+- **③ 根本不存（按需重算）**：[[summaries/leann-low-storage-vector-index|LEANN]] 只存原文与剪枝图，embedding 检索时现算。**用算力换存储**，与①②的「用精度/延迟换存储」性质完全不同。适用边界极窄：单机、低 QPS、百万级文档时成立，服务端高并发不成立 ^[inferred]
+- **反向膨胀**：**多向量模式**ColBERT每个token存一个向量，存储膨胀~30×
+
+前两条在 [[entities/vector-database-comparison]] 有量化对比表与磁盘方案细节；③ 目前只有端侧实现，未见服务端化。
 
 ## 云vs私有部署
 
@@ -144,3 +148,4 @@ RAG系统的存储不是"一个向量库就够了"——而是四层架构：原
 ## 来源
 
 - RAG 存储技术：文件、元数据、切片、向量（raw/sources/AI 人工智能/AI Agent/RAG/传统RAG/）
+- LEANN-让你的电脑成RAG神器，97%存储节省率（`raw/sources/AI 人工智能/AI Agent/向量数据库/LEANN-让你的电脑成RAG神器，97%存储节省率.md`）— 本轮「存储优化」新增路线③「根本不存，按需重算」的唯一来源；`credibility: low`，存储数字未离线核实 ^[ambiguous]

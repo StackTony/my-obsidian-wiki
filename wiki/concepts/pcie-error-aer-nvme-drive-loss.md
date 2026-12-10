@@ -10,6 +10,8 @@ relationships:
     type: related_to
   - target: "[[skills/nvme-pcie-drop-troubleshooting]]"
     type: related_to
+  - target: "[[concepts/pcie-aer-architecture]]"
+    type: related_to
 source_dir: 物理硬件/PCIe
 source_files: [PCIE错误类型与NVMe掉盘根因诊断指南.md, NVMe掉盘真相：PCIe链路错误与AER诊断关系.md]
 summary: PCIe三级错误体系(CE/NFE/FE)对应协议栈各层容错能力；NVMe掉盘的本质是链路静默失败——链路层错误不写入SMART形成观测盲区，错误累积触发链路重训练与控制器复位，OS表现为设备消失。
@@ -22,7 +24,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-06
 tier: supporting
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-09
 ---
 
 # PCIe错误体系与NVMe掉盘机理
@@ -40,6 +42,7 @@ PCIe协议把错误分为Correctable(可纠正)、Non-Fatal(非致命)、Fatal(�
 - ASPM是双刃剑：L1 Substates省电，但对部分SSD(尤其OEM定制版)的L1退出延迟兼容性差，是NFE高发诱因——功耗管理与链路稳定性是需要显式权衡的矛盾，与 [[synthesis/hardware-layer-debugging-landscape]] 的"功耗换时延"主题同族。 ^[inferred]
 - 与 [[concepts/linux-device-passthrough]] 的关联：PCIe是设备直通的物理底座，直通设备的链路错误同样在Host侧AER捕获，Guest内工具同样看不见。 ^[inferred]
 - 在 [[concepts/linux-io-stack]] 的五层架构中，本页知识位于L3(SCSI/NVMe协议层)与L5(硬件层)之间的总线上——IO栈的"设备消失"症状最终要下钻到PCIe链路层定位。 ^[inferred]
+- **本页讲症状，机制在另一侧**：AER 的寄存器组、上报路径、`pci_error_handlers` 恢复状态机、firmware-first 与 `_OSC` 仲裁，见 [[concepts/pcie-aer-architecture]]。掉盘之所以表现为"设备消失再重枚举"，正因为 NVMe 驱动注册了 `error_detected`/`slot_reset`/`resume`，一次 AER 恢复就是一次控制器复位。 ^[inferred]
 
 ## 关键细节
 
@@ -59,14 +62,14 @@ PCIe协议把错误分为Correctable(可纠正)、Non-Fatal(非致命)、Fatal(�
 
 ### 诊断入口分层
 
-- AER寄存器：setpci读取（注意：AER状态寄存器按规范是按错误类型的位标志，来源文章按"计数器"解读的用法存疑 ^[ambiguous]）
+- AER寄存器：setpci读取（**寄存器组是「状态/掩码/级别」三件套，掩码与状态按错误类型逐位对应——这倾向于位标志语义，而非计数器** ^[inferred]。但来源未直接给出位定义，见 [[concepts/pcie-aer-architecture]]）
 - 内核日志：`dmesg | grep -i "aer\|pcie"`——最可靠的软件侧证据
 - 设备侧：`nvme error-log` / `smart-log` / `id-ctrl`(看oaes位与固件版本fr)
 - OEM私有日志页(0xFF)：需厂商专用工具，标准smartctl不可达
 
 ## 未解问题
 
-- AER状态寄存器的位标志语义与来源文章"计数器"用法之间的张力，需要PCIe规范原文或内核aer驱动源码裁定。 ^[ambiguous]
+- ~~AER状态寄存器的位标志语义与来源文章"计数器"用法之间的张力~~ — **已部分裁定（2026-12-09）**：[[concepts/pcie-aer-architecture]] 的来源独立把 AER 寄存器描述为**状态 / 掩码 / 级别**三组，掩码与状态逐类对应，位标志语义成立；但精确位域定义仍需 PCIe 规范原文或内核 `aer.c` 源码逐位核对，故本条降级保留。 ^[ambiguous]
 - 错误率与掉盘的定量关系(阈值)缺乏多来源验证；PRS公式是作者经验值。 ^[ambiguous]
 - Linux与Windows的NVMe驱动对NFE处理策略差异(Windows等待链路重训练完成、Linux 5.15+立即Controller Reset)仅博客单方陈述，未对照内核源码验证。 ^[ambiguous]
 
@@ -74,3 +77,4 @@ PCIe协议把错误分为Correctable(可纠正)、Non-Fatal(非致命)、Fatal(�
 
 - [[summaries/pcie-error-nvme-drive-loss-guide]] — 两篇来源文章的合并蒸馏
 - 排查实操：[[skills/nvme-pcie-drop-troubleshooting]]
+- 补充（2026-12-09）：`raw/sources/物理硬件/PCIe/PCIe AER详解.md` — 本轮 AER 相关修订即由此文触发：AER 寄存器三件套（状态 / 掩码 / 级别）、错误上报路径、固件先接管（firmware-first）经 `_OSC` 协商，已蒸馏为 [[concepts/pcie-aer-architecture]]

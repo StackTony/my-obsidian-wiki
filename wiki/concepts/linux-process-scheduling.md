@@ -16,8 +16,12 @@ relationships:
     type: related_to
   - target: "[[concepts/linux-tick-and-hz]]"
     type: uses
-source_dir: Linux 操作系统/Linux 进程调度
-source_files: [Linux 进程调度器.md, Linux 进程调度策略.md, Linux CFS调度器.md, Linux 完全公平调度器CFS.md]
+  - target: "[[summaries/linux-process-context-switch]]"
+    type: related_to
+  - target: "[[concepts/linux-task-types]]"
+    type: related_to
+source_dir: Linux 操作系统/Linux 进程管理
+source_files: [进程调度/Linux 进程调度器.md, 进程调度/Linux 进程调度策略.md, 进程调度/Linux CFS调度器.md, 进程调度/Linux 完全公平调度器CFS.md, "Linux 用户进程，用户线程，内核线程.md"]
 summary: Linux内核进程调度：CFS用红黑树按vruntime选下一个进程，五个调度类(stop>dl>rt>fair>idle)决定优先级层级，实时进程绝对优先于普通进程，六种调度策略覆盖不同场景。
 provenance:
   extracted: 0.74
@@ -28,7 +32,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: core
 created: 2026-06-01
-updated: 2026-11-17
+updated: 2026-12-02
 ---
 
 # Linux进程调度
@@ -37,7 +41,7 @@ Linux进程调度器决定哪个进程在何时获得CPU时间，是内核最核
 
 ### 重要说明
 
-早期来源（`Linux 进程调度器.md`、`Linux 进程调度策略.md`）约 3.5KB，内容稀疏；2026-10-21 补入两篇 CFS 源码分析后补齐了核心体系。2026-11-10 重蒸馏核对来源最新修改，补充了调度类 `next` 链表遍历机制、调度粒度内不可抢占保证、CFS 对 CPU/IO 消耗型进程的统一处理、主调度器与周期调度器双触发路径等细节。实现层细节见 [[summaries/linux-cfs-scheduler-impl]]。
+早期来源（`Linux 进程调度器.md`、`Linux 进程调度策略.md`）约 3.5KB，内容稀疏；2026-10-21 补入两篇 CFS 源码分析后补齐了核心体系。2026-11-10 重蒸馏核对来源最新修改，补充了调度类 `next` 链表遍历机制、调度粒度内不可抢占保证、CFS 对 CPU/IO 消耗型进程的统一处理、主调度器与周期调度器双触发路径等细节。实现层细节见 [[summaries/linux-cfs-scheduler-impl]]。2026-11-30 补入「调度单位」小节，明确进程/线程/内核线程在 runqueue 中一视同仁。
 
 ## 核心观点
 
@@ -201,15 +205,55 @@ Linux的优先级体系：
 | Z (Zombie) | TASK_DEAD - EXIT_ZOMBIE | 已退出但父进程未回收 | 否 |
 | S (Sleeping) | TASK_INTERRUPTIBLE | 可中断的睡眠等待 | 否 |
 
+### 调度单位：进程、线程、内核线程一视同仁
+
+调度器眼里没有"进程"和"线程"之分，只有 `task_struct`——运行队列（runqueue）里排的是 `task_struct`，CFS 红黑树节点是 `sched_entity`，与它属于进程还是线程无关。
+
+| 调度单位 | `mm` | 是否进同一 runqueue | 切换时切地址空间 |
+|----------|------|---------------------|------------------|
+| 用户进程 | 独占 | 是 | 跨进程时切 |
+| 用户线程（LWP） | 与同组共享 | 是（**各线程独立排队、独立调度**） | 同组不切 |
+| 内核线程 | `NULL` | 是 | 不切（借 `active_mm`） |
+
+三点推论：
+
+- **线程是独立的调度实体，不是"进程内的并发"**：同一个进程的两个线程可以同时跑在两个 CPU 上，也可以各自被抢占、各自有独立的 vruntime 与 CPU 亲和性。
+- **`nice`/`sched_priority` 作用在 `task_struct` 上**，因此多线程进程里"调某个线程的优先级"是合法且常见的操作。
+- **内核线程参与同一套调度类竞争**：`watchdog/N` 用 SCHED_FIFO 抢占普通任务，`kworker`、`ksoftirqd` 则在 fair 层与用户任务争 vruntime。^[inferred]
+
+任务类型的身份判据（`mm` 三个取值）见 [[concepts/linux-task-types]]。
+
 ### 上下文切换
 
-上下文切换是调度器执行"进程换人"的核心操作：
-- 保存当前进程的寄存器状态到其task_struct的内核栈
-- 从新进程的内核栈恢复寄存器状态
-- 切换地址空间（mm_struct，用户态进程）
-- 更新TLS和FPU状态
+上下文切换是调度器执行"进程换人"的核心操作，由 `context_switch()` 分两步完成：**地址空间切换**（`switch_mm_irqs_off`，只对用户任务）与**处理器状态切换**（`switch_to`，对所有调度单位）。
+
+**两层保存，位置不同，不可混为一谈**：
+
+| 层次 | 结构 | 存放位置 | 内容 | 谁负责 |
+|------|------|----------|------|--------|
+| 中断现场 | `pt_regs` | 进程**内核栈**顶部 | 全部通用寄存器 + sp/pc/pstate | 中断/异常入口，`kernel_exit` 恢复 |
+| 硬件上下文 | `cpu_context` | `task_struct.thread` | x19–x28、fp(x29)、sp、pc(lr)（callee-saved） | `cpu_switch_to`，切换时保存/恢复 |
+
+早期版本的表述"寄存器状态保存到 task_struct 的内核栈"把这两层混在一起了——`task_struct` 里存的是 `cpu_context`，内核栈上存的是 `pt_regs`。 ^[ambiguous]
+
+**切换动作的实质**：
+
+- **地址空间**：把新进程 `pgd` 的**物理地址**（`virt_to_phys(pgd)`）写进 `ttbr0_el1`，一个 `msr` 就换掉了整个用户地址空间；`ttbr1_el1` 指向的内核页表所有进程共享，**永不切换**。`pgd` 本身在 `fork` 时就已分配。
+- **处理器状态**：`cpu_switch_to` 保存 prev 的 callee-saved 寄存器 + sp + pc 到 `prev->thread.cpu_context`，恢复 next 的同组值，并把 `next->task_struct` 写进 `sp_el0`（arm64 的 `current` 靠它取）。恢复 sp 换内核栈、恢复 pc 换执行流。
+
+**地址空间切不切，只看 `mm`**（比较 `prev->active_mm` 与 `next->mm`）：
+
+1. `next->mm == NULL` → 内核线程，不切（共享内核地址空间）；
+2. 内核线程借用前一个任务的 `mm` 填入 `active_mm`，所以 `Kb→Ub` 这种"内核线程切回它借用的进程"也**不需要**切换；
+3. 同线程组共享同一 `mm` → 不切。
+
+即：**只有跨地址空间的用户任务之间切换才切地址空间，处理器状态则所有切换都要切**。`mm`/`active_mm` 的结构关系见 [[summaries/linux-task-struct-mm-struct]]。
+
+**ASID 是切换不刷 TLB 的前提**：arm64 用 nG 位区分内核/用户页表项、用 ASID（8 或 16 位）区分进程；软件 ASID 为 64 位（低 8 位硬件 ASID + 高 56 位版本号），配 `asid_generation` 批次号与 `asid_map` 位图管理。**只有 ASID 耗尽回绕（版本号递增）时才刷全系统 TLB**，其余切换靠 ASID 让不同进程的表项共存。x86 的对应物是 PCID，见 [[summaries/linux-tlb-management]]。
 
 上下文切换的开销通常在1-10微秒之间，频繁切换会显著降低系统性能。 ^[inferred]
+
+完整源码链路（`cpu_do_switch_mm` 与 `cpu_switch_to` 汇编、ASID 四条分配策略、`Uc→Ua1→Ua2→Ub→Ka→Kb→Ub` 场景验证）见 [[summaries/linux-process-context-switch]]。
 
 ### 调度域（Scheduling Domains）
 
@@ -236,7 +280,10 @@ Linux的优先级体系：
 ## 来源
 
 - [[summaries/linux-cfs-scheduler-impl]] — CFS 实现细节（vruntime 公式、cfs_rq/sched_class、调度类优先级）
+- [[summaries/linux-process-context-switch]] — 上下文切换的源码链路（`pt_regs`/`cpu_context` 两层保存、`ttbr0_el1`、ASID），2026-11-28 由此补齐「上下文切换」小节
 - [[summaries/linux-softirq-detail]] — softirq与调度器的交互（scheduler_tick触发调度）
 - [[summaries/linux-rcu-lock]] — RCU-sched基于调度上下文切换检测宽限期
-- `raw/sources/Linux 操作系统/Linux 进程调度/Linux CFS调度器.md`（原文：zhuanlan.zhihu.com/p/556295381）
-- `raw/sources/Linux 操作系统/Linux 进程调度/Linux 完全公平调度器CFS.md`（原文：zhuanlan.zhihu.com/p/500583213）
+- `raw/sources/Linux 操作系统/Linux 进程管理/进程调度/Linux CFS调度器.md`（原文：zhuanlan.zhihu.com/p/556295381）
+- `raw/sources/Linux 操作系统/Linux 进程管理/进程调度/Linux 完全公平调度器CFS.md`（原文：zhuanlan.zhihu.com/p/500583213）
+- `raw/sources/Linux 操作系统/Linux 进程管理/Linux 用户进程，用户线程，内核线程.md`（原文：blog.csdn.net/qq_45652092/article/details/152928402）— 2026-11-30 由此补齐「调度单位」小节（`mm` 判据与三类任务同队列）
+- [[concepts/linux-task-types]] — 进程/线程/内核线程的身份判据整合页

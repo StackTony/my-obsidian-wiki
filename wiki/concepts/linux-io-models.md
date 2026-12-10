@@ -15,7 +15,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-10
 tier: supporting
 created: 2026-11-10
-updated: 2026-11-11
+updated: 2026-12-09
 relationships:
   - target: "[[concepts/linux-io-stack]]"
     type: related_to
@@ -94,6 +94,8 @@ epoll执行流程：`epoll_create()`创建实例（含红黑树+就绪链表+等
 
 epoll通常与非阻塞FD配合使用，避免数据拷贝阶段阻塞。Java NIO的`Selector`在Linux下默认使用epoll——`Selector.open()`对应`epoll_create()`，`register()`对应`epoll_ctl(ADD)`，`select()`对应`epoll_wait()`。
 
+**协程是 epoll 的用户态封装，不是替代品**：用户态协程调度器同样持有一个 epoll 实例（`poller_fd`）与 `eventfd`，用 `epoll_ctl(ADD/DEL)` 保证任一时刻一个 `sockfd` 只归一个协程——它把 reactor 的回调拆成同步顺序代码，但 I/O 能力一点没增。因此「协程比 reactor 快」是误解，上限仍是 reactor。详见 [[concepts/coroutine-implementation]]。 ^[inferred]
+
 ### 缓存IO vs 直接IO
 
 #### 缓存IO（Buffered I/O，默认）
@@ -164,5 +166,7 @@ sys_read() → generic_file_read()              # 检查 f_flags & O_DIRECT
 
 - [[concepts/linux-io-stack]] — IO栈分层架构与Block层调度
 - [[concepts/zero-copy-memory-mapping]] — 零拷贝工具组（sendfile/splice/mmap/io_uring/DPDK）
+- [[concepts/userspace-io-spdk-dpdk]] — 五种模型之外的第六条路径：**不换 IO 模型，而是把设备从内核拿走**——解绑原生驱动、绑 `vfio-pci`、用户态轮询队列（DPDK 网络 / SPDK 存储）
+- [[concepts/coroutine-implementation]] — epoll 的用户态消费者：协程用同步写法封装多路复用，但不新增任何 I/O 能力
 - [[summaries/linux-page-cache]] — Page Cache机制详解
 - [[concepts/linux-memory-management]] — 内核内存管理

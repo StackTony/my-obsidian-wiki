@@ -4,7 +4,7 @@ category: concepts
 tags: [AI, LLM, 评测, 基准, Benchmark]
 aliases: [LLM Benchmarks, 大模型评测基准, 评测数据集]
 source_dir: AI 人工智能/AI Agent/评估系统
-source_files: [大语言模型LLM的评测基准数据集（BenchMarks）汇总.md]
+source_files: [大语言模型LLM的评测基准数据集（BenchMarks）汇总.md, 大模型准确度评估 Golden Set.md]
 summary: LLM评测基准按六大能力分类：知识语言理解(MMLU/ARC/GLUE)、推理(GSM8K/DROP/BBH)、多轮对话(MT-bench)、抽取生成(MS-MARCO)、内容审核(TruthfulQA/HHH)、编程(HumanEval/MBPP)
 provenance:
   extracted: 0.80
@@ -15,13 +15,15 @@ lifecycle: draft
 lifecycle_changed: 2026-06-12
 tier: supporting
 created: 2026-06-12
-updated: 2026-06-13
+updated: 2026-11-30
 relationships:
   - target: "[[concepts/evaluation-metrics]]"
     type: extends
   - target: "[[concepts/rag-engineering]]"
     type: related_to
   - target: "[[concepts/llm-observability]]"
+    type: related_to
+  - target: "[[concepts/llm-eval-gated-release]]"
     type: related_to
 ---
 
@@ -109,6 +111,21 @@ LLM评测基准(Benchmarks)按六大能力维度组织，每个维度有专门�
 - [[concepts/rag-engineering]] 的评估层使用 RAGAS 和 Natural Questions/MS-MARCO 等基准
 - [[concepts/llm-observability]] 的语义质量维度同样依赖这些基准来验证模型能力
 
+## 公开基准 vs 业务 Golden Set：不能互相替代
+
+公开基准评测的是**通用能力**，其价值在于跨模型可比、可对外沟通；但它答不了"我们的客服摘要有没有开始编造订单状态"。业务侧需要的是另一套东西：**版本化的真实分布抽样 + 可判定契约**，即 Golden Set（见 [[concepts/llm-eval-gated-release]]）。
+
+| 维度 | 公开基准（本页） | 业务 Golden Set |
+|---|---|---|
+| 目标 | 跨模型能力可比 | 本业务内的变化可检测 |
+| 样本来源 | 公开数据集 | 真实业务分布抽样（人工确认） |
+| 判定方式 | 标准答案 / 打分 | 契约（必含/禁含/格式/长度）+ 语义评分 |
+| 发布用途 | 选型参考 | CI 门禁（拦回归） |
+| 主要陷阱 | 数据污染、刷榜 | 样本过少导致分数无意义、评分器漂移 |
+
+两者的失败模式也不同：公开基准最怕**训练数据污染**导致分数虚高；Golden Set 最怕**样本不具代表性**导致门禁形同虚设。^[inferred]
+
 ## 来源
 
 - 大语言模型LLM的评测基准数据集（BenchMarks）汇总（raw/sources/AI 人工智能/AI Agent/评估系统/）
+- 大模型准确度评估 Golden Set（raw/sources/AI 人工智能/AI Agent/评估系统/）

@@ -14,6 +14,8 @@ relationships:
     type: uses
   - target: "[[summaries/linux-block-subsystem]]"
     type: related_to
+  - target: "[[concepts/pcie-aer-architecture]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 驱动管理/Linux PCI 系统
 source_files: [Linux内核PCI子系统.md, Linux PCI设备BDF号.md, Linux PCIe设备枚举.md]
 summary: PCIe 子系统四层架构（硬件适配/总线核心/驱动适配/用户交互）与 pci_dev/pci_driver/pci_bus 三结构体；BDF 三元组寻址、ACPI 根节点匹配与 pci_scan_child_bus 递归枚举、配置空间 256B→4096B、6个BAR、MSI/MSI-X、ASPM/AER/TLP 与 Root Complex 拓扑。
@@ -26,7 +28,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-11
 tier: supporting
 created: 2026-11-11
-updated: 2026-11-12
+updated: 2026-12-09
 ---
 
 # Linux PCI 子系统
@@ -131,8 +133,8 @@ PCI/PCIe 用 **BDF（Bus–Device–Function）** 唯一标识一个功能：
 
 ## 未解问题
 
-- 热插拔（PCIe hotplug + ACPI `_OSC`）与内核枚举的交互细节，本文未覆盖。
-- AER 错误恢复的三级策略（重试 / 链路重置 / 设备降级）只有结论，缺具体状态机。
+- 热插拔（PCIe hotplug + ACPI `_OSC`）与内核枚举的交互细节，本文未覆盖。`_OSC` 的**一个**用途已由 [[concepts/pcie-aer-architecture]] 补上（协商 AER 错误由固件还是 OS 接管），但热插拔侧仍未覆盖。
+- ~~AER 错误恢复的三级策略只有结论，缺具体状态机~~ — **已由 [[concepts/pcie-aer-architecture]] 补齐（2026-12-09）**：状态机是 `error_detected → mmio_enabled → slot_reset → resume` 四个 `pci_error_handlers` 回调，由 `pci_channel_state_t` 描述通道状态、`enum pci_ers_result` 承载驱动判决，NVMe 的 `nvme_err_handler` 是现成实例。
 - SR-IOV 只介绍了 `sriov_configure` 等回调，PF/VF 的 BAR 与 MSI-X 分配策略未展开。
 - 与 [[summaries/pci-bar-dma-space]] 的口径差异：BAR 大小探测细节在那边更完整，本文只给结论。 ^[inferred]
 
@@ -142,3 +144,4 @@ PCI/PCIe 用 **BDF（Bus–Device–Function）** 唯一标识一个功能：
 - `raw/sources/Linux 操作系统/Linux 驱动管理/Linux PCI 系统/Linux PCI设备BDF号.md` — BDF 三元组、配置空间寻址与 lspci/setpci 实践
 - `raw/sources/Linux 操作系统/Linux 驱动管理/Linux PCI 系统/Linux PCIe设备枚举.md` — ACPI 根节点匹配、pci_scan_child_bus 递归扫描、pci_scan_device/pci_device_add、桥与子总线建立
 - 交叉：[[summaries/pci-bar-dma-space]]（BAR 探测与枚举实践）、[[concepts/linux-driver-model]]（LDM 与总线框架）、[[summaries/linux-system-bus]]（总线标准演进）
+- 补充（2026-12-09）：`raw/sources/物理硬件/PCIe/PCIe AER详解.md` — 本轮「未解问题」中 AER 恢复状态机与 `_OSC` 两条的收敛即由此文触发，蒸馏落点见 [[concepts/pcie-aer-architecture]]

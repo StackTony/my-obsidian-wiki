@@ -3,8 +3,8 @@ title: Linux CFS调度器实现
 category: summaries
 tags: [linux, 内核, 调度器, CFS, vruntime]
 aliases: [CFS实现, 完全公平调度器, sched_class, cfs_rq]
-source_dir: Linux 操作系统/Linux 进程调度
-source_files: [Linux CFS调度器.md, Linux 完全公平调度器CFS.md]
+source_dir: Linux 操作系统/Linux 进程管理
+source_files: [进程调度/Linux CFS调度器.md, 进程调度/Linux 完全公平调度器CFS.md]
 summary: CFS实现细节：vruntime与权重换算公式、调度周期/延迟(6ms与0.75ms粒度、多核×(1+log2(ncpus)))、rq/cfs_rq/task_group/sched_entity数据结构、五个调度类优先级顺序、六种调度策略枚举与关键函数流程。
 provenance:
   extracted: 0.82
@@ -15,7 +15,7 @@ lifecycle: draft
 lifecycle_changed: 2026-10-21
 tier: supporting
 created: 2026-10-21
-updated: 2026-11-10
+updated: 2026-12-02
 ---
 
 # Linux CFS调度器实现
@@ -153,5 +153,5 @@ stop_sched_class > dl_sched_class > rt_sched_class > fair_sched_class > idle_sch
 - [[concepts/linux-process-scheduling]] — 进程调度概念页
 - [[concepts/red-black-tree]] — CFS 排序所依赖的红黑树
 - [[summaries/linux-softirq-detail]] — 时钟中断/tick 与调度器的触发关系
-- `raw/sources/Linux 操作系统/Linux 进程调度/Linux CFS调度器.md`（原文：zhuanlan.zhihu.com/p/556295381）
-- `raw/sources/Linux 操作系统/Linux 进程调度/Linux 完全公平调度器CFS.md`（原文：zhuanlan.zhihu.com/p/500583213）
+- `raw/sources/Linux 操作系统/Linux 进程管理/进程调度/Linux CFS调度器.md`（原文：zhuanlan.zhihu.com/p/556295381）
+- `raw/sources/Linux 操作系统/Linux 进程管理/进程调度/Linux 完全公平调度器CFS.md`（原文：zhuanlan.zhihu.com/p/500583213）

@@ -8,9 +8,11 @@ relationships:
     type: implements
   - target: "[[concepts/linux-driver-model]]"
     type: related_to
+  - target: "[[concepts/hrtimer]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 时钟系统
-source_files: [Linux 内核 tick 定时器.md]
-summary: 内核对硬件定时器的两分抽象：clocksource 负责"读出现在几点"、clockevent 负责"到点叫一声"；tick_device 把后者包装成每 CPU 的节拍源。
+source_files: [Linux 内核 tick 定时器（jiffies）.md, Linux 高精度定时器 hrtimer.md]
+summary: 内核对硬件定时器的两分抽象：clocksource 负责"读出现在几点"、clockevent 负责"到点叫一声"；tick_device 与 hrtimer 都是后者的消费者。
 provenance:
   extracted: 0.65
   inferred: 0.28
@@ -20,7 +22,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-17
 tier: supporting
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-08
 ---
 
 # clocksource 与 clockevent（硬件定时器抽象）
@@ -78,6 +80,12 @@ struct tick_device {
 
 clocksource 提供"时间轴"，clockevent 提供"刻度事件"，tick 子系统把刻度变成 jiffies 与调度检查点。没有 clockevent 就没有 tick；没有 clocksource 就算不出两次 tick 之间的真实间隔——两者缺一，时间就会漂或停。 ^[inferred]
 
+### 第二个消费者：hrtimer
+
+clockevent 不只服务 tick。高精度模式下，[[concepts/hrtimer]] 直接调用 `tick_program_event(expires_next, 1)` 把硬件闹钟编程到下一个 hrtimer 的精确到期时刻——最终落到同一批 `set_next_event()`/`set_mode()` 上。区别在于编程粒度：tick 按 `1/HZ` 的固定节拍反复编程，hrtimer 每次按绝对 `ktime_t` 编一次、触发后再编下一次（one-shot）。 ^[inferred]
+
+这也解释了为什么 clockevent 必须具备 `CLOCK_EVT_FEAT_ONESHOT` 才能进高精度模式：没有单次编程能力，就只能按周期走 tick。 ^[inferred]
+
 ### 怎么观测
 
 - `/sys/devices/system/clocksource/clocksource0/current_clocksource` 看当前时钟源；`available_clocksource` 看候选与 rating
@@ -93,5 +101,8 @@ clocksource 提供"时间轴"，clockevent 提供"刻度事件"，tick 子系统
 ## 来源
 
 - [[summaries/linux-tick-timer]] — 硬件基础与数据结构、rating 选型、DTS 注册链路
+- [[summaries/linux-hrtimer]] — clockevent 的第二个消费者，one-shot 编程路径
 - [[concepts/linux-tick-and-hz]] — 上层消费者
-- 原始文档：`raw/sources/Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器.md`
+- [[concepts/hrtimer]] — 高精度侧如何驱动 `set_next_event()`
+- 原始文档：`raw/sources/Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器（jiffies）.md`
+- 原始文档：`raw/sources/Linux 操作系统/Linux 时钟系统/Linux 高精度定时器 hrtimer.md`

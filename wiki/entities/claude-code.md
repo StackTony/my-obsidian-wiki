@@ -4,17 +4,17 @@ category: entities
 tags: [AI, Claude, Agent工具, 代码助手, Anthropic]
 aliases: [Claude Code, claudian]
 source_dir: AI 人工智能/AI Agent/Claude Code
-source_files: [Claude Code 工作原理深度解析：从技术架构到设计哲学.md, Claude Code 使用技巧：从入门到精通.md]
+source_files: [Claude Code 工作原理深度解析：从技术架构到设计哲学.md, Claude Code 使用技巧：从入门到精通.md, "../RAG/高级RAG/PixelRAG.md"]
 provenance:
-  extracted: 0.65
-  inferred: 0.25
+  extracted: 0.64
+  inferred: 0.26
   ambiguous: 0.10
 base_confidence: 0.80
 lifecycle: draft
 lifecycle_changed: 2026-06-16
 tier: core
 created: 2026-06-16
-updated: 2026-06-27
+updated: 2026-12-03
 summary: Claude Code是Anthropic的AI编程Agent——极简while循环架构而非复杂DAG、Bash作为核心工具、六层记忆系统、子代理上下文隔离、Hook自动化
 relationships:
   - target: "[[concepts/harness-engineering]]"
@@ -24,6 +24,8 @@ relationships:
   - target: "[[concepts/agent-framework-engineering]]"
     type: uses
   - target: "[[entities/oh-my-opencode]]"
+    type: related_to
+  - target: "[[skills/pixelrag-local-index]]"
     type: related_to
 ---
 
@@ -88,6 +90,10 @@ Skill 是 Claude Code 的可扩展能力，三层加载系统：
 3. 链接文件 — 按需发现
 
 好 Skill 的设计原则：**渐进式披露**、**写给AI看不是写给人看**、**保持简洁**。
+
+**生态案例：pixelbrowse**（来自 PixelRAG）——给 Claude Code 装「像素级眼睛」的纯本地插件：无 MCP server、无后端，只把 `pixelshot` 截图能力包成 `/screenshot <url>`。装法是先 `uv tool install pixelrag`（**必须装到全局 PATH**，装进项目 venv 插件调不到），再 `claude plugin marketplace add StarTrail-org/PixelRAG` + `claude plugin install pixelbrowse@pixelrag-plugins`。效果差异：平时读网页是抓 HTML（标签、脚本、class 一堆，还常被反爬），装了之后是截图读图，图表和布局按人眼方式看。细节见 [[skills/pixelrag-local-index]]，其背后的检索范式见 [[concepts/visual-rag-pixel-native-retrieval]]。 ^[ambiguous]
+
+这个案例说明技能系统的边界在哪：它只能**扩展 Claude 的输入形态**，不能替 Claude 判断该用什么形态——什么时候该截图、什么时候该读 HTML，仍由模型自己决定。 ^[inferred]
 
 ## 记忆系统
 
@@ -171,3 +177,4 @@ Hooks在特定事件发生时执行自定义脚本——安全确认、代码质
 - Claude Code 工作原理深度解析（raw/sources/AI 人工智能/AI Agent/Claude Code/）
 - Claude Code 使用技巧：从入门到精通（raw/sources/AI 人工智能/AI Agent/Claude Code/）
 - Claude Code 记忆系统设计（raw/sources/AI 人工智能/AI Agent/Memory记忆/）
+- PixelRAG（`raw/sources/AI 人工智能/AI Agent/RAG/高级RAG/PixelRAG.md`）— 本轮「技能系统」小节新增 `pixelbrowse` 生态案例的唯一来源；单篇 CSDN blog 拼合，`credibility: low`，插件装法与 marketplace 名未离线核实 ^[ambiguous]

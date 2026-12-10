@@ -4,7 +4,7 @@ category: entities
 tags: [AI, RAG, 评估, RAGAS, 量化评估]
 aliases: [RAGAS, Retrieval Augmented Generation Assessment]
 source_dir: AI 人工智能/AI Agent/评估系统
-source_files: [RAGAS 评估框架.md]
+source_files: [RAGAS 评估框架.md, 大模型准确度评估 Golden Set.md]
 summary: RAGAS是RAG/LLM应用的自动化量化评估框架，核心4指标：Context Precision/Recall检索层+Faithfulness/Answer Relevancy生成层，把"感觉对"变成"数据证明对"
 provenance:
   extracted: 0.75
@@ -15,7 +15,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-12
 tier: supporting
 created: 2026-06-12
-updated: 2026-06-13
+updated: 2026-11-30
 relationships:
   - target: "[[concepts/evaluation-metrics]]"
     type: implements
@@ -23,6 +23,8 @@ relationships:
     type: uses
   - target: "[[entities/langchain-framework]]"
     type: uses
+  - target: "[[concepts/llm-eval-gated-release]]"
+    type: related_to
 ---
 
 # RAGAS评估框架
@@ -91,13 +93,27 @@ print(result)  # 输出各指标分数（0~1）
 
 一句话：传统基准只看"表面像不像"，RAGAS看"事实对不对、回答好不好"。 ^[inferred]
 
+## 在评分管线中的位置：语义层工具，不是门禁本身
+
+RAGAS 提供的是**语义层的指标定义与实现**，它属于评分管线的中间层，不能直接充当发布门禁。原因有三：
+
+- 它的指标输出是 0~1 分数，属统计量——样本少时波动大，只能读趋势；
+- 它的判定依赖模型（LLM-as-judge），会随评分模型版本、提示词变化而漂移；
+- 它不区分"业务断言失败 / 调用失败 / 评测程序失败"，而 CI 红灯必须区分。
+
+更稳的组合是：**确定性规则守硬约束**（必含/禁含/格式/长度，可复现、零费用、能直接当退出码）→ **RAGAS 类语义指标覆盖开放式质量** → **人工抽样校准**。门禁形态（契约 + 阈值 + 归因）见 [[concepts/llm-eval-gated-release]]，落地步骤见 [[skills/llm-golden-set-ci-pipeline]]。^[inferred]
+
+另外，RAGAS 的自动测试集生成解决的是"没有标注数据"的冷启动问题，但它生成的是**合成分布**，不能替代对真实业务分布的人工确认抽样——两者的偏差方向不同。^[inferred]
+
 ## 与已有概念的连接
 
 - [[concepts/evaluation-metrics]] — RAGAS的四个核心指标是精确率/召回率思想在RAG领域的具体实现
 - [[concepts/rag-engineering]] — RAGAS是RAG工程全景中"评估层"的核心工具
 - [[concepts/llm-observability]] — RAGAS指标可以作为可观测性的语义质量维度
+- [[concepts/llm-eval-gated-release]] — 语义评分器在门禁管线中的定位与漂移风险
 
 ## 来源
 
 - RAGAS 评估框架（raw/sources/AI 人工智能/AI Agent/评估系统/）
+- 大模型准确度评估 Golden Set（raw/sources/AI 人工智能/AI Agent/评估系统/）— 规则评分与模型评分的分工
 - GitHub: https://github.com/vibrantlabsai/ragas

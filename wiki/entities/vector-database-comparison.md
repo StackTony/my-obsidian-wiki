@@ -16,7 +16,7 @@ source_dir: AI 人工智能/AI infra/大模型基础设施工程系列
 source_files: [【大模型基础设施工程】18：向量库与图 RAG.md]
   # 跨目录补充
   # source_dir: AI 人工智能/AI Agent/向量数据库
-  # source_files: [HNSW原理实践及阿里云灵积向量检索-博客园.md, 向量数据库是必要之恶，但不是银弹.md]
+  # source_files: [HNSW原理实践及阿里云灵积向量检索-博客园.md, 向量数据库是必要之恶，但不是银弹.md, LEANN-让你的电脑成RAG神器，97%存储节省率.md]
 summary: 向量库选型核心：HNSW是默认索引（95-99%recall毫秒级），DiskANN解决10B+内存瓶颈，RaBitQ 32x压缩近无损；Milvus/Qdrant/pgvector三强覆盖不同规模；混合检索(dense+sparse+RRF)是生产标配
 provenance:
   extracted: 0.78
@@ -27,7 +27,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: supporting
 created: 2026-06-02
-updated: 2026-06-16
+updated: 2026-12-03
 ---
 
 # 向量数据库选型对比
@@ -235,18 +235,24 @@ HNSW由Yury Malkov团队2016年提出，核心思想：**层次化图结构**模
 
 ## 成本革命
 
+**三条降存储路线，判据各不相同**：① **压得更小**（量化：fp16/int8 SQ/PQ/RaBitQ 32×）——用精度换存储；② **搬到更便宜的介质**（DiskANN/Vamana：全精度向量与图放 SSD，内存只留 PQ 码）——用延迟换存储；③ **根本不存**（LEANN：只存原文与剪枝图，embedding 检索时现算）——用**算力**换存储。前两条见上方两张对比表；第三条不在那两张表的轴上（既非内存占比、也非介质），故不强行插入表格行。^[inferred]
+
 Turbopuffer模型：对象存储+按查询计费，冷数据在S3，查询时按需加载+LRU缓存。<$1/百万向量/月。Lance、Pinecone Serverless、pgvectorscale都在演进向这个模型。 ^[inferred]
+
+**LEANN 的端侧版本**：[[summaries/leann-low-storage-vector-index|LEANN]] 把「不存向量」推到极致——6000 万切片宣称占 6 GB（传统方案 201 GB），核心是**高程度保留剪枝**（剪图时保住高度数枢纽，否则图连通性崩塌）+ **按需重算**。它的后端仍可选 HNSW（默认）或 DiskANN，也就是说它内部**也复用了路线②**，独立贡献只在路线③。适用边界很硬：单机、低 QPS、百万级文档时算力近乎免费、省下的磁盘是净收益；换到服务端高并发，每次查询都要跑 embedding 推理会立刻变成灾难。 ^[inferred] 具体数字与 arXiv `2506.08276` 未离线核实 ^[ambiguous]。
 
 ## 未解问题
 
 - ColBERT v2/PLAID late interaction能否成为2026 reranking标配？
 - UEC 1.0对向量库生态的影响？
 - 对象存储+按查询计费模型何时成为主流？
+- 「按需重算 embedding」的延迟代价是多少？LEANN 类方案只报了存储节省，没报单次查询要跑多少次 embedding 推理——这是路线③能否走出端侧的关键未知 ^[ambiguous]
 
 ## 来源
 
 - 【大模型基础设施工程】18 — 向量库与图RAG完整技术解析
 - HNSW原理实践及阿里云灵积向量检索（raw/sources/AI 人工智能/AI Agent/向量数据库/）
 - 向量数据库是必要之恶，但不是银弹（raw/sources/AI 人工智能/AI Agent/向量数据库/）
+- LEANN-让你的电脑成RAG神器，97%存储节省率（`raw/sources/AI 人工智能/AI Agent/向量数据库/LEANN-让你的电脑成RAG神器，97%存储节省率.md`）— 本轮「成本革命」小节新增路线③的唯一来源；微信公众号搬运文，`credibility: low`，97%/6GB-vs-201GB/arXiv 号均未离线核实 ^[ambiguous]
 - [[concepts/rag-engineering]] — RAG工程全景
 - [[concepts/rag-chunking-strategies]] — 分块策略

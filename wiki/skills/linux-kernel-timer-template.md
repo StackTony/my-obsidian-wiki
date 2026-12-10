@@ -6,8 +6,10 @@ aliases: [timer_list 模板, add_timer 用法, del_timer_sync]
 relationships:
   - target: "[[concepts/kernel-timer-wheel]]"
     type: uses
+  - target: "[[skills/hrtimer-usage-patterns]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 时钟系统
-source_files: [Linux 内核 tick 定时器.md]
+source_files: [Linux 内核 tick 定时器（jiffies）.md]
 summary: 写一个周期性内核定时器模块的六步骨架（初始化→注册→回调续期→注销），以及卸载竞态、软中断上下文、jiffies 回绕等六个高频坑。
 provenance:
   extracted: 0.50
@@ -18,7 +20,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-17
 tier: supporting
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-08
 ---
 
 # 内核定时器模块模板（timer_list）
@@ -103,11 +105,12 @@ static void __exit my_exit(void)
 - **延迟定时器**：`timer_setup(&t, fn, TIMER_DEFERRABLE)`，CPU 空闲时不当场唤醒，配合 NO_HZ 省电 ^[inferred]
 - **传参**：把 `timer_list` 嵌进自己的结构体，用 `from_timer()` 反推，比 `data` 裸转指针安全
 - **一次性 vs 周期**：需要固定间隔就续期；需要"事件后 N ms 再执行"就只注册一次
-- **更高精度**：hrtimer（`hrtimer_init` / `hrtimer_start`），可在硬中断上下文运行，精度到纳秒 ^[inferred]
+- **更高精度**：hrtimer（`hrtimer_init` / `hrtimer_start`），可在硬中断上下文运行，精度到纳秒 ^[inferred]——骨架与坑见 [[skills/hrtimer-usage-patterns]]
 - **观测**：`/proc/timer_list` 在启用相关配置的内核上可列出活动定时器与 hrtimer ^[ambiguous]
 
 ## 来源
 
 - [[summaries/linux-tick-timer]] — 源文的定时器示例与注册/触发/销毁说明
 - [[concepts/kernel-timer-wheel]] — 背后的时间轮与软中断执行链
-- 原始文档：`raw/sources/Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器.md`
+- [[skills/hrtimer-usage-patterns]] — 亚毫秒场景的对照骨架
+- 原始文档：`raw/sources/Linux 操作系统/Linux 时钟系统/Linux 内核 tick 定时器（jiffies）.md`

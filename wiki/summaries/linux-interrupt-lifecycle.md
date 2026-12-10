@@ -8,7 +8,7 @@ relationships:
   - target: "[[concepts/linux-interrupt-virtualization]]"
     type: related_to
 source_dir: Linux 操作系统/Linux 中断系统
-source_files: [Linux中断所有知识点.md]
+source_files: [Linux 中断流程介绍.md]
 summary: ARM GICv3中断全链路：Distributor/Redistributor/CPU interface三组件、SGI/PPI/SPI/LPI中断号段、irq_domain将hwirq映射为virq、request_irq注册与线程化中断、ARM64异常向量处理流程、workqueue五元组结构与调度。
 provenance:
   extracted: 0.75
@@ -19,7 +19,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-09
 tier: supporting
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-11-30
 ---
 
 # Linux中断全链路：GIC硬件、irq_domain映射与ARM64处理
@@ -110,11 +110,12 @@ work 调度流程（`schedule_work`）：挂入系统默认 system_wq → bound 
 
 - GICv4 的 vLPI 直接注入（`gic_update_vlpi_properties`）与 KVM 虚拟化的配合细节文中未展开，与 [[concepts/linux-interrupt-virtualization]] 的 VGIC 侧如何衔接待补。 ^[inferred]
 - workqueue 的 rescuer/mayday 机制（内存紧张时创建工作线程失败的处理）文中仅列字段未展开。
-- `handle_fasteoi_irq` 与 `handle_percpu_devid_irq` 两种流控的具体差异。
+- `handle_fasteoi_irq` 与 `handle_percpu_devid_irq` 两种流控的具体差异——**已由 [[concepts/linux-interrupt-handling-path]] 补上**：前者用于共享中断（`irq_desc->action` 链遍历后统一 EOI），后者用于每 CPU 私有中断（不经 action 链、直接取 `irq_desc->irq_data` 的 percpu devid）。 ^[inferred]
 
 ## 来源
 
-- `raw/sources/Linux 操作系统/Linux 中断系统/Linux中断所有知识点.md` — 原始文章（知乎 zhuanlan/p/528866826，blog 级可信度）
+- `raw/sources/Linux 操作系统/Linux 中断系统/Linux 中断流程介绍.md` — 原始文章（知乎 zhuanlan/p/528866826，blog 级可信度；2026-11-30 核对：文件已由 `Linux中断所有知识点.md` 改名，`source_files` 同步更正）
+- [[concepts/linux-interrupt-handling-path]] — 本页"动态处理"段的软件主线细化（向量入口 → irq_enter → generic_handle_irq → irq_exit → __do_softirq → 恢复现场）
 - [[concepts/linux-interrupt-system]] — 中断系统整体框架与三种延迟机制对比
 - [[concepts/linux-interrupt-virtualization]] — VGIC 如何虚拟化 GIC 硬件
 - [[summaries/linux-interrupt-classification]] — 中断分类框架与术语速查

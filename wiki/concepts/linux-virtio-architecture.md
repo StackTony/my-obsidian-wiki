@@ -14,19 +14,21 @@ relationships:
     type: related_to
   - target: "[[concepts/linux-network-stack]]"
     type: uses
+  - target: "[[concepts/sandbox-density-oversubscription]]"
+    type: related_to
 source_dir: Linux 虚拟化/IO虚拟化
-source_files: [virtio整体介绍.md, "virtio-blk和virtio-scsi的理解.md", virtio相关博客.md]
-summary: Virtio是Linux半虚拟化IO框架，通过前后端分离+共享内存+eventfd通知实现高效IO。四种架构演进：传统virtio→vhost-net→vhost-user(DPDK)→vDPA，数据面逐步脱离QEMU。
+source_files: [virtio整体介绍.md, "virtio-blk和virtio-scsi的理解.md", virtio相关博客.md, 设备直通/Virtio 与 VFIO.md]
+summary: Virtio是Linux半虚拟化IO框架，通过前后端分离+共享内存+eventfd通知实现高效IO，损耗5%-15%（全虚拟化30%-50%、VFIO<1%）。四种架构演进：传统virtio→vhost-net→vhost-user(DPDK)→vDPA。
 provenance:
-  extracted: 0.70
+  extracted: 0.68
   inferred: 0.25
-  ambiguous: 0.05
+  ambiguous: 0.07
 base_confidence: 0.775
 lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: supporting
 created: 2026-06-01
-updated: 2026-06-11
+updated: 2026-12-09
 ---
 
 # Linux Virtio架构
@@ -49,6 +51,18 @@ Virtio设备驱动分前端（Guest内核驱动）和后端（Host上的QEMU/内
 - Used Ring：后端向前端返回结果（后端写、前端读）
 
 前端是请求的生产者和响应的消费者，后端是请求的消费者和响应的生产者^[inferred]。
+
+Ring 的设计把单次 I/O 压到 **2 次内存操作**（Guest 写请求、Host 写结果），这是 virtio 相对全虚拟化的核心收益来源——不再为每次 I/O 模拟寄存器读写与设备状态机。
+
+### 相对全虚拟化的损耗区间
+
+| 路径 | 性能损耗 | 约束 |
+|------|---------|------|
+| 全虚拟化（QEMU 纯软件模拟） | 30%-50% | 无硬件依赖，但三层转发 |
+| **Virtio 半虚拟化** | **5%-15%** | Guest 需内置前端驱动；Host 后端仍中转 |
+| VFIO 设备直通 | < 1% | 设备独占；需 IOMMU |
+
+Virtio 的两条固有局限：**Guest 侵入性**——需安装前端驱动（Linux 2.6+、Windows Server 2012+ 已内置，故实际影响有限）；**Host 中转开销**——请求仍经后端转发，微秒级响应场景不满足，这是 vhost/vDPA 演进的动因。损耗数字的基准条件原文未给，宜作量级参考。^[ambiguous] 详见[[concepts/linux-device-passthrough]]。
 
 ### virtio-blk vs virtio-scsi
 
@@ -103,6 +117,7 @@ DPDK社区基于vhost协议设计了vhost-user协议：
 - DPDK优化技术：CPU亲和性、巨页、轮询模式驱动(PMD)
 - OVS-DPDK支持vhost-user端口
 - Guest内部也可用DPDK virtio PMD作为前端（100% CPU占用轮询取包）
+- 这里的 DPDK 是**后端加速器**角色：负责把数据面从 QEMU 用户态接管过来；而 DPDK 作为「用户态绕过内核」的独立路线（大页 / 绑核 / VFIO 解绑绑定、与 SPDK 的分工）见 [[concepts/userspace-io-spdk-dpdk]]。
 
 ### vDPA（硬件加速数据面）
 
@@ -112,6 +127,22 @@ vDPA(vhost Data Path Acceleration)让virtio数据平面不需主机干预：
 - 网卡可直接将中断发送到虚拟机中，无需主机介入
 - 硬件必须至少支持virtio ring标准
 - 保留virtio标准接口，云服务提供商无需改变前端驱动
+
+### 另一个方向的成员：virtio-pmem（2026-12 补充）
+
+本页前文讨论的 virtio-blk/scsi/net 都在优化**IO 吞吐**——让数据传输更快。virtio-pmem 优化的是另一个维度：**内存去重**。
+
+机制：宿主把一段内存以持久内存设备的形式暴露给 guest，配合 DAX（Direct Access）让 guest 按字节直接访问，**不经过 guest 页缓存**。效果是同宿主的 N 个 VM 映射共享同一份宿主页缓存，而不是各存一份。
+
+| 维度 | virtio-blk/scsi/net | virtio-pmem |
+|------|---------------------|-------------|
+| 优化目标 | IO 吞吐与延迟 | 内存占用（跨 VM 去重） |
+| 数据路径 | vring 描述符 + 通知 | DAX 直接映射，无 vring 队列 |
+| 典型收益 | 带宽/IOPS | 峰值内存下降 |
+
+生产数据：DeepSeek 在 Agent 沙盒集群上用 virtio-pmem + DAX 让全机 MicroVM 共享一份页缓存，**峰值宿主内存下降 40.2%**。详见 [[concepts/sandbox-density-oversubscription]]。
+
+一个结构性观察：virtio 家族的价值不止"半虚拟化快"，而在于**它是一组可扩展的抽象**——同一个"guest 知道自己在虚拟环境里"的前提，既能用来加速 IO，也能用来共享内存、暴露持久内存。 ^[inferred]
 
 ## 未解问题
 
@@ -131,3 +162,5 @@ vDPA(vhost Data Path Acceleration)让virtio数据平面不需主机干预：
 - `raw/sources/Linux 虚拟化/IO虚拟化/virtio整体介绍.md` — 四种架构演进、整体流程
 - `raw/sources/Linux 虚拟化/IO虚拟化/virtio-blk和virtio-scsi的理解.md` — blk/scsi对比
 - `raw/sources/Linux 虚拟化/IO虚拟化/virtio相关博客.md` — 参考博客链接
+- `raw/sources/Linux 虚拟化/设备直通/Virtio 与 VFIO.md` — 相对全虚拟化的损耗区间（30%-50% / 5%-15% / <1%）、Virtio 两条固有局限（Guest 侵入性、Host 中转开销）
+- `raw/sources/AI 人工智能/AI Agent/Deepseek/DeepSeek 弹性计算 (DSec)：面向大规模 Agent 训练的沙盒基础设施.md` — virtio-pmem + DAX 的内存去重用法（2026-12-01 补充）

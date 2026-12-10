@@ -3,9 +3,9 @@ title: 分类评估指标
 category: concepts
 tags: [AI, 评估, 混淆矩阵, 准确率, 精确率, 召回率, F1]
 aliases: [混淆矩阵, accuracy precision recall, 准确率精确率召回率]
-summary: 分类评估指标的核心：混淆矩阵导出准确率/精确率/召回率/F1——类别不平衡时准确率失效，精确率防错报、召回率防漏报、F1兼顾两者
+summary: 分类评估指标的核心：混淆矩阵导出准确率/精确率/召回率/F1——类别不平衡时准确率失效，精确率防错报、召回率防漏报、F1兼顾两者；LLM 输出另需按契约而非分数判定
 source_dir: AI 人工智能/AI Agent/评估系统
-source_files: [如何理解准确率、精确率和召回率.md, RAG评测完整指南：指标、测试和最佳实践.md, RAG效果差？7个指标让你的准确率大幅提升.md]
+source_files: [如何理解准确率、精确率和召回率.md, RAG评测完整指南：指标、测试和最佳实践.md, RAG效果差？7个指标让你的准确率大幅提升.md, 大模型准确度评估 Golden Set.md]
 provenance:
   extracted: 0.85
   inferred: 0.12
@@ -15,11 +15,13 @@ lifecycle: draft
 lifecycle_changed: 2026-06-11
 tier: supporting
 created: 2026-06-11
-updated: 2026-06-13
+updated: 2026-11-30
 relationships:
   - target: "[[concepts/rag-engineering]]"
     type: related_to
   - target: "[[concepts/llm-observability]]"
+    type: related_to
+  - target: "[[concepts/llm-eval-gated-release]]"
     type: related_to
 ---
 
@@ -94,8 +96,17 @@ RAG检索层的7个核心排序指标（来自"RAG效果差？7个指标让你�
 - **鲁棒性测试**：对抗性输入、噪声数据、边界case
 - **对话级评估**：多轮对话的一致性和上下文连贯性
 
+## 指标的天花板：为什么 LLM 评测还要契约
+
+上述指标都预设了**单一正确标签**。大模型任务常常没有唯一答案——同一问题有多个合理表达，供应商、模型版本、提示词、上下文长度与采样参数的变化都会改变输出。此时把输出压成一个"准确率"数字，会同时丢失两件事：**哪条业务约束被破坏**、**哪个类别的样本变差了**。
+
+因此 LLM 生产评测补上另一层：把"好结果"写成可判定的契约（必含 / 禁含 / 格式 / 长度），用版本化 Golden Set 做回归检测。指标仍然有用——用于**类别级**统计与混淆分析（指标是"哪类在退化"的度量，契约是"是否退化"的判据）——但单一总分不再作为发布依据。详见 [[concepts/llm-eval-gated-release]]。^[inferred]
+
+同样地，语义评分器（如 [[entities/ragas-framework]] 的指标）输出的是 0~1 分数，仍属统计量：样本很少时波动极大，只能读趋势，不能读绝对准确率 ^[inferred]。
+
 ## 来源
 
 - 如何理解准确率、精确率和召回率（raw/sources/AI 人工智能/AI Agent/评估系统/）
+- 大模型准确度评估 Golden Set（raw/sources/AI 人工智能/AI Agent/评估系统/）
 - RAG评测完整指南：指标、测试和最佳实践（raw/sources/AI 人工智能/AI Agent/评估系统/）
 - RAG效果差？7个指标让你的准确率大幅提升（raw/sources/AI 人工智能/AI Agent/评估系统/）

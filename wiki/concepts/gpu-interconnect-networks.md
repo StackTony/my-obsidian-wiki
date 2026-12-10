@@ -15,18 +15,18 @@ relationships:
   - target: "[[concepts/linux-network-stack]]"
     type: related_to
 source_dir: AI 人工智能/AI infra/大模型基础设施工程系列
-source_files: [【大模型基础设施工程】04：互联与网络——NVLink、InfiniBand、RoCE 与国产替代.md]
+source_files: [【大模型基础设施工程】04：互联与网络——NVLink、InfiniBand、RoCE 与国产替代.md, "../../AI Agent/Deepseek/MoE（混合专家）架构深度解析：原理、困境、优化与未来.md"]
 summary: GPU互联两层架构：Scale-up(NVLink/NVSwitch/NVL72机柜级全连接)+Scale-out(IB/RoCEv2跨机万卡集群)；NVLink5达1.8TB/s，IB NDR 400Gb/s；GPUDirect RDMA使跨机AllReduce带宽增30-50%
 provenance:
-  extracted: 0.80
+  extracted: 0.77
   inferred: 0.17
-  ambiguous: 0.03
+  ambiguous: 0.06
 base_confidence: 0.75
 lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: supporting
 created: 2026-06-02
-updated: 2026-06-02
+updated: 2026-12-02
 ---
 
 # GPU互联网络架构
@@ -66,6 +66,23 @@ MI300X：7条IF链路，每条128 GB/s双向，总~896 GB/s。8-GPU全网格拓�
 ### 华为HCCS
 
 昇腾910B：7条HCCS链路，每条~56 GB/s，总~392 GB/s（单向）。910C带宽翻倍。跨节点用HCCN RDMA NIC+HCCL库（对标NCCL）。
+
+另一篇来源给出的口径是「HCCS **400 GB/s**」，与上表的 ~392 GB/s 是同一数量的四舍五入，不是矛盾——两处可视为一致。 ^[inferred]
+
+### 昇腾 vs H100：短板在带宽，战术在以系统补单点
+
+| 维度 | H100 | 昇腾 | 差距 |
+|------|------|------|------|
+| 单卡显存带宽 | 3.35 TB/s | 1.6 TB/s | 约 **52%** |
+| 片间互联 | NVLink 4.0 **900 GB/s** | HCCS **400 GB/s** | **2.25×** |
+| 集群层面 | NVL72（72 卡） | Atlas 950 超节点（最多 **8192 卡**无阻塞全互联） | 以规模换单点 |
+| 软件栈 | NCCL/CUDA | CANN（融合算子降低 **73%** 内存访问量） | 以软件补硬件 |
+
+> 数字出自单篇低可信度个人专栏，与官方规格书未核对，作量级参考。 ^[ambiguous]
+
+这张表的工程含义比数字本身更重要：**单卡带宽落后时，唯一的补偿路径是扩大互联域**——把「每条链路不够快」换成「参与计算的卡更多、通信拓扑无阻塞」。这也解释了 CloudMatrix 384 与 Atlas 950 为什么都在堆光互连规模，而不是硬拼单卡带宽。 ^[inferred]
+
+代价同样清楚：互联域越大，**故障域越大**，fail-slow（慢链路、误码、半死交换）的传播半径随卡数线性甚至超线性扩大——这正是上文「fail-slow 比 fail-stop 更危险」在超节点尺度上的翻版。 ^[inferred]
 
 ### CloudMatrix 384
 
@@ -165,5 +182,6 @@ MFU从28%→46%，训练时间从90天→55天。
 ## 来源
 
 - 【大模型基础设施工程】04 — NVLink/IB/RoCE/国产替代完整技术解析
+- `raw/sources/AI 人工智能/AI Agent/Deepseek/MoE（混合专家）架构深度解析：原理、困境、优化与未来.md`（**跨目录来源，`source_files` 中以 `../../` 相对路径登记**；低可信度个人专栏）— 「昇腾 vs H100」一节的带宽/互联数字
 - [[concepts/gpu-computing-architecture]] — HBM带宽+decode瓶颈
 - [[concepts/llm-parallelism-strategies]] — 并行策略与互联约束映射

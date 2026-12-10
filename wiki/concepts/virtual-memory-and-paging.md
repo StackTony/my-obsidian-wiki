@@ -26,7 +26,7 @@ lifecycle: draft
 lifecycle_changed: 2026-10-21
 tier: supporting
 created: 2026-10-21
-updated: 2026-11-13
+updated: 2026-11-28
 ---
 
 # 虚拟内存与分页
@@ -89,7 +89,7 @@ TLB 缓存的失败分两类：页在内存但 TLB 未命中（**软失效**）�
 | 刷新整个 TLB | 内核映射也被清空，切换后立即 cold TLB |
 | 只刷 local 表项、保留 global（内核）表项 | 需硬件在页表描述符中支持 global/local 标记 |
 
-**PCID / ASID**：把 TLB 表项从 (VA → PA) 扩展为 (VA + 进程上下文 ID → PA)。设置 `CR4.PCID = 1` 后**加载 CR3 不再刷新 TLB**，进程切换成本大幅下降；PCID 位数有限（最多 4096 个 ID）。ARM 对应机制为 **ASID**。代价是全局生效的映射变更必须靠 **IPI 触发 TLB shootdown**。Linux 在 **4.14 部分支持、4.15 全面启用 PCID**。
+**PCID / ASID**：把 TLB 表项从 (VA → PA) 扩展为 (VA + 进程上下文 ID → PA)。设置 `CR4.PCID = 1` 后**加载 CR3 不再刷新 TLB**，进程切换成本大幅下降；PCID 位数有限（最多 4096 个 ID）。ARM 对应机制为 **ASID**——8 或 16 位，配合 64 位软件 ASID（低 8 位号 + 高 56 位版本号）与 `asid_generation` 批次号，**只有 ASID 耗尽回绕时才刷全系统 TLB**。代价是全局生效的映射变更必须靠 **IPI 触发 TLB shootdown**。Linux 在 **4.14 部分支持、4.15 全面启用 PCID**。细节见 [[summaries/linux-tlb-management]] 与 [[summaries/linux-process-context-switch]]。
 
 **软件 TLB 管理**：RISC 机器（SPARC、MIPS、HP PA）几乎所有页面管理由软件完成——TLB miss 时不由MMU查页表，而是生成TLB失效交给OS处理，须用少量指令完成。CISC（x86）则由硬件管理TLB，仅在page fault时陷入OS。 ^[inferred]
 

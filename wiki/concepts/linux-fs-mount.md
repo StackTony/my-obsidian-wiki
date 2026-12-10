@@ -10,19 +10,21 @@ relationships:
     type: related_to
   - target: "[[concepts/linux-namespace-cgroups]]"
     type: related_to
+  - target: "[[concepts/overlayfs-internals]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 文件系统
-source_files: [Linux 文件系统mount过程.md, Linux VFS 虚拟文件系统.md]
-summary: VFS挂载三大数据结构(mount/mountpoint/vfsmount)+mount系统调用五分支流程+do_new_mount两步挂载(内核挂载vfs_kern_mount+关联挂载点do_add_mount)。
+source_files: [Linux 文件系统mount过程.md, Linux VFS 虚拟文件系统.md, Linux overlayfs 可叠加文件系统.md]
+summary: VFS挂载三大数据结构(mount/mountpoint/vfsmount)+mount系统调用五分支流程+do_new_mount两步挂载(内核挂载vfs_kern_mount+关联挂载点do_add_mount)；无设备文件系统(overlayfs)走mount_nodev，全部配置在4KB的-o参数里。
 provenance:
-  extracted: 0.85
-  inferred: 0.12
+  extracted: 0.82
+  inferred: 0.15
   ambiguous: 0.03
 base_confidence: 0.675
 lifecycle: draft
 lifecycle_changed: 2026-09-15
 tier: supporting
 created: 2026-09-15
-updated: 2026-11-11
+updated: 2026-12-01
 ---
 
 # Linux文件系统与Mount机制
@@ -104,9 +106,31 @@ sys_mount() → do_mount()
 
 当内核打开文件搜索路径到达挂载点时（dentry带DCACHE_MOUNTED标记），调用 `lookup_mnt(path)` 在mount全局散列表中查找第一个关联该挂载点dentry的mount实例，搜索路径随后进入mount实例关联的文件系统根目录项。这就是"后挂载遮蔽先挂载"的实现机制。
 
+### 无设备挂载：overlayfs 走的是另一条路
+
+上面那条 `mount_bdev() → sget()` 是**磁盘文件系统**的通用路径，前提是有块设备（`FS_REQUIRES_DEV`）。overlayfs 没有：它不划分磁盘，只把若干**已有目录**叠成一个视图，因此 `mount -t overlay` 的设备名位置写什么都是占位串：
+
+```
+mount -t overlay overlay -o lowerdir=l1:l2:l3,upperdir=u,workdir=w merged
+```
+
+于是它走 `mount_nodev` 一族（无设备挂载），lowerdir/upperdir/workdir 全部作为 `data` 字符串在 `parse_options` 里解析——这类文件系统的"全部配置都在挂载参数里"，没有磁盘超级块可读。 ^[inferred]
+
+| 选项 | 含义 | 约束 |
+|------|------|------|
+| `lowerdir=` | 只读层，`:` 分隔 | 左高右低；最多 500 层 |
+| `upperdir=` | 可写层 | 所在 fs 必须可写且非 nfs/cifs/vfat/fuse 等 |
+| `workdir=` | 内核中转目录 | 给了 upperdir 就必须给；不能是 upperdir 的父/子目录 |
+| `redirect_dir=on\|off` | 允许 rename merged/lower 目录 | 默认由编译选项决定，一般关 |
+| `index=on\|off` | 修复硬链接 copyup 断链 | 默认由编译选项决定，一般关 |
+
+**`-o` 参数只有一个内存页（4KB）**：`data` 是拷进内核的一个页，路径串超长会溢出、挂载直接失败。这是"层数很多"在真实环境里的第一道墙，比内核的 500 层上限更早撞上。 ^[inferred]（同一参数限制对所有 data 驱动的文件系统都成立，不只 overlayfs。）
+
+只读挂载的唯一做法：不给 `upperdir` 与 `workdir`，且 `lowerdir` ≥ 2 层。overlayfs 的完整挂载规则与底层文件系统准入条件见 [[concepts/overlayfs-internals]]。
+
 ## 关键细节
 
-- mount()的flags宏在 include/uapi/linux/fs.h（MS_RDONLY、MS_NOATIME等），VFS层解析；data是各文件系统私有挂载选项
+- mount()的flags宏在 include/uapi/linux/fs.h（MS_RDONLY、MS_NOATIME等），VFS层解析；data是各文件系统私有挂载选项——**overlayfs 把全部配置都塞在这一个参数里**，这也解释了它为什么受 4KB 限制
 - 可用 `strace mount ...` 查看最终系统调用：`mount("/dev/loop0", "/mnt/foobar", "xfs", MS_MGC_VAL|MS_NODEV, "noquota") = 0`
 - `struct file_system_type`（如 `ext4_fs_type`）定义 `.mount` 和 `.kill_sb` 回调 + `FS_REQUIRES_DEV` 标志；磁盘文件系统普遍复用 `mount_bdev()`
 - ext4_fill_super 五大工作：读磁盘超级块→填充关联VFS超级块→读块组描述符→读磁盘根inode建VFS根inode→创建根dentry
@@ -121,3 +145,4 @@ sys_mount() → do_mount()
 
 - [[summaries/linux-fs-mount-process]] — 原文：Linux 文件系统mount过程（知乎 zhuanlan.zhihu.com/p/606596107）
 - `raw/sources/Linux 操作系统/Linux 文件系统/Linux VFS 虚拟文件系统.md` — VFS 四大数据结构清单（super_block / mount / inode / dentry），本次仅取目录框架，细节待补
+- `raw/sources/Linux 操作系统/Linux 文件系统/Linux overlayfs 可叠加文件系统.md` — 无设备挂载、`-o` 选项与 4KB 限制（2026-12-01 补充）
