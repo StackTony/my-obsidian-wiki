@@ -20,7 +20,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: supporting
 created: 2026-06-02
-updated: 2026-11-06
+updated: 2026-12-10
 ---
 
 # Linux IO性能排查与压测实操手册
@@ -90,6 +90,8 @@ blktrace 记录IO请求在各层的流转时间，区分IO Scheduler慢还是硬
 |----|------|------|
 | block层 | block_dump | `echo 1 > /proc/sys/vm/block_dump`（开启）/ `echo 0`（关闭） |
 | SCSI中层 | SCSI_LOG_MLQUEUE | `scsi_logging_level -s --mlqueue=5`（开启）/ `--mlqueue=0`（关闭） |
+
+打开 SCSI 日志后会看到大量 hostbyte / driverbyte / Sense Key 元组，**怎么读**见 [[skills/scsi-error-code-diagnosis]]（四级排查阶梯）；读到错误码之后内核会怎么处置、什么时候进 EH 逐级复位，见 [[concepts/scsi-error-handling]]。
 
 ### 6. IO阻塞确认（hctx tags busy值）
 

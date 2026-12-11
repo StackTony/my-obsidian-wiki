@@ -1,13 +1,15 @@
 ---
 title: Wiki Index
-updated: 2026-12-08
+updated: 2026-12-10
 ---
 
 # Wiki Index
 
-*自动维护。上次更新：2026-12-02 INGEST（Linux 进程管理）：新建 summaries/coroutine-principles + concepts/coroutine-implementation（协程三原语、switch 三实现、底层仍是 epoll 的 reactor 上限）；同时完成来源目录改名 `Linux 进程调度`→`Linux 进程管理` 的 manifest 键迁移（8 条，SHA-256 全等、无需重蒸馏）与 9 个既有页面的 source_dir/source_files 路径修正。*
+*自动维护。上次更新：2026-12-10 INGEST（Linux Numa架构 + 物理硬件/内存）：新建 summaries/linux-numa-architecture + summaries/memory-physical-structure + summaries/interleaving-four-levels + concepts/dram-physical-hierarchy + concepts/memory-interleaving（位宽账本、四级交织、节点开关相反）；同日 RENAME：摘要页由 `summaries/dram-physical-hierarchy`→`summaries/memory-physical-structure`、`summaries/memory-interleaving`→`summaries/interleaving-four-levels`，消除与同名 concepts 页的 basename 冲突；同步更新 linux-memory-management（补「物理内存的层级」）、cpu-cache-coherence（补 64B 行之后的那一层）、memory-spd-xmp-ecc（补 SPD 住在哪一层）、memory-spd-xmp、linux-vm-debugging（numastat 三例）、synthesis/hardware-layer-debugging-landscape（五条规律→六条，新增「并联而非加宽」）。*
 
-*同日上一轮 INGEST（OverlayFS 可叠加文件系统）：新建 summaries/linux-overlayfs-stacked-fs + concepts/overlayfs-internals，为 Linux 文件系统域补上「机制层」；同步更新 overlayfs-container-images（补 Overlay/Overlay2 驱动差异与 128≠500 三层归位，并修正「删除目录建 opaque」的事实错误）、copy-on-write（文件级 COW 6 类触发与 reflink）、linux-fs-mount（无设备挂载 mount_nodev 与 4KB 上限）、composable-environment-layers（环境层 ≠ lowerdir，三级层数约束）。*
+*同日上一轮 INGEST（Linux 进程管理）：新建 summaries/coroutine-principles + concepts/coroutine-implementation（协程三原语、switch 三实现、底层仍是 epoll 的 reactor 上限）；同时完成来源目录改名 `Linux 进程调度`→`Linux 进程管理` 的 manifest 键迁移（8 条，SHA-256 全等、无需重蒸馏）与 9 个既有页面的 source_dir/source_files 路径修正。*
+
+*同日更早一轮 INGEST（OverlayFS 可叠加文件系统）：新建 summaries/linux-overlayfs-stacked-fs + concepts/overlayfs-internals，为 Linux 文件系统域补上「机制层」；同步更新 overlayfs-container-images（补 Overlay/Overlay2 驱动差异与 128≠500 三层归位，并修正「删除目录建 opaque」的事实错误）、copy-on-write（文件级 COW 6 类触发与 reflink）、linux-fs-mount（无设备挂载 mount_nodev 与 4KB 上限）、composable-environment-layers（环境层 ≠ lowerdir，三级层数约束）。*
 
 *同日更早一轮 INGEST（Agent 训练的沙盒基础设施）：新建 summaries/dsec-sandbox-infrastructure + concepts/agent-training-sandbox-infrastructure + concepts/composable-environment-layers + concepts/sandbox-density-oversubscription + entities/dsec，把「Agent 训练的沙盒基础设施」这一层接入 AI 域；同步更新 llm-infra-landscape/llm-training-pipeline/rlhf-alignment-pipeline/agent-architecture-landscape/agent-security/linux-virtio-architecture/synthesis llm-infra-evolution/overlayfs-container-images/container-vs-microvm/dsh-plugin-ecosystem。*
 
@@ -52,7 +54,7 @@ updated: 2026-12-08
 - [linux-smmu-io-bypass](summaries/linux-smmu-io-bypass.md) — SMMU的STE级旁路：硬件照常开启，仅该SID的DMA直通PA(不经S1/S2、不查IOTLB、不查权限)；与BIOS关闭SMMU的区别、三模式对比、iommu.passthrough/smmu.bypassdev/disable_bypass — `linux` `smmu` `iommu` `arm` `dma`
 - [linux-smmu-hw-sw-interaction](summaries/linux-smmu-hw-sw-interaction.md) — SMMU软硬件交互三通道与四阶段：MMIO寄存器/STE-CD-页表/CMDQ-EVENTQ-PRIQ三环；初始化→绑定建映射→DMA翻译→异常上报与刷新；SID定位STE、SSID/PASID定位CD — `linux` `SMMU` `IOMMU` `ARM` `命令队列`
 - [linux-pci-subsystem](summaries/linux-pci-subsystem.md) — PCIe子系统四层架构与pci_dev/pci_driver/pci_bus三结构体；BDF三元组寻址、ACPI根节点→pci_scan_child_bus递归枚举、配置空间256B→4096B、6个BAR、MSI 32 vs MSI-X 2048、ASPM/CLKREQ/DBI/AER/TLP与Root Complex拓扑 — `linux` `pcie` `内核` `驱动` `总线`
-- [linux-scsi-subsystem](summaries/linux-scsi-subsystem.md) — SCSI三层架构(较高层/中间层/较低层)与Initiator-Target-LUN模型；CDB 6/10/16字节命令族及READ_10(0x28)/WRITE_10(0x2A)/SYNCHRONIZE_CACHE(0x35)等操作码 — `linux` `scsi` `内核` `存储` `驱动`
+- [linux-scsi-subsystem](summaries/linux-scsi-subsystem.md) — SCSI三层架构(较高层/中间层/较低层)与Initiator-Target-LUN模型；CDB 6/10/16字节命令族及READ_10(0x28)/WRITE_10(0x2A)/SYNCHRONIZE_CACHE(0x35)等操作码；Sense Data四级解读与EH逐级恢复 — `linux` `scsi` `内核` `存储` `驱动`
 - [linux-block-subsystem](summaries/linux-block-subsystem.md) — 块设备子系统：扇区/块/bio/request/调度器五概念、blk-mq软队列(每CPU)+硬队列双层模型、gendisk/blk_mq_ops.queue_rq/bio_vec结构体链与submit_bio到blk_mq_end_request骨架 — `linux` `block` `内核` `blk-mq` `存储`
 - [linux-network-device-subsystem](summaries/linux-network-device-subsystem.md) — 网卡驱动视角的网络子系统：net_device/net_device_ops/napi_struct设备抽象层、sk_buff与sk_buff_head内存布局、NAPI API组、MAC-PHY分层与DTS解析 — `linux` `网络` `网卡驱动` `NAPI` `sk_buff`
 - [linux-dma-iommu-subsystem](summaries/linux-dma-iommu-subsystem.md) — SoC驱动视角的DMA/IOMMU：三类DMA内存+三类传输方向+四步工作流；IOMMU五大功能与裸DMA四缺陷；dma_alloc_coherent/iommu_map/iommu_attach_device API与RK3588实验 — `linux` `dma` `iommu` `驱动` `SoC`
@@ -68,6 +70,7 @@ updated: 2026-12-08
 - [linux-timers](summaries/linux-timers.md) — 单篇长文的跨层蒸馏：2.6.16 分水岭与 hrtimer 仍靠 tick_sched_timer 模拟节拍、clocksource/clockevent 两抽象、用户态 sleep→alarm→__setitimer→hrtimer 全链与 SIGALRM 互斥、itimer 三种时间域与已知丢信号 BUG、POSIX timer 的 SIGEV_THREAD 由 glibc 辅助线程伪造、应用层小根堆与多级时间轮的级联尖峰 — `linux` `内核` `定时器` `posix` `时间轮`
 - [linux-process-context-switch](summaries/linux-process-context-switch.md) — arm64/linux-5.0 源码拆解进程切换：pt_regs（内核栈）与 cpu_context（task_struct）两层保存、switch_mm_irqs_off 写 ttbr0_el1、cpu_switch_to 换内核栈与执行流、三条 mm 切换规则、ASID 四条分配策略与版本号回绕回收 — `linux` `内核` `进程` `上下文切换` `ARM64`
 - [linux-process-thread-kernel-thread](summaries/linux-process-thread-kernel-thread.md) — 进程/线程/内核线程是同一个 task_struct 的三种资源共享取值：mm==NULL 判内核线程、clone 四个共享标志定义线程、kthreadd 派生与 futex 用户态同步兜底 — `linux` `内核` `进程` `线程` `调度`
+- [linux-numa-architecture](summaries/linux-numa-architecture.md) — NUMA 术语层级：Socket/Core/Thread 三级硬件包含，Node 在其上再叠一层分组且各有独立总线与内存；OneNumaPerSocket 决定节点交织，虚拟化下 vCPU 必须与 pCPU 同 Node — `硬件` `内存` `NUMA` `Linux` `性能`
 - [coroutine-principles](summaries/coroutine-principles.md) — 手写协程调度器教程蒸馏：create/yield/resume 三原语、switch 三实现（setjmp/ucontext/汇编 __switch）与 X86-64 寄存器偏移布局、struct coroutine + nty_schedule 字段、结论「底层仍是 epoll，性能只能趋近 reactor」 — `协程` `用户态` `上下文切换` `epoll` `并发`
 
 ## Entities (Linux)
@@ -91,7 +94,7 @@ updated: 2026-12-08
 - [kernel-timer-wheel](concepts/kernel-timer-wheel.md) — timer_list 时间轮：per-CPU 五级分槽按 expires-jiffies 入链、TIMER_SOFTIRQ 中 __run_timers→expire_timers 执行、del_timer_sync 的进程上下文与不可持锁约束、五级位宽 8/6/6/6/6 与 2^32 tick≈497 天跨度、级联成本尖峰、4.15 后 8 级 timer_base 演进 — `linux` `内核` `定时器` `softirq` `时间轮`
 - [posix-timers-and-itimer](concepts/posix-timers-and-itimer.md) — 用户态定时器四代 API：alarm 只是 setitimer(ITIMER_REAL) 的薄壳、sleep 是 alarm 加 SIGALRM handler、usleep 两条实现、SIGALRM 导致的互斥、itimer 三种时间域与丢信号 BUG、POSIX timer 的多实例/线程通知/纳秒三项改进、timer_getoverrun 与 glibc 伪造 SIGEV_THREAD — `linux` `用户态` `定时器` `posix` `信号`
 - [timer-implementation-structures](concepts/timer-implementation-structures.md) — 应用层定时器容器的两种正统结构：小根堆（堆顶即最早到期、插入 O(lg n)、批量到期 O(n lg n)）与多级时间轮（水表式分级、平均 O(1)、级联尖峰），含 ACE 哈希槽变体与 Netty/libevent 场景判据 — `linux` `定时器` `数据结构` `时间轮` `堆`
-- [linux-memory-management](concepts/linux-memory-management.md) — Linux内存管理：meminfo参数、Page Cache架构、内存黑洞、伙伴系统/SLAB两级分配、zone三水位与三种回收、LRU双链表与swap cache、写时复制COW，并向下承接分页/页表/TLB原理基础 — `linux` `kernel` `memory` `meminfo` `page-cache` `lru`
+- [linux-memory-management](concepts/linux-memory-management.md) — Linux内存管理：meminfo参数、Page Cache架构、内存黑洞、伙伴系统/SLAB两级分配、zone三水位与三种回收、LRU双链表与swap cache、写时复制COW，并向下承接分页/页表/TLB与物理内存层级（NUMA/交织/位宽账本） — `linux` `kernel` `memory` `meminfo` `page-cache` `lru`
 - [zone-watermark](concepts/zone-watermark.md) — zone 三水位(min/low/high)：各自触发动作、分配后剩余>水位+保留页框的判定、min_free_kbytes 推导 low/high、快速/直接/kswapd 的水位差异 — `linux` `内核` `内存` `水位线` `watermark`
 - [lru-page-reclaim](concepts/lru-page-reclaim.md) — LRU 双链表回收：五个链表只回收非活动页、PTE Accessed 与 PG_referenced 决定升降级、page->_count 归零与 _count==2 判定、priority/swappiness 扫描预算 — `linux` `内核` `内存` `LRU` `页面回收`
 - [swap-cache-mechanism](concepts/swap-cache-mechanism.md) — swap 分区页槽与 swap cache(address_space)：匿名页换出8步/换入6步、PTE 改写为 swap 页表项、与 page cache 的对偶及5点差异 — `linux` `内核` `内存` `swap` `匿名页`
@@ -110,7 +113,7 @@ updated: 2026-12-08
 - [linux-cpu-performance-analysis](concepts/linux-cpu-performance-analysis.md) — CPU性能分析三大场景：perf采样/kvmtop VM-Exit/%ST抢占率 — `linux` `cpu` `性能分析` `虚拟化` `perf`
 - [linux-vmcore-analysis](concepts/linux-vmcore-analysis.md) — vmcore崩溃转储分析：crash工具、x86/ARM64寄存器、task/mm结构体、栈回溯，辅以devmem在线读写寄存器 — `linux` `vmcore` `crash` `崩溃分析` `寄存器`
 - [linux-io-performance-analysis](concepts/linux-io-performance-analysis.md) — IO性能分析：iostat监控/fio压测/dd测速/blktrace追踪/block_dump日志 — `linux` `io` `性能分析` `iostat` `fio`
-- [cpu-cache-coherence](concepts/cpu-cache-coherence.md) — CPU读写内存完整路径(寄存器→L1/L2/L3→内存)、cache line与局部性原理、MESI/MESIF/MOESI缓存一致性协议演进、伪共享与缓存友好编程 — `linux` `cpu` `cache` `mesi` `缓存一致性`
+- [cpu-cache-coherence](concepts/cpu-cache-coherence.md) — CPU读写内存完整路径(寄存器→L1/L2/L3→内存)、cache line与局部性原理、MESI/MESIF/MOESI协议演进、伪共享与缓存友好编程；一致性粒度只有64B行，不管这行落在哪条内存通路 — `linux` `cpu` `cache` `mesi` `缓存一致性`
 - [memory-barriers](concepts/memory-barriers.md) — 内存屏障：编译器重排与CPU乱序执行、Store Buffer/Invalid Queue引入弱缓存一致性、读/写/全屏障精细控制、x86-TSO仅需StoreLoad屏障 — `linux` `内存屏障` `x86-tso` `store-buffer` `乱序执行`
 - [linux-io-models](concepts/linux-io-models.md) — 五种IO模型、select/poll/epoll对比(epoll红黑树+就绪链表O(1))、缓存IO vs 直接IO(O_DIRECT绕过Page Cache) — `linux` `io` `epoll` `多路复用` `direct-io`
 - [page-cache-vs-buffer-cache](concepts/page-cache-vs-buffer-cache.md) — Page Cache(页/逻辑层)与Buffer Cache(块/物理层)：2.4前双重缓存问题、统一后buffer_head的b_page指向Page Cache页、Buffer Cache成为子集 — `linux` `page-cache` `buffer-cache` `缓存` `内核`
@@ -121,6 +124,7 @@ updated: 2026-12-08
 - [copy-on-write](concepts/copy-on-write.md) — COW延迟复制策略：fork页级共享+写保护缺页、do_wp_page复用/复制判定，以及与mmap私有映射/OverlayFS copy-up的粒度差异（文件级6类触发、reflink 才能免去数据拷贝） — `linux` `内存` `COW` `fork` `虚拟内存`
 - [linux-task-types](concepts/linux-task-types.md) — 任务类型身份判据：mm 三个取值区分进程/线程/内核线程、active_mm 借用、线程组共享的四个结构、内核线程家族（ksoftirqd/kworker/kswapd）、线程化中断属进程上下文、futex 在用户态同步中的位置 — `linux` `内核` `进程` `线程` `内核线程`
 - [userspace-io-spdk-dpdk](concepts/userspace-io-spdk-dpdk.md) — 用户态驱动IO：DPDK管网络数据面、SPDK管存储I/O并复用其大页/绑核/VFIO底座；解绑→driver_override→vfio-pci三行命令、SQ/CQ与RX/TX轮询队列差异 — `linux` `IO` `DPDK` `SPDK` `VFIO`
+- [scsi-error-handling](concepts/scsi-error-handling.md) — SCSI IO完成的五种处置与scsi_decide_disposition判决逻辑、EH线程触发条件(超时或异常返回)与策略选择，LIBSAS从LUN→I_T nexus→port→HA四级逐级升级恢复 — `linux` `scsi` `内核` `存储` `错误处理`
 
 ## Concepts (Linux 虚拟化)
 
@@ -139,6 +143,7 @@ updated: 2026-12-08
 - [linux-kernel-tracing](skills/linux-kernel-tracing.md) — 内核追踪实操手册：ftrace函数追踪→kprobe动态探针→perf事件采样→火焰图可视化四类场景 — `linux` `内核` `tracing` `ftrace` `kprobe` `perf` `火焰图`
 - [linux-vmcore-debugging](skills/linux-vmcore-debugging.md) — vmcore崩溃分析实操：crash加载→堆栈回溯→寄存器解读→结构体分析→崩溃类型识别 — `linux` `vmcore` `crash` `崩溃分析` `寄存器` `内核调试`
 - [linux-io-debugging](skills/linux-io-debugging.md) — IO性能排查与压测实操：iostat→fio→dd→blktrace→block_dump四步流程+SSD TRIM确认+IO调度器查看切换 — `linux` `io` `iostat` `fio` `blktrace` `dd` `性能分析`
+- [scsi-error-code-diagnosis](skills/scsi-error-code-diagnosis.md) — SCSI错误四级排查阶梯hostbyte→driverbyte→Sense Key→ASC/ASCQ：10个hostbyte、15个driverbyte(含6个建议动作位)、13个Sense Key、20组ASC/ASCQ速查，附sg_sense取证与逐级定位法 — `linux` `scsi` `存储` `排障` `错误处理`
 - [linux-network-debugging](skills/linux-network-debugging.md) — 网络调试实操：tcpdump抓包+iperf打流+Bonding调试日志+ARP/路由三张表排查 — `linux` `网络` `tcpdump` `iperf` `bonding`
 - [gdb-debugging-guide](skills/gdb-debugging-guide.md) — GDB调试实操速查：断点/观察点/执行控制/内存查看/多线程/多进程/Core Dump/QEMU调试 — `linux` `gdb` `调试` `QEMU` `断点` `观察点`
 - [linux-char-device-driver-template](skills/linux-char-device-driver-template.md) — 字符设备驱动六步骨架：定义dev_t/cdev→alloc_chrdev_region申请设备号→实现file_operations→cdev_init/cdev_add→class_create/device_create或mknod→逆序注销，含读写回调与注册注销代码片段 — `linux` `驱动` `字符设备` `内核模块` `实操`
@@ -149,7 +154,7 @@ updated: 2026-12-08
 ## Skills (Linux 虚拟化)
 
 - [virsh-vm-management](skills/virsh-vm-management.md) — virsh管理KVM虚拟机的实操指南：生命周期、热迁移、CPU绑定等常用命令组合 — `linux` `虚拟化` `virsh` `运维` `操作手册`
-- [linux-vm-debugging](skills/linux-vm-debugging.md) — 虚拟化调试实操：kvmtop EXT/%ST抢占/D状态vcpu/中断脚本/NUMA/QEMU gdb七大场景 — `linux` `虚拟化` `调试` `kvmtop` `虚拟机监控` `NUMA`
+- [linux-vm-debugging](skills/linux-vm-debugging.md) — 虚拟化调试实操八大场景：kvmtop EXT/%ST抢占/D状态vcpu/核上进程/中断观测/NUMA布局/QEMU gdb/OS预占内存 — `linux` `虚拟化` `调试` `kvmtop` `NUMA`
 
 ## Skills (知识管理与维护)
 
@@ -158,7 +163,6 @@ updated: 2026-12-08
 
 ## Synthesis (Linux)
 
-- [linux-os-virtualization-landscape](concepts/linux-os-virtualization-landscape.md) — OS+虚拟化+DFX导航枢纽：11个OS子领域+4个虚拟化子领域+7条OS→虚拟化映射+4个核心矛盾（同时在Concepts中索引） — `linux` `虚拟化` `全景图` `内核` `DFX`
 - [linux-kernel-subsystem-interactions](synthesis/linux-kernel-subsystem-interactions.md) — Linux内核六大子系统交互机制：preempt_count统一上下文追踪、softirq跨子系统分发、Page Cache交汇点、锁跨上下文协调 — `linux` `内核` `子系统交互` `preempt_count` `softirq` `page-cache` `锁`
 - [linux-dfx-tool-landscape](synthesis/linux-dfx-tool-landscape.md) — DFX调试工具全景图：六大领域(CPU/IO/内存/网络/追踪/vmcore)+代码调试+硬件层×三种模式(监控/追踪/事后)的工具矩阵与互补关系 — `linux` `DFX` `调试` `工具全景` `性能分析`
 - [virtio-architecture-evolution](synthesis/virtio-architecture-evolution.md) — Virtio四种架构演进分析：数据面从软件模拟到硬件直通，性能与灵活性的核心矛盾；并区分「virtio内部offload阶梯」与「全虚拟化→Virtio→VFIO」两条演进轴 — `linux` `虚拟化` `virtio` `vDPA` `性能优化`
@@ -171,7 +175,9 @@ updated: 2026-12-08
 - [bmc-intro](summaries/bmc-intro.md) — BMC带外管理控制器入门：与BIOS经IPMI/SMBus通信，IPMI/SOL/KVM-over-IP/SNMP/Redfish五大管理接口一览 — `硬件` `BMC` `IPMI` `带外管理` `服务器`
 - [ipmi-sol-usage](summaries/ipmi-sol-usage.md) — IPMI SOL串口重定向：BMC把OS/BIOS串口输出转IPMI协议送LAN，远程操控控制台；grub/ESXi重定向配置+ipmitool sol activate — `硬件` `IPMI` `SOL` `串口` `远程管理`
 - [optical-module-basics](summaries/optical-module-basics.md) — 光模块入门：TOSA/ROSA/BOSA三大器件、PIN vs APD探测器、TIA/CDR功能电路、SFP封装与收发两个方向的信号链 — `硬件` `光模块` `光纤` `SFP` `光电转换`
-- [memory-spd-xmp](summaries/memory-spd-xmp.md) — 内存SPD与XMP：SPD是EEPROM自描述参数供BIOS自动配置，XMP是写入SPD的官方超频预设 — `硬件` `内存` `SPD` `XMP` `DDR`
+- [memory-spd-xmp](summaries/memory-spd-xmp.md) — 内存SPD与XMP：SPD是DIMM 上那颗8针EEPROM的自描述参数，供BIOS在POST阶段自动配置；XMP是写入SPD特定区域的官方超频预设 — `硬件` `内存` `SPD` `XMP` `DDR`
+- [memory-physical-structure](summaries/memory-physical-structure.md) — DRAM 物理层次：Bank(Row/Column)→Chip→Rank→DIMM→Channel，整条层级由一条位宽约束驱动——CPU 接口 64bit 而单颗粒仅 4/8/16bit，必须并联成 Rank — `硬件` `内存` `DRAM` `Rank` `服务器`
+- [interleaving-four-levels](summaries/interleaving-four-levels.md) — 内存交织四级：NUMA 节点/通道/Rank/Die，动因是 DDR 时序而非带宽；前一级默认关（否则全走互联总线），后三级默认开 — `硬件` `内存` `交织` `NUMA` `带宽`
 
 ## Entities (物理硬件)
 
@@ -183,7 +189,9 @@ updated: 2026-12-08
 - [pcie-error-aer-nvme-drive-loss](concepts/pcie-error-aer-nvme-drive-loss.md) — PCIe错误体系与NVMe掉盘机理：CE/NFE/FE三级错误对应协议栈容错层级，链路错误不进SMART形成观测盲区，错误累积触发控制器复位 — `硬件` `PCIe` `AER` `NVMe` `可靠性`
 - [pcie-aer-architecture](concepts/pcie-aer-architecture.md) — PCIe AER 协议与内核软件栈：CE/NFE/FE 三级分类、状态/掩码/级别寄存器组、MSI 与固件双上报路径、pcie_port_service_driver 的 Root Port/RCEC 绑定、pci_error_handlers 恢复状态机、firmware-first 经 ACPI APEI 交 OS — `硬件` `PCIe` `AER` `内核` `固件`
 - [ssd-trim-write-amplification](concepts/ssd-trim-write-amplification.md) — SSD介质语义：NAND页读块擦不对称→read-modify-write与写放大，TRIM缝合文件系统删除语义与介质知情断层 — `硬件` `SSD` `TRIM` `NAND` `写放大`
-- [memory-spd-xmp-ecc](concepts/memory-spd-xmp-ecc.md) — 内存硬件基础：SPD自描述EEPROM+XMP超频预设；ECC纠错从冗余到汉明码——纠1bit检2bit — `硬件` `内存` `SPD` `XMP` `ECC`
+- [memory-spd-xmp-ecc](concepts/memory-spd-xmp-ecc.md) — 内存硬件基础：SPD自描述EEPROM+XMP超频预设、SPD 住在 DRAM 层级哪一层；ECC纠错从冗余到汉明码——纠1bit检2bit — `硬件` `内存` `SPD` `XMP` `ECC`
+- [dram-physical-hierarchy](concepts/dram-physical-hierarchy.md) — 内存从 Bank 矩阵叠到 Channel，每一层都在回答同一个问题：怎么把 CPU 的 64bit 接口对接一颗 4/8/16bit 的颗粒；层级不是设计出来的，是被位宽逼出来的 — `硬件` `内存` `DRAM` `Rank` `服务器`
+- [memory-interleaving](concepts/memory-interleaving.md) — 交织不是单开关而是四层独立开关（NUMA/通道/Rank/Die），每层都是"用哪几个地址位选哪条路"的实例化；开关策略恰好相反——NUMA 关，其余开 — `硬件` `内存` `交织` `NUMA` `带宽`
 
 ## Skills (物理硬件)
 
@@ -192,7 +200,7 @@ updated: 2026-12-08
 
 ## Synthesis (物理硬件)
 
-- [hardware-layer-debugging-landscape](synthesis/hardware-layer-debugging-landscape.md) — 硬件层调试全景：硬件问题在软件指标中显形的五条规律——静默失败链、信息断层下推、亲和性杠杆、带外观察平面、功耗换时延 — `硬件` `调试` `全景图` `物理层` `性能分析`
+- [hardware-layer-debugging-landscape](synthesis/hardware-layer-debugging-landscape.md) — 硬件层调试全景：硬件问题在软件指标中显形的六条规律——静默失败链、信息断层下推、亲和性杠杆、带外观察平面、功耗换时延、并联而非加宽 — `硬件` `调试` `全景图` `物理层` `性能分析`
 
 ## Concepts (数据结构与算法)
 
@@ -388,7 +396,6 @@ updated: 2026-12-08
 
 ## Synthesis (云原生)
 
-- [k8s-cloud-native-landscape](concepts/k8s-cloud-native-landscape.md) — 云原生5子领域导航枢纽+4条Linux→云原生映射+3个核心矛盾（同时在Concepts中索引） — `云原生` `Kubernetes` `全景图` `导航`
 - [cloud-native-infrastructure-landscape](synthesis/cloud-native-infrastructure-landscape.md) — 云原生三层架构全景：底层Linux内核特性→中间containerd/shim/runc→上层K8s编排+Service Mesh+GitOps+可观测 — `云原生` `Kubernetes` `容器` `全景图` `架构`
 
 ## Recommendations (学习推荐)
@@ -411,6 +418,6 @@ updated: 2026-12-08
 
 ## Projects
 
-- [my-obsidian-wiki](projects/my-obsidian-wiki.md) — 本 vault 自身的项目知识枢纽：三层架构、架构决策索引、运营模式（重叠合并/稀薄折叠/backup 流/链接清洗/键迁移/源文件对账）、1013来源247页快照、知识域扩张史与待办 — `obsidian` `wiki` `知识管理` `llm`
+- [my-obsidian-wiki](projects/my-obsidian-wiki.md) — 本 vault 自身的项目知识枢纽：三层架构、架构决策索引、运营模式（重叠合并/稀薄折叠/backup 流/链接清洗/键迁移/源文件对账）、1015来源265页快照、知识域扩张史与待办 — `obsidian` `wiki` `知识管理` `llm`
 
 ## Journal

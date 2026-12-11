@@ -18,7 +18,7 @@ relationships:
     type: related_to
 source_dir: Linux 操作系统/Linux 中断系统
 source_files: ["Linux 中断流程介绍.md", "Linux 硬中断 irq + 软中断 softirq原理.md", "Linux 软中断 softirq.md"]
-summary: 一个外设中断从 GIC 投递到 CPU、直到被打断的进程恢复执行的完整软件主线：向量入口 el0_irq/el1_irq → handle_domain_irq(irq_enter) → generic_handle_irq → 流控 handler → action->handler → irq_exit → __do_softirq → kernel_exit；含 preempt_count 两次记账与三条铁律。
+summary: 外设中断从 GIC 投递到 CPU、直到进程恢复执行的软件主线：el0_irq/el1_irq → handle_domain_irq(irq_enter) → generic_handle_irq → 流控 handler → action->handler → irq_exit → __do_softirq → kernel_exit；含 preempt_count 两次记账与三条铁律。
 provenance:
   extracted: 0.70
   inferred: 0.26

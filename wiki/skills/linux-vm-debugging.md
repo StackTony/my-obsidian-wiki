@@ -1,7 +1,7 @@
 ---
 title: Linux虚拟机调试与监控实操手册
 category: skills
-tags: [linux, 虚拟化, 调试, kvmtop, 虚拟机监控, NUMA]
+tags: [linux, 虚拟化, 调试, kvmtop, NUMA]
 aliases: [虚拟机调试实操, KVM调试, kvmtop实操]
 relationships:
   - target: "[[concepts/linux-cpu-performance-analysis]]"
@@ -12,9 +12,13 @@ relationships:
     type: uses
   - target: "[[skills/linux-kernel-debugging]]"
     type: extends
+  - target: "[[concepts/memory-interleaving]]"
+    type: related_to
+  - target: "[[concepts/dram-physical-hierarchy]]"
+    type: related_to
 source_dir: DFX工具
 source_files: [==CPU==/kvmtop的 EXT 各项的理解.md, ==CPU==/分析虚拟机的%ST抢占.md, ==CPU==/查看当前某些CPU上跑的哪些进程.md, ==CPU==/获取qemu所有处于D状态的vcpu和线程.md, ==中断==/中断数变化实时观测脚本.md, ==内存==/各node上进程内存（含qemu）占用情况.md, ==内存==/查看虚拟机OS预占的内存情况.md, ==gdb调试==/gdb调试qemu初始化流程.md]
-summary: 虚拟化环境调试实操手册：kvmtop EXT分析、%ST抢占率监控、D状态vcpu检测、中断数实时观测、NUMA内存布局、QEMU初始化gdb调试七大场景。
+summary: 虚拟化环境调试实操手册八大场景：kvmtop EXT分析、%ST抢占率监控、D状态vcpu检测、核上进程定位、中断数实时观测、NUMA内存布局、QEMU初始化gdb调试、Guest OS预占内存查询。
 provenance:
   extracted: 0.70
   inferred: 0.25
@@ -24,7 +28,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-02
 tier: supporting
 created: 2026-06-02
-updated: 2026-06-11
+updated: 2026-12-10
 ---
 
 # Linux虚拟机调试与监控实操手册
@@ -108,6 +112,8 @@ ps aux | grep qemu-kvm | grep -v grep | awk '{print $2}' | xargs numastat -p
 **查看大页使用**：`cat /proc/*/numa_maps | grep -i huge`
 
 **确认内存具体使用**：`cat /proc/<pid>/numa_maps | grep -w Nxx`
+
+**为什么这些命令值得看**：`numastat` 的每一列对应一个 Node 的本地/远端命中，而 Node 的划分由 `OneNumaPerSocket` 与节点交织开关决定——节点交织关闭时，1 个 CPU = 1 个 Node，远端访问即跨互联总线。机制背景见 [[summaries/linux-numa-architecture]]；如果观察到大量远端命中而带宽上不去，则要检查交织配置，见 [[concepts/memory-interleaving]]。
 
 ### 7. GDB调试QEMU初始化流程
 

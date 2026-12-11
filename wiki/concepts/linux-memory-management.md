@@ -18,9 +18,13 @@ relationships:
     type: related_to
   - target: "[[concepts/swap-cache-mechanism]]"
     type: related_to
+  - target: "[[concepts/dram-physical-hierarchy]]"
+    type: related_to
+  - target: "[[concepts/memory-interleaving]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 内存管理
-source_files: [Linux meminfo参数详细解释.md, Linux 页缓存 Page Cache.md, Linux 内存与CPU之间的关系.md, Linux TLB（页表项Cahce）.md, Linux Coye On Write（写时复制）.md, Linux 伙伴分配器与 SLAB 分配器.md, Linux 内存回收机制.md]
-summary: Linux内存管理：meminfo参数体系(含Bounce/DirectMap)、Page Cache架构(基数树+预读)、内存黑洞、伙伴系统/SLAB两级分配、zone三水位与三条回收路径(快速/直接/kswapd)、LRU双链表与swap cache、写时复制(COW)，向下承接虚拟内存/分页与TLB原理。
+source_files: [Linux meminfo参数详细解释.md, Linux 页缓存 Page Cache.md, Linux 内存与CPU之间的关系.md, Linux TLB（页表项Cahce）.md, Linux Coye On Write（写时复制）.md, Linux 伙伴分配器与 SLAB 分配器.md, Linux 内存回收机制.md, Linux Numa架构.md]
+summary: Linux内存管理：meminfo参数体系(含Bounce/DirectMap)、Page Cache架构(基数树+预读)、内存黑洞、伙伴系统/SLAB两级分配、zone三水位与三条回收路径、LRU双链表与swap cache、写时复制(COW)，向下承接虚拟内存/分页/TLB与物理内存层级(NUMA/交织/位宽账本)。
 provenance:
   extracted: 0.82
   inferred: 0.14
@@ -30,7 +34,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: core
 created: 2026-06-01
-updated: 2026-11-13
+updated: 2026-12-10
 ---
 
 # Linux内存管理
@@ -162,6 +166,16 @@ Linux 用 **Active / Inactive 双链表 + 访问位** 近似 LRU，匿名页与�
 
 Linux默认使用 Write Back 策略，通过 pdflush/kworker 线程定期将脏页刷回磁盘。
 
+### 物理内存的层级：NUMA、交织与位宽账本
+
+上面所有机制（meminfo 统计、Page Cache、伙伴系统、LRU 回收）都是**软件视角的连续物理地址**。这个地址空间在硬件上并不连续，它被切成几层：
+
+- **NUMA 节点**：每个 Node 有自己的 CPU、总线和内存；访问本地 Node 的延迟低于访问远端 Node。跨 Node 访存是"非一致"语义的由来。详见 [[summaries/linux-numa-architecture]]。
+- **通道 / Rank / Die**：Node 内部再按通道 → Rank → 颗粒逐级细分；层级与位宽约束见 [[concepts/dram-physical-hierarchy]]。
+- **交织是把这些层级并联起来的手段**：地址按粒度轮流分给不同通道/Rank，把"多条 64 bit 通路"合成更高总带宽。四级交织（NUMA/通道/Rank/Die）的开关策略相反——NUMA 关、其余开，详见 [[concepts/memory-interleaving]]。
+
+对内核的直接影响：内核的 buddy 分配器在一开始就按 Node 建立独立的 `pg_data_t` / zone 结构，因此 `MemFree` 是各 Node 之和，而**分配器优先在调用者所在 Node 取页**（本地性策略）。这也解释了为什么跨节点流量会让"内存明明够用但性能很差"——带宽与延迟问题不会体现在 meminfo 里。 ^[inferred]
+
 ## 未解问题
 
 - 内存黑洞的精确量化仍然困难，不同内核版本和配置下黑洞大小差异显著。 ^[ambiguous]
@@ -189,5 +203,8 @@ Linux默认使用 Write Back 策略，通过 pdflush/kworker 线程定期将脏�
 - [[summaries/linux-tlb-management]] — TLB 硬件细节与 PCID
 - [[summaries/linux-buddy-slab-allocator]] — 伙伴系统与 SLAB 的分配/释放流程、观测接口
 - [[summaries/linux-memory-reclaim-triggers]] — 紧缺/周期性/用户触发三条回收路径与两个执行器
+- [[summaries/linux-numa-architecture]] — NUMA 节点/Socket/Core 层级与 OneNumaPerSocket 语义
+- [[summaries/memory-physical-structure]] — 物理内存的 DIMM/Rank/Chip/Bank 层级
+- [[summaries/interleaving-four-levels]] — 四级内存交织与各级开关策略
 - `raw/sources/Linux 操作系统/Linux 内存管理/Linux 内存与CPU之间的关系.md`（原文：zhuanlan.zhihu.com/p/450505454）
 - `raw/sources/Linux 操作系统/Linux 内存管理/Linux TLB（页表项Cahce）.md`（原文：developer.aliyun.com/article/1479067）

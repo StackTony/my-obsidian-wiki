@@ -28,7 +28,7 @@ lifecycle: draft
 lifecycle_changed: 2026-06-01
 tier: supporting
 created: 2026-06-01
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Linux IO栈
@@ -92,6 +92,8 @@ IO栈最底层L5并非黑盒：NAND闪存读/写以page为单位、擦除以bloc
 ### SCSI 中间层在栈中的位置
 
 L3 的 SCSI 不是单一驱动，而是三层：**较高层**（块请求 → SCSI 命令、设备枚举与节点创建）→ **中间层**（主机适配器管理、命令队列调度、Sense 解析、SG 拷贝）→ **较低层**（厂商 HBA 驱动）。命令单位是 CDB（6/10/16 字节，现代默认 `READ_10` 0x28 / `WRITE_10` 0x2A），失败以 Sense Data 回报。详见 [[summaries/linux-scsi-subsystem]]。
+
+失败之后分两条路：读懂错误码走 [[skills/scsi-error-code-diagnosis]]（hostbyte → driverbyte → Sense Key → ASC/ASCQ 四级阶梯），解决不了则进 [[concepts/scsi-error-handling]]（EH 线程按 LUN → I_T nexus → port → HA 逐级升级）。
 
 ### IO下发流程
 

@@ -4,6 +4,151 @@ title: Wiki Log
 
 # Wiki Log
 
+## [2026-12-11] DAILY-UPDATE | 日维护轮（freshness + index + hot + 周度 lint）
+
+- [2026-12-11T09:49] DAILY-UPDATE fresh=972 stale=43 missing=6 index_added=0 hot_refreshed=true lint=ran
+- [2026-12-11T09:49] FRESHNESS sources_total=1021 fresh=972 stale=43 missing=6；stale 中 **37** 条为纯 CRLF/LF 行尾漂移（磁盘字节数 + LF 行数 == manifest size_bytes，内容等同），**6** 条为真实内容漂移：`Linux 内核 IO 栈/Linux IO下发流程.md`(+1515 B)、`Self learn/cpp_blog/【NO.620】`(−962 B)、`Linux 内核 IO 栈/Linux IO栈介绍.md`(+353 B)、`Linux 虚拟化/IO虚拟化/virtio整体介绍.md`(−158 B)、`Self learn/cpp_blog/【NO.618】`(−41 B)、`Linux 内核 IO 栈/Linux IO技术/Linux 文件一致性问题&Dirty概念&解决方案.md`(+1 B)。`.pending_delta` 记 **6**（真实漂移口径），非 43。
+- [2026-12-11T09:49] FRESHNESS missing_detail 6=3 改名 + 3 真消失。改名：`Self learn/cpp_blog/【NO.560】…`→`OK【NO.560】…`、`【NO.586】…`→`OK【NO.586】…`（两者 LF 归一后字节完全相等，纯改名）；`AI Agent/Deepseek Harness/DSH几个插件推荐.md`→`AI Agent/Deepseek/DSH几个插件推荐.md`（5842→882 B，**改名同时真删内容**，原产出 `entities/dsh-plugin-ecosystem.md` + `concepts/agent-architecture-landscape.md` 仍在，无级联删除）。真消失：`Self learn/cpp_blog/【NO.358】ClickHouse…`（created=[] updated=[]）、`到底什么是算子？…`（created=[] updated=[]，manifest size=0）、`Linux 内核 IO 栈/Linux 缓存IO和直接IO.md`（曾产 `concepts/linux-io-models.md` + `summaries/linux-page-cache.md`，两页仍在且已被其他来源覆盖）。
+- [2026-12-11T09:49] INDEX reconcile listed=271 dangling=0 not_indexed=0 sections_unchanged=all（summaries 79 / concepts 121 / entities 22 / skills 26 / synthesis 7 / projects 1 / journal 0）；`obsidian-wiki memory index` 不可用（CLI 未安装），按同一判据手工核对，**无需增删**。
+- [2026-12-11T09:49] HOT refreshed — `updated:` 2026-12-10→2026-12-11，Recent Activity 顶部加本轮 DAILY-UPDATE 条目，③ 入链数 7→18 校正；Key Takeaways 未改（距上次刷新 1 天，材料未变）。
+- [2026-12-11T09:49] LINT ran（weekly 到期，距 2026-12-01 共 10 天）pages=275 broken=5(初测)→0(复核) orphans=24 missingfm=18 nosum=18 stale=82 cohesion=2 dangling=0 notidx=0
+- [2026-12-11T09:49] LINT classification 真实缺陷 **2 类**：① 断链 **0**——初测 5 处经复核**全部**是行内代码/正则字面量被误读（`[[X]]`、`[[page-name]]`、`[[:space:]]`、以及 `log.md:1207` 里 **backtick 包裹**的 `[[concepts/linux-scheduler]]` 是在叙述「已修正的旧断链」；剥离 inline code 后 broken=0、selfref=0）；`concepts/linux-scheduler` 确实不存在、`concepts/linux-process-scheduling` 存在，但两者都不是活链接；② 真孤儿 **8** 个（`concepts/helm-package-management`、`concepts/obsidian-ai-toolchain`、`concepts/ood-principles-and-patterns`、`entities/headroom-tool`、`skills/sre-interview-question-map`、`summaries/bmc-intro`、`summaries/linux-thread-five-states-java`、`summaries/llm-golden-set-evaluation`），除 `obsidian-ai-toolchain`（唯一回链在 `concepts/agent-architecture-landscape:96`，但**位于 ``` 围栏内不渲染**，见下条）与 `linux-thread-five-states-java`（仅在 `projects/my-obsidian-wiki` 正文被提及，非 wikilink）外，均只在 index/log 出现，**无现成落点**；③ summary 超 200 字符 2 条（`concepts/linux-interrupt-handling-path`=210、`summaries/agent-system-architecture-design`=210）——**已于本轮修正**：前者改 197 字符、后者改 200 字符（新 summary 已落盘，均为原文信息重排、无新增 claim）。
+- [2026-12-11T09:49] LINT finding_fenced **82 条 wikilink 被 ``` 围栏吞掉、在 Obsidian 中不渲染为链接**（3 页：`concepts/linux-os-virtualization-landscape`=32、`concepts/agent-architecture-landscape`=31、`concepts/k8s-cloud-native-landscape`=19）。这 3 页都用了 ``` 包裹的树状/ASCII 全景图，图内大量 `[[concepts/...]]` 只当纯文本。直接后果之一就是 `concepts/obsidian-ai-toolchain` 被判孤儿——它唯一的入链锁在 `agent-architecture-landscape:96` 的树图里。**不自动修**：把围栏内链接提到围栏外会破坏全景图的视觉结构，需老板裁定「围栏外补一组 Related 链接」还是「保留现状、只在 lint 里登记豁免」。
+- [2026-12-11T09:49] LINT discount 结构性伪缺陷（不计入缺陷数）：18 条缺字段/缺 summary 中 **17** 条是 `recommendations/*` 或 `hot`/`index`/`log`（recommendations 按规范不入图谱、reserved 页无 schema）；`#学习推荐`/`#每日报告` 凝聚力 0.0 系 recommendations 链接隔离规则的必然结果；`hot` ambiguous 8/34=0.24 是快照页固有；schema 全绿（非法 lifecycle 0 / 越界 base_confidence 0 / 非法关系类型 0 / 关系目标缺失 0 / concepts·summaries·entities 缺 source_dir 0）。
+- [2026-12-11T09:49] LINT provenance_caveat 58 条「声明值与实测值偏差 >0.20」为**计数口径artifact**：脚本只把 `- ` bullet 当 claim 单元，prose 里的推断标记未计入，导致 measured inferred 系统性偏低。抽查 3 页证实（`concepts/agent-architecture-landscape` 声明 inf 0.80 / 实测 bullets 3/73、`concepts/k8s-cloud-native-landscape` 0.85 / 4/66、`synthesis/virtio-architecture-evolution` 0.42 / 5/56）。**本轮不据此改任何 provenance 块**，待口径统一后再批量校正。
+- [2026-12-11T09:49] LINT finding_tier **`tier` 提升规则从未落地**：当前 core 39 / supporting 214 / peripheral 3，但实测入链 ≥5 仍为 `supporting` 的页面有 **120+**（最重 `concepts/linux-io-stack`=61、`concepts/virtual-memory-and-paging`=31、`concepts/linux-device-passthrough`=28、`summaries/linux-iommu-deep-dive`=25）；反证 core 门槛形同虚设——现存 39 个 core 中 `concepts/k8s-cloud-native-landscape`、`concepts/kafka-architecture`、`synthesis/llm-infra-evolution-2022-2026` 入链仅 2，`concepts/llm-wiki-methodology` 仅 3。批量改写约 120 个 frontmatter 块属大规模 schema 变更，**需老板裁定「按 ≥5 批量提升」还是「抬高门槛重定 core」**，本轮不动。
+- [2026-12-11T09:49] VALIDATE impl-validator 4/4 PASS（.last_update 24s 内、.pending_delta=6、hot.md updated=2026-12-11、index 271 listed ≥ 256 disk 且 0 漏收）。
+- [2026-12-11T09:49] STATE wrote .last_update / .last_lint / .pending_delta=6 / .vault_path → `state/d49ebb74/`
+
+## [2026-12-10] INGEST | SCSI 错误诊断与错误恢复（Linux SCSI 系统三件套补全）
+
+- [2026-12-10T22:05] INGEST source="Linux 操作系统/Linux 驱动管理/Linux SCSI 系统/SCSI协议 Sense Key错误码.md" pages_updated=2 pages_created=1 mode=direct staged=false sha256=3e14e353
+- [2026-12-10T22:05] INGEST source="Linux 操作系统/Linux 驱动管理/Linux SCSI 系统/SCSI错误处理 代码分析.md" pages_updated=4 pages_created=1 mode=direct staged=false sha256=45e4034c
+- [2026-12-10T22:05] MERGE target="summaries/linux-scsi-subsystem.md" sources=3 base_confidence=0.59→0.70
+- [2026-12-10T22:06] INDEX entries_added=2 entries_updated=1 sections="Concepts (Linux 操作系统),Skills (Linux 操作系统),Summaries (Linux)"
+- [2026-12-10T22:06] STATS sources=1019→1021 pages=270→272 concepts=120→121 skills=25→26
+
+### 为什么
+
+**为什么新建两页而不是塞进 summary**：`Linux内核SCSI子系统.md`（138 KB）讲的是**架构与驱动骨架**——三层模型、CDB 命令族、`scsi_host_template`。两个新源讲的是它的**失败路径**：一个讲错误码怎么读（纯查表，属 skills），一个讲读完错误码内核怎么处置（`scsi_decide_disposition` + EH 逐级升级，属 concepts）。这是「照着手册查」和「理解机制」两种不同的消费方式，混进架构页会把该页从 114 行撑成查表附录。所以拆成 `skills/scsi-error-code-diagnosis` + `concepts/scsi-error-handling`，summary 只做合并与指针。
+
+**为什么 `base_confidence` 写 0.70 而不是公式值 0.825**：按 `min(distinct_sources/3,1)×0.5 + quality×0.5`，三个源文件拿满分 → `1.0×0.5 + 0.65×0.5 = 0.825`。但这个公式的「3 个独立来源」本意是**独立佐证**；此处三个文件同出一个目录、同一作者体系，其中两个还是博客转载（`sulabs.net`、`xxxdk.xyz`）的二次整理，且新加的两篇讲的都是原文没覆盖的**不同侧面**，不构成互证。按 0.825 会让该页跃居 vault 前列，与实际证据强度不符。取 0.70：承认来源数量增长，但不承认独立佐证。**这是判断，不是公式输出，若老板要严格按公式执行，应改为 0.825。**
+
+**为什么 `scsi_decisde_disposition` 照抄不改**：源文写作 `scsi_decisde_disposition`（多一个 `d`），内核真名是 `scsi_decide_disposition`。没有静默纠正，而是在 `concepts/scsi-error-handling.md` 里用 blockquote 标 `^[ambiguous]` 说明是笔误。理由是 wiki 要能反查回原文——若读者用源文里的拼写搜索，静默纠正会让人以为源文没错。
+
+**为什么记 hash 漂移**：`SCSI协议 Sense Key错误码.md` 在本轮 ingest 进行中于磁盘上被改过（12,599 B → 12,597 B，mtime 2026-12-10 21:40:33）。发现后重读了全文，确认已写页面的表格值与现行原文一致，因此只按**当前** hash 记账，不回退页面。manifest 里存的是 `3e14e353…` 而非开工时读到的 `31ca533a…`——若下一轮 lint 报该源 stale，那是本次记账之后的再次改动，不是这次漏记。
+
+**为什么 Sense Key 只有 13 行**：0x09 与 0x0c 在源表中确实缺失（表从 0x08 直接跳到 0x0a），不是抽取遗漏。已在页面里用 `^[inferred]` 注明 SPC 中二者分别是 VENDOR_SPECIFIC 与 EQUAL，并在 summary 的「未解问题」留 `^[ambiguous]`。
+
+## [2026-12-10] RENAME | 摘要页改名，消除与 concepts 页的 basename 冲突
+
+- [2026-12-10T21:33] RENAME pages="summaries/dram-physical-hierarchy.md→summaries/memory-physical-structure.md,summaries/memory-interleaving.md→summaries/interleaving-four-levels.md" links_updated=6 index_entries=2 manifest_entries=3 mode=direct staged=false
+
+### 为什么改
+
+同一轮 INGEST 同时产出了 `summaries/dram-physical-hierarchy.md` + `concepts/dram-physical-hierarchy.md`、`summaries/memory-interleaving.md` + `concepts/memory-interleaving.md` 两对**同 basename** 页面。wikilink 全部带分类前缀（`summaries/X` / `concepts/X`），所以**链接完整性没有损坏**（0 断链、0 歧义）——真正的问题是 Obsidian 的 quick-switcher、未加前缀的 `[[X]]`、以及别名索引会把两个页面看成一个身份，读者无从分辨哪一页是原文蒸馏、哪一页是跨源整合。
+
+### 改哪一侧：保留 concepts，改 summaries
+
+概念页入链更多（dram ≈11 / interleaving ≈14，摘要页 ≈5 / ≈4），且概念页是知识图谱的枢纽——改摘要页一侧，被改名的链接点更少、语义损失更小。
+
+- `summaries/dram-physical-hierarchy.md` → **`summaries/memory-physical-structure.md`**
+- `summaries/memory-interleaving.md` → **`summaries/interleaving-four-levels.md`**
+- 两个 `concepts/` slug 保持不变。
+
+### 标题层去重（沿用 vault 既有惯例）
+
+摘要页 `title:` 一律加「原文摘要」后缀，与 `二叉树基础原文摘要` 等 8+ 处先例一致：`DRAM 物理层次结构原文摘要（Bank→Chip→Rank→DIMM→Channel）`、`内存交织原文摘要（NUMA/通道/Rank/Die 四级）`。`aliases` 同时去碰撞——原先摘要页与概念页共享 `内存物理结构` / `DRAM层次结构` / `内存交织` 等别名，现在摘要侧改用 `内存物理结构原文摘要` / `DRAM层次原文摘要` / `Bank与Rank`，以及 `内存交织原文摘要` / `四级交织` / `通道交织原文摘要`。
+
+### 同步改动
+
+- 6 处 wikilink 站点重指：`concepts/dram-physical-hierarchy`（另见行）、`concepts/memory-interleaving`（另见行）、`concepts/linux-memory-management`（2 行）、`concepts/memory-spd-xmp-ecc`（1 行）、`synthesis/hardware-layer-debugging-landscape`（1 行）。
+- `index.md`：2 条摘要条目换 slug，L8 banner 追加 RENAME 说明。
+- `.manifest.json`：3 条来源记录的 `pages_created` / `pages_updated` 改写（`物理硬件/内存/内存物理结构.md`、`物理硬件/内存/内存交织 memory interleaving.md`、`物理硬件/内存/服务器内存一共 4 大类交织.md`），按原样纯 CRLF 回写：521,666 → 521,678 B，`crlf=12561 lf=12561`，尾字节 `\n}` 不变。
+
+### 有意不改的三件事
+
+1. **下一节那条 INGEST 记录里的 7 处旧 slug 一律保留** —— 历史记录不追着改，同 `hot.md` / `log.md` 旧串处理惯例；只有本条目及其之后的引用才用新名。
+2. **不写 `redirects_to:` / `renamed_from:`** —— 本 vault 只在 manifest 的**来源键**层用过 `renamed_from`（`cpp_blog` 去 `OK` 前缀、`Linux 进程调度/`→`Linux 进程管理/`），页面级零先例，不新造 schema。
+3. **`binary-tree-basics` 那对同 basename 页面未动** —— 这是本轮之外的第三个实例（`summaries/binary-tree-basics` + `concepts/binary-tree-basics`），不在本次修正范围内，留待老板决定是否一并处理。
+
+## [2026-12-10] INGEST | Linux Numa架构 + 物理硬件/内存（两树六源，5 新建 / 6 更新）
+
+- [2026-12-10T16:55] INGEST source_dir="Linux 操作系统/Linux 内存管理" sources=1 pages_created=1 pages_updated=4 mode=append staged=false
+- [2026-12-10T16:55] INGEST source_dir="物理硬件/内存" sources=5 pages_created=4 pages_updated=5 mode=append staged=false
+
+### 来源画像（六源，三种处置）
+
+| 文件 | 大小 | sha256 | 判定 |
+|---|---|---|---|
+| `Linux 内存管理/Linux Numa架构.md` | 6,090 B | `793e3074…` | 真新增（术语层级 + OneNumaPerSocket + 虚拟化 vCPU 同 Node） |
+| `物理硬件/内存/内存物理结构.md` | 7,004 B | `4b25822d…` | 真新增（Bank/Chip/Rank/DIMM/Channel 全链 + 位宽账本） |
+| `物理硬件/内存/内存交织 memory interleaving.md` | 2,830 B | `74590e04…` | 真新增（四级交织 + 与 NUMA 的开关方向相反） |
+| `物理硬件/内存/服务器内存一共 4 大类交织.md` | 1,313 B | `2bd49246…` | 真新增，但与上一篇**重叠** → 合并为同一摘要，`source_files` 双列 |
+| `物理硬件/内存/内存频率SPD、XMP.md` | 2,268 B | `607a798d…` | **仅重盖时间戳，不重蒸馏**（见下「1 字节之谜」） |
+| `物理硬件/内存/ECC纠错机制.md` | 792 B | `f70534f9…` | **不变**（2026-11-06 已折叠进概念页，本轮无新 claim） |
+
+本轮由两个源路径以「和」连接而来：`raw/sources/Linux 操作系统/Linux 内存管理/Linux Numa架构` 与 `raw/sources/物理硬件/内存/`。前者实到 1 个文件，后者 5 个。六条键**全部**已存在于 manifest（本轮 `sources` 1015→1019，只增 4 条新键：`内存物理结构.md`、`内存交织 memory interleaving.md`、`服务器内存一共 4 大类交织.md`、`Linux Numa架构.md`；SPD 与 ECC 是既有键）。六条键的磁盘 SHA-256 与 manifest 逐一比对**全等**（改后复核，见「验证」）。
+
+**1 字节之谜（如实记录）**：`内存频率SPD、XMP.md` 在 manifest 里登记的 `size_bytes` 是 2267 / 录入时间 2026-11-06，但磁盘上是 2268 B、mtime 2026-11-16 20:56。五种常规归一化（去尾 LF、去尾 CRLF、CRLF→LF、补 LF、补 CRLF）**都复现不出旧哈希**，所以这 1 字节是**未识别的内容变化**，不是行尾差异。重读全文逐点核对：SPD 是 DIMM 上的 8 针 EEPROM、XMP 是写入 SPD 特定区域的官方超频预设、BIOS 在 POST 阶段读 SPD——蒸馏页全部仍然成立。故**只重盖时间戳**（`ingested_at` → 2026-12-10），改写一行 `note` 说明此事，不重写页面正文。
+
+### 新建页面（5 个）
+
+- **summaries/linux-numa-architecture** — 单源摘要。核心是把 NUMA 的四层术语摆正：**Socket/Core/Thread 是硬件包含关系，Node 在其之上再叠一层分组**，且每个 Node 有自己的内存控制器与互联端口。`OneNumaPerSocket` 决定「一插槽 = 一节点」还是「一插槽 = 多节点」，进而决定节点级交织默认开还是关。虚拟化下 vCPU 必须与 pCPU 同 Node，否则跨节点访存。
+- **summaries/dram-physical-hierarchy** — 单源摘要。DRAM 内部 Bank（Row/Column 矩阵）→ Chip → Rank → DIMM → Channel。**整条层级由一条位宽约束驱动**：CPU 内存接口 64 bit，而单颗 DRAM 只有 4/8/16 bit，所以必须把多颗**并联**起来凑够位宽——这个并联单位就是 Rank。位宽账本是这条链的算术：`64 / 8 = 8` 颗 x8 颗粒构成一个 64 bit Rank。
+- **summaries/memory-interleaving** — **双源合并摘要**。四级交织：NUMA 节点 / 通道 / Rank / Die。动因**不是**「带宽不够所以加宽」，而是 DDR 的时序特性——单条通路连续访存会撞 tFAW/tRRD 之类的时序墙，把地址打散到多条通路并行才能填满总线。**开关方向恰好相反**：节点级默认关（否则所有访存都走互联总线），通道/Rank/Die 级默认开。
+- **concepts/dram-physical-hierarchy** — 概念整合页（双源）。把「层级不是设计出来的，是被位宽逼出来的」提为判据：每一层都在回答同一个问题——怎么把 CPU 的 64 bit 接口对接一颗 4/8/16 bit 的颗粒。含各级的容量/位宽/寻址位账本，以及 SPD 这个「住在 DIMM 上但描述整条链」的旁证。
+- **concepts/memory-interleaving** — 概念整合页（三源，含 Numa 篇）。把交织从「一个开关」重述为**四层独立开关**，每层都是「用地址的哪几个 bit 选哪条通路」的同一个抽象的不同实例化。落到运维判据：服务器上节点级交织关、其余三级开；并说明这条判据与 [[concepts/linux-memory-management]] 里 `numastat` 呈现的本地/远端命中比例如何互证。
+
+### 已有页面更新（6 个）
+
+- **concepts/linux-memory-management** — 新增 `### 物理内存的层级：NUMA、交织与位宽账本`（L169）。此前本页止于伙伴系统/zone/LRU，物理侧只到「有物理内存」；本轮把它向下接到 NUMA 与交织，`summary:` 同步改写。
+- **concepts/cpu-cache-coherence** — 新增 `### cache line 之后的那一层：一致性只管 64B，不管它落在哪条通路`（L83）。要点：**一致性粒度是 64B 行，而交织粒度必须是 64B 的整数倍**——两者在同一处耦合；否则一条 cache line 会横跨两条内存通路，MESI 无法维持。
+- **concepts/memory-spd-xmp-ecc** — 新增 `### SPD 住在哪一层`（L61）。此前 SPD 在页内是「DIMM 上的一颗 EEPROM」这一句背景；本轮把它落到 DRAM 层级的坐标系里（DIMM 级，跨 Rank），`summary:` 同步改写。
+- **summaries/memory-spd-xmp** — 只加一句交叉引用（→ [[concepts/dram-physical-hierarchy]]），`updated` → 2026-12-10。**页面级 `summary:` 有意保留原 EEPROM 框架未改**——正文没有新增实质 claim，不宜为对齐索引描述而修改摘要（见「降级与跳过」第 4 条）。
+- **skills/linux-vm-debugging** — NUMA 场景补 `numastat -m` 与 `xargs numastat -p` 三例，并说明每列对应一个 Node 的本地/远端命中；顺带修正**既有**缺陷：该页有 **8** 个 `### N.` 场景小节，但 `summary:` 与索引描述都写「七大场景」，已统一为八大（`git show HEAD:` 确认是历史遗留，非本轮引入）；同时把 6 个 tag 裁到 5 个（去掉 `虚拟机监控`）。
+- **synthesis/hardware-layer-debugging-landscape** — 五条规律 → **六条**，新增 `### 6. 并联而非加宽——带宽靠增加通路，不靠加宽单路`。同时修掉一个**既有**缺陷：该页 frontmatter 曾有两个 `updated:` 键，已合并为一个。
+
+### 关键判断
+
+1. **「重叠来源合并」**：`服务器内存一共 4 大类交织.md`（1,313 B）与 `内存交织 memory interleaving.md`（2,830 B）讲的是同一件事的两个颗粒度——前者是「服务器内存分四大类，各类都可以交织」的分类学，后者是「交织为什么存在、分几层」的机制。合并为一篇摘要，`source_files` 双列；4 大类那篇的 manifest 条目 `pages_created: []` + `note` 写明合并，**不**为它单造一页。
+2. **「原子域成篇」判据**：本轮两棵树各自构成一个完整原子域——机制层（DRAM 位宽怎么逼出层级）+ 抽象层（NUMA 的 Node 是分组而非硬件）+ 操作层（`numastat` 怎么看、交织该不该开）。三层齐备，故出 1 摘要 + N 概念 + 技能改动，而不是六篇平行摘要。
+3. **跨域洞察的落点**：地址位是**自顶向下逐级下放**的——NUMA node → channel → rank → die，同一个物理地址的 bit 段依次交给下一级做选择；**所谓「交织」就是决定「哪几个 bit 归哪一级用」**。^[inferred] 这条把两棵树的来源真正缝在一起，写进了 `concepts/memory-interleaving` 与 synthesis 第六条规律。
+4. **可信度分级**：`Linux 操作系统/` 与 `物理硬件/` 都不属 `Self learn/`，按 CLAUDE.md 为**高可信度**，均**未加** `credibility: low`。
+5. **置信度如实低**：三篇摘要各 1 个（或并列 2 个）来源，`min(1/3,1)×0.5 + 0.55×0.5 = 0.44`；合并双源那篇按 `min(2/3,1)` 算得 0.50；两个概念页因整合多源取 0.52 / 0.55。**未因「讲得清楚」而上调**。
+
+### 来源中的缺陷（已标 `^[ambiguous]`）
+
+- `内存交织 memory interleaving.md` **§3「NOC实现内存交织」是一个空标题**——只有标题没有正文。摘要中该节标注 `^[ambiguous]`，manifest `note` 同步记录。
+- `Linux Numa架构.md` **§1 的两个例子互相矛盾**：一处按 4 socket × 2 node × 8 thread = 64 推算，另一处 `lscpu` 输出是 4 socket × **1** node × 6 core × 2 thread = 48。两者显然来自不同机器，但原文从未说明。摘要按「术语口径」取用、不取用具体数字。
+- **未运行的脚本**：`Linux Numa架构.md` 内含 `/proc/cpuinfo` 解析脚本与 `lscpu` 输出。按 Content Trust Boundary，均作为**内容**引用（行内代码/描述思路），**未执行**，也未在本机 `grep /proc/cpuinfo` 代跑。
+
+### 索引 / 日志 / 快照
+
+- `index.md`：+5 条（Summaries 3 / Concepts 2）；刷新 6 条描述（`linux-memory-management` / `cpu-cache-coherence` / `linux-vm-debugging` / `memory-spd-xmp` / `memory-spd-xmp-ecc` / `hardware-layer-debugging-landscape`）。**同时修掉索引自身的陈旧**：文件头 `updated: 2026-12-09` 且「上次更新」横幅停在 **2026-12-02**（连跨两轮未动），已补 12-10 横幅并把 `updated` 推到 2026-12-10；旧横幅降级为「同日上一轮 / 同日更早一轮」以免出现两条连续同名横幅。
+- `.manifest.json`：`sources` 1015→**1019**；`stats` 八项重算为 `total_sources_ingested 1019 / total_pages 270 / total_concepts 120 / total_summaries 79 / total_entities 22 / total_skills 25 / total_synthesis 7 / last_updated 2026-12-10`；顶层 `last_ingest` → 2026-12-10。
+- `hot.md`：本轮重写（替换式）—— 新增 12-10 轮 Recent Activity、来源/页数推进到 1019 / 270、新增「NUMA–交织–位宽」线程、按实测刷新积压口径。**未对上一轮内容做事后改写**：核对后发现上一轮并未写错（见「降级与跳过」第 2、3 条）。
+- `log.md`：本条。
+
+### 降级与跳过（必须明说的）
+
+1. `obsidian-wiki` CLI **未安装** ⇒ `cache-check` / `cache-update` / `batch-plan` / `ingest-guard` / `memory sync|index|hot|log` / `lint` / `trust-check` / `snapshots set` / `code-understand` **全部不可用**。SHA-256 手算，四处账本手改。`WIKI_STAGED_WRITES` 未设 ⇒ 直写 `wiki/`，无 `_staging/`。目录 6 文件，未达 `batch-plan` 的 >20 文件阈值。`wiki/_meta/` 不存在 ⇒ 无 `taxonomy.md` / `trust-ledger.json`。
+2. **一条「上一轮写错了」的判断，核对后不成立——如实记在这里**：上一轮核对 manifest 时我给键加了 `raw/sources/` 前缀去查，查不到，笔记里据此留下「`物理硬件/` 整棵树未登账」的结论。本轮重读 `wiki/hot.md` 全文：**该文件从未写过这句话**。它的原话是磁盘侧口径——「32 个 `.md` 未登账 / 483,228 B，其中 `CPLD和FPGA.md`、`Raid卡缓存策略.md` 连键都没有」——这一句是**对的**，已逐条实测确认（两文件 `in ks` 均为 `False`；同时 `物理硬件/` 树下实有 **15** 条键在账上）。根因是我给键错加了前缀：manifest 的键**本就相对 `raw/sources/` 且不带前缀**（如 `物理硬件/内存/ECC纠错机制.md`）。**故本轮不存在「从 hot.md 撤回」这个动作**——是笔记错了，不是文件错了，也不是账本错了。记档防再犯。
+3. **一条「矛盾」核对后同样不成立**：上一轮笔记里另记着「`hot.md` 把『ECC 页无独立摘要』列为 Flagged Contradiction」。本轮重读该文件，**Flagged Contradictions 六条中并无 ECC 项**。翻账本 `note` 亦可确认 `sparse note (CRC vs Hamming) - folded into memory hardware concept page, no standalone summary` —— 2026-11-06 起就是**有意折叠**，不是遗漏。两条笔记一并作废，`hot.md` 在这两点上无需改动。教训：**转述笔记里的「文件写错了」必须先回读原文件再动手**，否则会去修一个不存在的错误。
+4. **`summaries/memory-spd-xmp` 的 `summary:` 有意未刷新**：索引描述已扩写到「DIMM 上那颗 8 针 EEPROM / POST 阶段 / XMP 写在 SPD 特定区域」，但页面级 `summary:` 仍是原来的 EEPROM 框架。理由是页面正文本轮只加了一句交叉引用、无新增实质 claim，为对齐索引而改摘要属于装饰性改动。这是一处**有意的两层不一致**，在此明写。
+5. **联网核验未做**：tavily MCP `rea` 仍是 CONNECT_TIMEOUT。CLAUDE.md 规定 tavily 达月度上限前不得启用原生 WebSearch，本轮是连接失败而非配额耗尽，故亦未降级。本轮六源均为本地全文，所有 claim 可回溯到原文，不依赖联网。
+6. **`index.md` 格式与 CLAUDE.md 不一致（既有，非本轮引入）**：规范写 `- [[page-name]] — 摘要 ( #标签)`，实际 269 条 bullet **全部**是 markdown 链接 + 反引号标签。本轮按邻近条目保持一致，**未**单方面改造 269 条。
+7. **未执行 `git commit` / `push`**（老板未要求）。
+
+### 验证
+
+- 六条来源键的磁盘 SHA-256 与 manifest 逐一比对：**6/6 全等**。
+- `.manifest.json` 改写走「读 JSON → `json.dumps(indent=2, ensure_ascii=False)` → `\n`→`\r\n`」的字节级往返：518,471 → **521,666 B**，`crlf=12561 lf=12561`（纯 CRLF、无尾换行），往返稳定（sha `60d5ceed13f3`），顶层键序与既有 1015 条键值**未变**（仅 SPD 一条按计划重盖）。
+- 库内页面实测：`total_md=270 / concepts=120 / entities=22 / projects=1 / recommendations=16 / skills=25 / summaries=79 / synthesis=7`，与 `stats` 逐项相等。
+- `index.md` 改后 **78,927 B**、CRLF 421、有尾换行、**269** 条 bullet、**32** 个 `## ` 标题（与 HEAD 相同，无结构漂移）。复查：269 条**目标路径全部唯一、零重复条目、全部命中磁盘文件**（0 断裂）。另有 3 组**同名跨分类 slug**——`binary-tree-basics`（既有）、`dram-physical-hierarchy` 与 `memory-interleaving`（本轮新建）——每对都是 `summaries/X.md` + `concepts/X.md` 各一条，属既定约定而非重复条目：按**页面名**扫会看到 3 个重名，按**目标路径**扫是 0 重复。唯一未入索引的页面是 `recommendations/1-Day learn.md`（老板填学习主题的工作文件，按设计不进索引）。
+- **对账修正**：上一版此处写「78,924 B」，本轮复测为 78,927 B——差 3 字节，系最后一遍微调条目描述时未回头重测，非损坏（全部链接可解析、无截断）。**另把「+5 条」与「HEAD 266→269 = +3」的账对齐**：+5 是相对**上一轮已去重后的 264 条**（Summaries 3 / Concepts 2）；HEAD 的 266 条里仍带着上一轮（尚未提交）删掉的两条重复枢纽条目（`concepts/linux-os-virtualization-landscape` 在 L161、`concepts/k8s-cloud-native-landscape` 在 L391 各重复一次），故 264 + 5 = 269、266 − 2 + 5 = 269，两个口径都对，差的是那 2 条历史重复。
+- 11 个被触及页面的 frontmatter 全量导出核对：每页恰好 **1 个** `created:` + **1 个** `updated:`（上一轮 `hardware-layer-debugging-landscape` 的重复 `updated:` 键已消）。
+
 ## [2026-12-08] UPDATE | 本 vault 自同步（`/wiki-update`，delta 覆盖 2026-12-01→2026-12-08 六轮）
 
 - [2026-12-08T17:12] UPDATE project="my-obsidian-wiki" source_repo=github.com/StackTony/my-obsidian-wiki commit_from=1b66772 commit_to=89a4e6a commits=2 pages_created=0 pages_updated=3 manifest_pages_in_vault=10->27 mode=append staged=false
@@ -1747,3 +1892,72 @@ title: Wiki Log
 - **本轮未建 `summaries/userspace-io-spdk-dpdk.md`（偏离 CLAUDE.md Ingest 第 2 步，已记账）**：CLAUDE.md 流程第 2 步写的是「蒸馏写入 `wiki/summaries/[source-name].md`」，而本轮只写了 concept 页。客观数据：全 vault 267 条有产出的 manifest 条目里，只有 78 条带 `summaries/` 页（约 29%），不写 summary 已是本 vault 的多数做法；但同一 session 的「Linux 定时器」就写了 `summaries/linux-timers.md`，而「PCIe AER」和本轮都没写，说明我自己的执行不一致。不补写的理由：2,625 B 来源已被单个 concept 页全覆盖，再写一页 summary 会是近乎逐句重复，反而拉高本已 1.61× 的蒸馏比。待老板裁定：summary 页是否强制（若强制，本轮与 AER 都需回补）。
 - **交叉引用扫描后补登 3 页（已回改 manifest 与本条记录）**：新页自带 `relationships: replaces → [[concepts/linux-io-stack]]`，但 io-stack 当时只在延伸阅读里列了 IO 模型与 IOMMU，没有回指。扫描后确定 4 个候选，落实 3 个：① `concepts/linux-virtio-architecture`（该页把 DPDK 写成 vhost-user 后端，与新页的「独立绕过路线」定位表面冲突，必须解释区分）；② `concepts/linux-io-models`（定位为「五种 IO 模型之外的第六条路径」）；③ `concepts/linux-io-stack`（本页描述的五层内核栈与用户态旁路是同一块硬件上的互斥选择）。未落实的 2 个：`synthesis/virtio-architecture-evolution`（纯 Virtio 演化综合，桥接已由 `concepts/linux-virtio-architecture` 承担）、`concepts/iommu-group-domain-isolation`（其「用户态驱动」是 IOMMU Container/Group 语使，与 DPDK 语义不同）。
 - **新页 `tier` 从 `supporting` 改为 `core`**（回改，有实测依据）：初写时按「新页默认 supporting」落字，此时入链 4 条；补完 io-stack 后对知识页入链为 **5**（device-passthrough×2、zero-copy×2、io-models、io-stack、virtio，按页计 5 页），触发 CLAUDE.md「入链 ≥5 → core」阈值。
+
+## [2026-12-09] MAINTAIN | `hot.md` 压缩重写（107,858 B / 194 行 → 5,704 B / 44 行；含同日多次修订）
+
+- [2026-12-09T14:40] MAINTAIN target="wiki/hot.md" mode=compress pages_touched=1
+  - 触发：CLAUDE.md 规定 `hot.md` 为「~500字的近期活动语义快照」，实测已达 107,858 B / 194 行（正文 61,497 字符，约 **123×** 规范字数；字节数则是 500 B 的 215 倍）。病灶明确——此前每次 ingest 只追加不收敛。
+  - 处置：整体重写而非删减。四节结构（Recent Activity / Active Threads / Key Takeaways / Flagged Contradictions）与 frontmatter 两字段（`title` / `updated: 2026-12-09`）原样保留；`wikilink` 保留 3 条（`concepts/userspace-io-spdk-dpdk`、`concepts/linux-device-passthrough`、`concepts/pcie-aer-architecture`），逐条验证目标存在。
+
+### 核心判断
+
+1. **不按 500 字硬砍，但仍未达到规范值——此为已知偏差，不掩饰**。规范写「~500 字」，实际正文 **3,046 字符**（约 6.1×）；字节 107,858→5,704（**5.3%**），字符 61,497→3,046（**5.0%**）。理由：同一份 CLAUDE.md 又规定其作用是「下次 session 不需要遍历全 vault，直接从 `hot.md` 恢复上下文」，而 500 字装不下 12 条未清欠账 + 7 条待裁定事项。取「**可扫描的快照**」为真实约束而非字数。若老板认为仍须压到 500 字，唯一可行的做法是把 Key Takeaways 整节移入 `concepts/` 或 `synthesis/` 另立一页、`hot.md` 只留指针——那会改变本文件的性质，需另行拍板。
+2. **删的是流水，不是判断**。Recent Activity 从 **36** 条 400–2,500 字的段落压成 4 条单行（含一条概括更早的 10 轮）；完整流水在 `log.md` 本就齐全，`hot.md` 重复承载是纯冗余。
+3. **Key Takeaways 从 72 条压到 10 条（删 62 条），只留「换个说法就推不出来」的**。保留判据：用户态驱动 = 删掉内核而非换更快的内核；「OS 看不见」≠「没发生」；AER 的发现与决策是两个驱动角色；虚拟化损耗的唯一自变量是数据面转发层数；两条「四步演进」跨的不是同一个边界；MoE 把全局一致性交给局部函数；协程是 reactor 的用户态封装；概率性输出只能校验契约；时钟域四条。删掉的是各页正文已有的细节复述。
+4. **Flagged Contradictions 从 21 条收紧到 6 条，判据是「忘了就会引错」**：FP8 双口径（1%–3% vs 0.25%，差一个数量级）、Chatterbox 的 23 种与零 ms 数字、PixelRAG 双模型/双爬虫口径、LEANN 全部存储数字未验证、时钟域代际混用 + OverlayFS `st_ino`。另外把 7 条待老板裁定并入本节末尾一条，避免散落在 Active Threads 里被忽略。
+
+### 索引 / 日志 / 快照
+
+- `hot.md`（保持 LF-only，CRLF 0，单尾换行）：107,858→**5,704 B**，194→**44 行**，SHA-256 `311dd78f…`→`27dec186…`。四节标题位置：`# Hot Cache` L6、`## Recent Activity` L10、`## Active Threads` L17、`## Key Takeaways` L24、`## Flagged Contradictions` L37。各节 bullet 数：4 / 4 / 10 / 6（压缩前实测 36 / 18 / 72 / 21）。
+- **回滚路径（两条，均已验证）**：① git `HEAD:wiki/hot.md` 就是压缩前的字节，107,858 B、sha256 `311dd78f5752894550b9e7c6a37aa3214c9a4cb87d4646d774704d38594559e7`，与 ② `D:/tmp/hot-pre-compress-20261209.md` **逐字节相同**（本轮实测比对 `identical True`）。因此回滚是持久的（走 git），`D:/tmp` 那份只是便捷副本，不依赖它。
+- `index.md` / `.manifest.json` **未动**：`hot.md` 是根级跟踪文件，不入 `index.md`、不占 `stats.total_pages`（265 不变）。
+- `log.md` 上一条（用户态驱动IO）里的「191→**194** 行，102,765→**107,858 B**」为当时实况，**不改写**；本条记录压缩后的新基准。
+- `projects/my-obsidian-wiki.md` **连带小修**（同一纪律的落地处，原先没写对）：① 运营模式里「每次重大写入后更新 ~500 字语义快照」正是把偏差合法化的那句话，改为「替换而非追加」并附本轮实测数字（107,858 B→5,704 B，5.3%）；② `summary` 里「1013 来源、247 内容页」为 11 月旧数，改为 1015 / 265；③ `updated: 2026-12-08`→`2026-12-09`；④ `待 ingest 积压` 一节口径过时：`磁盘 1039 / manifest 1013`→`1041 / 1015`；⑤ **一处事实错误更正**——原文称 `计算.md`、`Agent沙箱技术选型`、`RAE`、`STAR`、`CPLD`、`Raid` 「在 manifest 里登记条目但 `pages` 为空」，12-09 逐条探针复核，**这六个在账本里连键都没有**（`/计算.md`、`/RAE/`、`/STAR/`、`Agent沙箱技术选型`、`/CPLD`、`Raid` 六次查询全返回 0；且全账本 1015 条无一条带旧式 `pages` 键），它们属「32 个未登账文件」而非「已登账零产出」；`Harness Engineering` 那 21 个才是真的「已登账但 `pages` 全空」，该目录磁盘 23 个文件、2 个连键都没有；⑥ `空占位来源 13 个`→`12 个`（用户态驱动IO 已补齐），分类分项同步改为 内存 3 / 文件系统 3 / AI 2 / IO 栈 1 / 网络 1 / 锁 1 / 数据结构 1。该文件 LF-only，改后 crlf 仍为 0，仍 105 个换行；23,447→**24,011 B**（105 行不变），SHA-256 `07012e26…`→`17a9b396…`（本轮收尾值）。
+
+### 遗留
+
+- **两处数字在压缩时修正（原 `hot.md` 中的错）**：① 12 个 0 字节源的分类分项原写「IO 栈 2、网络 1、AI 2」等，实测为 内存管理 3 / 文件系统 3 / AI 2 / IO 栈 1 / 网络 1 / 锁机制 1 / 数据结构 1（合计 12，逐文件 `os.walk` + `getsize==0` 枚举确认）；② 原「11-28→12-03 另有 8 轮」的日期区间与所列条目不符（所列 SMMU 在 11-24、tick 在 11-17、OverlayFS 在 12-01，均不在该区间），改为「11-24→12-02 择要」并列 10 条，不再声称轮次数。
+- **`hot.md` 无 `category` / `tags` / `summary` / `base_confidence` / `lifecycle`**：与 `index.md`、`log.md` 同属根级跟踪文件，不适用知识页 frontmatter schema。此判断沿用既有约定，未在本轮改变。
+- **压缩后的维护纪律**：「每次重大写入操作后更新」应理解为**替换**而非追加。若后续 ingest 继续往 Recent Activity 追加，该文件会在数月内重新膨胀到本轮之前的规模——这是本轮修掉的结构性问题，需要靠写入方式保持。
+- 前轮 7 条待裁定事项（`credibility` 判定基准、summary 页是否强制、`pcie-aer-architecture` tier、单值 `source_dir`、virtio 源重蒸、孤儿算子条目、SPDK 页 `echo` 风险警示）**仍未裁定**，已并入 `hot.md` 的 Flagged Contradictions 末条以便下次 session 直接看到。
+- **压缩后补回的一条，及两个口径的区分（同日二次修订）**：压缩稿把 `物理硬件/芯片/CPLD和FPGA.md`、`物理硬件/磁盘/Raid卡缓存策略.md` 从「待入库」名单里丢了。复核结论是**不是知识丢失，是两个真实存在但从未入库的源**——两文件在磁盘上分别 2,705 B / 2,612 B，且 `物理硬件/` 目录 manifest 12 键 vs 磁盘 14 文件，差的正是这两条，**连键都没有**。已在 `hot.md` Active Threads 补回并改为双口径表述：**账本侧 748 条** manifest 条目无产出页（711 `Self learn/` + 37 非 `Self learn`，后者含 13 条 0 字节记录 + 24 条非空却零产出；13 条中磁盘现存 12，余 1 条为孤儿键），**磁盘侧 32 个** `.md` 未登账 / 483,228 B。过去把这两个数混着说，是历次「积压到底几个」说不清的直接原因。
+
+## [2026-12-09] WIKI_UPDATE | 本 vault 自同步 `89a4e6a..457de6c`（1 提交 / 0 新 / 0 改知识页 → 记账同步）
+
+- [2026-12-09T18:28] WIKI_UPDATE project="my-obsidian-wiki" source_dir="." sources=0 pages_created=0 pages_updated=0 mode=append staged=false
+  - **delta 恰为一个 squash 提交**：`git merge-base --is-ancestor 89a4e6a HEAD` 退出 0（ancestor 检查通过，无 rebase）；`git log 89a4e6a..HEAD` 只有 `457de6c linux时钟系统`——39 个文件、+4,181/−146，含 2 处纯重命名（R100）。
+  - **知识页已在该提交内**：delta 中 28 个 `wiki/*.md`（9 A / 19 M）。9 个 A 页（`concepts/hrtimer`、`pcie-aer-architecture`、`posix-timers-and-itimer`、`timer-implementation-structures`、`user-space-clocks-and-vdso`、`userspace-io-spdk-dpdk`、`skills/hrtimer-usage-patterns`、`summaries/linux-hrtimer`、`summaries/linux-timers`）中有 7 个已在 `pages_in_vault` 里，只差 2 个。
+  - **本轮性质是记账同步，不是新蒸馏**：知识页、index 条目、log 条目上次都已写好，只补 manifest / index / log / hot / projects 五处账本。这正是 projects 页 L93 预测的场景。
+  - **`stats` 无需改**：已是 1015 源 / 265 页 / concepts 118 / summaries 76 / entities 22 / skills 25 / synthesis 7，`last_updated: 2026-12-09`。
+
+### 核心判断
+
+1. **「未提交工件」这条历史债务本轮归零**：projects 页原先写着 12-08 定时器轮产物「仍只在工作区」，`last_commit_synced` 与磁盘内容不重合。`457de6c` 落地后两者重合，那条警告已删、改写为「六轮由一次 squash 提交收口」。**这是本轮唯一一条真正消失的待办**，其余 backlog 逐项复核后数字未变。 ^[inferred]
+2. **`pages_in_vault` 只补 2 条，不是 9 条**：若按「delta 新增页 = 该入账」的直觉补 9 条，会重复登记 7 条已存在的路径。正确做法是拿 delta 的 A 列表逐个对 `pages_in_vault` 求差集（`concepts/pcie-aer-architecture.md`、`concepts/userspace-io-spdk-dpdk.md`）。238/265 页本就不在 `pages_in_vault` 里——该字段记的是「本项目的直接产出」，不是全库清单。 ^[inferred]
+3. **`index.md` 有 2 条断错分节的重复条目**：`concepts/linux-os-virtualization-landscape` 与 `concepts/k8s-cloud-native-landscape` 各自在 Concepts 节（L83 / L352）正确出现一次，又在 `## Synthesis (Linux)`（L161）与 `## Synthesis (云原生)`（L391）以「（同时在Concepts中索引）」后缀重复一次——**concepts 页却挂在 Synthesis 节下**。删掉后 264 条 bullet / 264 个唯一目标，加 1 个合法未列条目（`recommendations/1-Day learn.md`）正好 265 页，账平。 ^[inferred]
+4. **`index.md` frontmatter 日期落后正文两轮**：`updated:` 停在 `2026-12-08`，而正文早已含 12-09 的 AER / SPDK 项目条目。属于「正文改了但头没改」的典型漏更，本轮补到 12-09。
+
+### 置信度与标签
+
+- `projects/my-obsidian-wiki.md` 保持 `base_confidence: 0.76` / `lifecycle: draft` / `tier: supporting`：本轮只做状态对账，不引入新判断依据，来源仍是本人自述 + git 史。`summary` 已是「11 个知识域、1015 来源、265 内容页」，无需改。
+- 新增 2 条 `pages_in_vault` 的目标页 `provenance`/`confidence` 不动——它们由 12-09 两轮 ingest 建立，本轮不重写。
+
+### 索引 / 日志 / 快照
+
+- `.manifest.json`：`last_synced` `2026-12-08`→`2026-12-09`；`last_commit_synced` `89a4e6a8621c…`→`457de6cd4b5d1c60091c75b042e877715907cc67`；`pages_in_vault` 27→**29** 条。CRLF 12,491→**12,493**、仍无尾换行（518,378→518,471 B），已 `json.load` 复解析通过。
+- `index.md`：`updated:` → `2026-12-09`；删 L161 / L391 两条错分节重复。CRLF 416→**414**、77,079→**76,558 B**、bullet 266→**264**、唯一目标 264。
+- `projects/my-obsidian-wiki.md`：规模快照改 12-09 / 1015 / 265（concepts 118）；L38 尾句「最后一轮为未提交状态」改写；L39「未提交工件（重要）」整条替换为「12-08→12-09 由一次 squash 提交收口」。
+- `hot.md`：把 12-08 bullet 里夹带的自同步子句 `1b66772..89a4e6a`（0 新 / 3 更新）摘出来，独立成 12-09 `WIKI_UPDATE` 一条，写明 `89a4e6a..457de6c` 纯记账、`pages_in_vault` 27→29、index 清 2 条重复；仍是「替换」而非追加，5,704→**5,924 B**（+220 B，仅净增一条活动行），四节结构与 wikilink 全保留，仍为 LF-only、无尾换行。
+
+### 工具降级
+
+- `obsidian-wiki` CLI 未安装 ⇒ **Step 3b `code-understand` 跳过**（本就是优化项，非必需；且本 vault 无源码，焦点图无意义）。
+- **Step 6 `memory sync` 跳过** ⇒ manifest / index / log / hot 四处改用 Python `json`+`hashlib` 与 Edit 手工写入，逐文件校验字节数、CRLF 数、尾换行。
+- **Step 7 跳过：`QMD skipped: QMD_WIKI_COLLECTION unset`**（`.env` 不存在，无该变量）。
+- `wiki/_meta/` 目录不存在 ⇒ `taxonomy.md` 与 `trust-ledger.json` 均不可用，未做标签规范化与置信度账本校验。
+
+### 遗留
+
+- `index.md` L8 / L10 / L12 三段斜体「上次更新」仍是 12-01 / 12-02 轮次的描述，与正文的 12-09 状态脱节；属历史叙述不是错，但每轮都在变旧，待定是否改为「近期轮次摘要」或整体移除。
+- 老板待裁的 7 项（`credibility` 判据、`summaries` 是否强制、`pcie-aer-architecture` 的 tier、单值 `source_dir`、virtio 源重 ingest、孤儿算子键、SPDK 页 `echo` 风险提示）本轮**不催**，全部留在 `hot.md` 的 Flagged Contradictions。
+- 未登账积压 32 文件 / 483,228 B、12 个 0 字节占位、748 条无产出页条目，本轮只复核不改动。

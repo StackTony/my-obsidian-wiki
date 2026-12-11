@@ -8,19 +8,23 @@ relationships:
     type: related_to
   - target: "[[concepts/virtual-memory-and-paging]]"
     type: related_to
+  - target: "[[concepts/dram-physical-hierarchy]]"
+    type: related_to
+  - target: "[[concepts/memory-interleaving]]"
+    type: related_to
 source_dir: 物理硬件/内存
-source_files: [内存频率SPD、XMP.md, ECC纠错机制.md]
-summary: 内存条硬件层三件事：SPD EEPROM自描述参数供BIOS自动配置；XMP是写入SPD的官方超频预设；ECC纠错从冗余比对演进到汉明码——纠1bit错、检2bit错，CRC只能检错不能定位。
+source_files: [内存频率SPD、XMP.md, ECC纠错机制.md, 内存物理结构.md]
+summary: 内存条硬件层三件事：SPD EEPROM自描述参数供BIOS自动配置、且它本身住在DRAM层级的哪一层；XMP是写入SPD的官方超频预设；ECC纠错从冗余比对演进到汉明码——纠1bit错、检2bit错，CRC只能检错不能定位。
 provenance:
-  extracted: 0.68
-  inferred: 0.24
+  extracted: 0.70
+  inferred: 0.22
   ambiguous: 0.08
-base_confidence: 0.57
+base_confidence: 0.59
 lifecycle: draft
 lifecycle_changed: 2026-11-06
 tier: supporting
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-10
 ---
 
 # 内存硬件基础：SPD、XMP与ECC
@@ -54,6 +58,12 @@ updated: 2026-11-06
 
 SPD(参数自描述)与XMP(超频预设写入SPD)是**配置链**；ECC是**可靠性链**——三者共同回答"这根内存条是什么、能跑多快、数据可不可信"。 ^[inferred]
 
+### SPD 住在哪一层
+
+SPD 的宿主是一根 **DIMM**（内存条）——它描述的是这根条的厂商、容量、行列地址、时序，而不是单颗颗粒。因此 SPD 读取粒度天然是 DIMM，一根条一个 EEPROM。DIMM 内部再分 Rank（正反两面各一组颗粒、各自片选），Rank 由多颗 Chip 并联凑够 64 bit 数据宽度。换句话说：**SPD 描述 DIMM，DIMM 由 Rank 组成，Rank 由 Chip 并联而成**——这三层是 SPD 参数得以成立的物理前提。 ^[inferred] 层级细节见 [[concepts/dram-physical-hierarchy]]。
+
+ECC 的余量也落在这条位宽链上：DDR5 每通道 32 bit 数据要 40 bit 传输宽度，多出的 8 bit 就是 ECC 校验位——它和"64 bit = 8 × 8 bit 颗粒"是同一个位宽账本的两面。 ^[inferred]
+
 ## 未解问题
 
 - ECC内存在消费级平台的支持限制(Intel非WS/至强、AMD部分开启)未在来源中涉及。 ^[inferred]
@@ -63,3 +73,4 @@ SPD(参数自描述)与XMP(超频预设写入SPD)是**配置链**；ECC是**可�
 
 - [[summaries/memory-spd-xmp]] — SPD/XMP来源文章蒸馏
 - raw/sources/物理硬件/内存/ECC纠错机制.md — 稀薄笔记(792字节)，内容直接并入本页
+- [[summaries/memory-physical-structure]] — 2026-12-10 追加：DIMM/Rank/Chip 层级与 64 bit 位宽账本

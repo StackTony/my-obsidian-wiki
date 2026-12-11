@@ -11187,8 +11187,8 @@
     },
     "物理硬件/内存/内存频率SPD、XMP.md": {
       "ingested_at": "2026-11-06",
-      "size_bytes": 2267,
-      "content_hash": "sha256:bacd9892e736c1e453396d48b6c38a95e61e9b5bad14abe0354298bd0df9d691",
+      "size_bytes": 2268,
+      "content_hash": "sha256:607a798df4604649faaaa5b4a5eb5f88da19dcf3b97a92fad69eb697390d82de",
       "source_type": "document",
       "project": null,
       "pages_created": [
@@ -11196,7 +11196,8 @@
         "concepts/memory-spd-xmp-ecc.md"
       ],
       "pages_updated": [],
-      "modified_at": "2026-11-05T15:28"
+      "modified_at": "2026-11-16T20:56",
+      "note": "2026-12-10 re-stamp only (no re-distill): source was edited 2026-11-16 (2267->2268 B, hash changed). Five normalisations (strip trailing LF, strip trailing CRLF, CRLF->LF, append LF, append CRLF) all failed to reproduce the old hash, so the 1-byte delta is an unidentified content change rather than a line-ending artefact. Re-read the file and confirmed the distilled pages still match point-for-point, so only the ledger was re-stamped."
     },
     "物理硬件/磁盘/TRIM擦除指令.md": {
       "ingested_at": "2026-11-06",
@@ -12439,13 +12440,110 @@
         "synthesis/hardware-layer-debugging-landscape.md"
       ],
       "modified_at": "2026-12-09T11:01"
+    },
+    "Linux 操作系统/Linux 内存管理/Linux Numa架构.md": {
+      "ingested_at": "2026-12-10",
+      "size_bytes": 6090,
+      "content_hash": "sha256:793e3074a255b9ea10d69427d450fbe71161ebff3a304110473ae98032c4e29f",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/linux-numa-architecture.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-memory-management.md",
+        "concepts/memory-interleaving.md",
+        "skills/linux-vm-debugging.md",
+        "synthesis/hardware-layer-debugging-landscape.md"
+      ],
+      "modified_at": "2026-12-10T16:36"
+    },
+    "物理硬件/内存/内存物理结构.md": {
+      "ingested_at": "2026-12-10",
+      "size_bytes": 7004,
+      "content_hash": "sha256:4b25822de798453cfd9950a3b7b6217d9d92bb9f7219e12270118d559962b62c",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/memory-physical-structure.md",
+        "concepts/dram-physical-hierarchy.md"
+      ],
+      "pages_updated": [
+        "concepts/memory-spd-xmp-ecc.md",
+        "concepts/cpu-cache-coherence.md",
+        "synthesis/hardware-layer-debugging-landscape.md"
+      ],
+      "modified_at": "2026-12-10T16:26"
+    },
+    "物理硬件/内存/内存交织 memory interleaving.md": {
+      "ingested_at": "2026-12-10",
+      "size_bytes": 2830,
+      "content_hash": "sha256:74590e0480b52cca0d9dd2b422b15a56f0d7adb8b26314245c01856bee2f064f",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/interleaving-four-levels.md",
+        "concepts/memory-interleaving.md"
+      ],
+      "pages_updated": [
+        "concepts/linux-memory-management.md",
+        "skills/linux-vm-debugging.md",
+        "concepts/cpu-cache-coherence.md",
+        "synthesis/hardware-layer-debugging-landscape.md"
+      ],
+      "modified_at": "2026-12-10T16:12",
+      "note": "section 3 (NOC实现内存交织) is an empty heading in the source; marked ^[ambiguous] in the summary"
+    },
+    "物理硬件/内存/服务器内存一共 4 大类交织.md": {
+      "ingested_at": "2026-12-10",
+      "size_bytes": 1313,
+      "content_hash": "sha256:2bd492460acc05bd1a49b5001ef65ead8aaff857aa057cbc895d25752dd0a97c",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [
+        "summaries/interleaving-four-levels.md",
+        "concepts/memory-interleaving.md"
+      ],
+      "modified_at": "2026-12-10T16:26",
+      "note": "overlapping source: merged with 内存交织 memory interleaving.md into one summary (source_files double-listed), no separate summary page"
+    },
+    "Linux 操作系统/Linux 驱动管理/Linux SCSI 系统/SCSI协议 Sense Key错误码.md": {
+      "ingested_at": "2026-12-10",
+      "size_bytes": 12597,
+      "content_hash": "sha256:3e14e3533967b4f72df2b8562071a54ba941312fc5a03f1ac3ff15f3aff3f7cc",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "skills/scsi-error-code-diagnosis.md"
+      ],
+      "pages_updated": [
+        "summaries/linux-scsi-subsystem.md",
+        "concepts/linux-io-stack.md"
+      ]
+    },
+    "Linux 操作系统/Linux 驱动管理/Linux SCSI 系统/SCSI错误处理 代码分析.md": {
+      "ingested_at": "2026-12-10",
+      "size_bytes": 4124,
+      "content_hash": "sha256:45e4034c469161b8b48c5d8143c999cf52df2816abbcf39449465c8b74eb660a",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "concepts/scsi-error-handling.md"
+      ],
+      "pages_updated": [
+        "summaries/linux-scsi-subsystem.md",
+        "concepts/linux-io-stack.md",
+        "skills/linux-io-debugging.md",
+        "summaries/linux-block-subsystem.md"
+      ]
     }
   },
   "projects": {
     "my-obsidian-wiki": {
       "source_repo": "github.com/StackTony/my-obsidian-wiki",
-      "last_synced": "2026-12-08",
-      "last_commit_synced": "89a4e6a8621c999361393b600a9325aaf40fa24d",
+      "last_synced": "2026-12-09",
+      "last_commit_synced": "457de6cd4b5d1c60091c75b042e877715907cc67",
       "pages_in_vault": [
         "projects/my-obsidian-wiki.md",
         "skills/raw-source-link-sanitization.md",
@@ -12473,20 +12571,22 @@
         "entities/chatterbox.md",
         "summaries/pixelrag-visual-rag.md",
         "concepts/visual-rag-pixel-native-retrieval.md",
-        "summaries/leann-low-storage-vector-index.md"
+        "summaries/leann-low-storage-vector-index.md",
+        "concepts/pcie-aer-architecture.md",
+        "concepts/userspace-io-spdk-dpdk.md"
       ]
     }
   },
-  "last_ingest": "2026-12-09",
+  "last_ingest": "2026-12-10",
   "created": "2026-06-01",
   "stats": {
-    "total_sources_ingested": 1015,
-    "total_pages": 265,
-    "total_concepts": 118,
-    "total_summaries": 76,
+    "total_sources_ingested": 1021,
+    "total_pages": 272,
+    "total_concepts": 121,
+    "total_summaries": 79,
     "total_entities": 22,
-    "total_skills": 25,
+    "total_skills": 26,
     "total_synthesis": 7,
-    "last_updated": "2026-12-09"
+    "last_updated": "2026-12-10"
   }
 }

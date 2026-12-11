@@ -5,7 +5,7 @@ tags: [linux, 硬件, 缓存, cpu, 内存管理]
 aliases: [CPU缓存一致性, MESI协议, Cache Coherence]
 source_dir: "Linux 操作系统/Linux 内存管理"
 source_files: [Linux CPU Cache缓存一致性：从理论到实战.md, Linux CPU是如何读写内存的？.md]
-summary: "CPU读写内存完整路径(寄存器→L1/L2/L3→内存→磁盘)、cache line结构与局部性原理、MESI缓存一致性协议、伪共享与缓存友好编程实践。"
+summary: CPU读写内存完整路径(寄存器→L1/L2/L3→内存→磁盘)、cache line结构与局部性原理、MESI协议演进、伪共享与缓存友好编程；并说明一致性粒度只有64B行，不管这一行落在哪条内存通路。
 provenance:
   extracted: 0.72
   inferred: 0.23
@@ -15,7 +15,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-10
 tier: supporting
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-12-10
 relationships:
   - target: "[[concepts/memory-barriers]]"
     type: related_to
@@ -25,6 +25,10 @@ relationships:
     type: related_to
   - target: "[[concepts/linux-lock-mechanisms]]"
     type: uses
+  - target: "[[concepts/memory-interleaving]]"
+    type: related_to
+  - target: "[[concepts/dram-physical-hierarchy]]"
+    type: related_to
 ---
 
 # CPU Cache与缓存一致性
@@ -76,6 +80,18 @@ MESI基于**总线嗅探(Bus Snooping)**：所有读写请求通过总线广播�
 
 CPU访问内存有两个来源：程序数据读写和指令读取（[[summaries/linux-memory-cpu-relationship|冯诺依曼架构]]下程序与数据一视同仁）。RISC用Load/Store指令显式访存，x86(CISC)指令可直接操作内存数据。 ^[inferred]
 
+### cache line 之后的那一层：一致性只管 64B，不管它落在哪条通路
+
+MESI 的粒度是 **cache line（64B）**——协议保证同一 line 在多个核心的副本一致，但它完全不关心这条 line 的物理页落在哪个 NUMA 节点、哪条内存通道、哪个 Rank 上。地址翻译交给 MMU（[[concepts/virtual-memory-and-paging]]），物理落点交给内存控制器的交织译码（[[concepts/memory-interleaving]]），三者是**三个互不干涉的层次**：
+
+| 层次 | 决策者 | 粒度 | 关注点 |
+|---|---|---|---|
+| 缓存一致性 | MESI 等协议 | 64B cache line | 多核副本是否同值 |
+| 地址翻译 | MMU + 页表 + TLB | 4KB 页（大页 2MB/1GB） | 虚拟地址 → 物理地址 |
+| 物理落点 | 内存控制器 + BIOS 交织配置 | 256B–2KB 交织粒度 | 连续地址摊到哪条通路 |
+
+一个推论：**交织粒度必须是 cache line 的整数倍**（256B = 4 × 64B），否则一条 cache line 会横跨两条通道，一次 line fill 就要拆成多个突发——所以交织粒度从来不会是 100B 这种值。 ^[inferred] 换句话说，上层（一致性）的粒度约束反向下推成了下层（交织）的设计前提，这与 [[synthesis/hardware-layer-debugging-landscape]] 的规律 2「信息断层需要显式下推」是同一种"上层约束下层"的形态。 ^[inferred]
+
 ## 未解问题
 
 - 各MESI变种（MESIF/MOESI）的具体性能差异缺乏来源间量化对比数据。 ^[ambiguous]
@@ -86,3 +102,4 @@ CPU访问内存有两个来源：程序数据读写和指令读取（[[summaries
 
 - `raw/sources/Linux 操作系统/Linux 内存管理/Linux CPU Cache缓存一致性：从理论到实战.md` — 缓存原理、MESI/MOESI/MESIF协议详解、伪共享、内存屏障与x86-TSO、基准测试、CAS与无锁队列实战
 - `raw/sources/Linux 操作系统/Linux 内存管理/Linux CPU是如何读写内存的？.md` — CPU读写内存完整路径、局部性原理、多核缓存一致性问题的直观推导
+- 2026-12-10 追加（未列入 `source_files`：来源在 `物理硬件/内存/`，与 `source_dir` 不同树）：`raw/sources/物理硬件/内存/内存交织 memory interleaving.md`、`raw/sources/物理硬件/内存/内存物理结构.md` —— 触发本页新增"cache line 之后的那一层"小节；两篇原文只谈硬件层，与 MESI 的层次切分是本文推断。详见 [[concepts/memory-interleaving]]、[[concepts/dram-physical-hierarchy]]

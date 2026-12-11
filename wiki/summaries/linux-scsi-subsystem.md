@@ -12,19 +12,23 @@ relationships:
     type: implements
   - target: "[[summaries/linux-pci-subsystem]]"
     type: related_to
+  - target: "[[concepts/scsi-error-handling]]"
+    type: related_to
+  - target: "[[skills/scsi-error-code-diagnosis]]"
+    type: related_to
 source_dir: Linux 操作系统/Linux 驱动管理/Linux SCSI 系统
-source_files: [Linux内核SCSI子系统.md]
-summary: SCSI 子系统三层架构（较高层/中间层/较低层）与 Initiator-Target-LUN 模型；CDB 6/10/16 字节命令族及 0x28 READ_10、0x2A WRITE_10、0x35 SYNCHRONIZE_CACHE 等核心操作码；scsi_host_template/scsi_cmnd 驱动骨架。
+source_files: [Linux内核SCSI子系统.md, SCSI协议 Sense Key错误码.md, SCSI错误处理 代码分析.md]
+summary: SCSI 三层架构与 Initiator-Target-LUN 模型；CDB 6/10/16 字节命令族与 0x28/0x2A/0x35 等操作码；scsi_host_template/scsi_cmnd 驱动骨架；Sense Data 四级解读与 EH 逐级恢复。
 provenance:
-  extracted: 0.85
-  inferred: 0.12
+  extracted: 0.84
+  inferred: 0.13
   ambiguous: 0.03
-base_confidence: 0.59
+base_confidence: 0.70
 lifecycle: draft
 lifecycle_changed: 2026-11-11
 tier: supporting
 created: 2026-11-11
-updated: 2026-11-11
+updated: 2026-12-10
 ---
 
 # Linux SCSI 子系统
@@ -98,16 +102,32 @@ CDB 通用字段：Opcode（第 0 字节，分发依据）、LBA 地址、Transf
 
 `scsi_alloc_queue` 建请求队列 → 块层下发 → 中间层组装 `scsi_cmnd` → 较低层 `queuecommand` 写硬件 → 硬件完成中断 → 驱动回调 `scsi_done` → 中间层解析 Sense、累计 `resid` → 回块层完成。 ^[inferred]
 
+`scsi_done` 之后并非只有「成功/失败」两条路：`scsi_complete()` 给出五种处置（成功完成 / 完成部分 IO 后重组重排队 / 重试 / 失败完成 / 进入 EH），判决由 `scsi_decide_disposition()` 依 hostbyte 与 Sense Data 做出。详见 [[concepts/scsi-error-handling]]。
+
+### 错误诊断与恢复
+
+源目录的另两份文档补上了这条链路的两端：
+
+| 环节 | 做什么 | 页面 |
+|---|---|---|
+| 读懂错误 | hostbyte → driverbyte → Sense Key → ASC/ASCQ 四级阶梯；10 个 hostbyte、15 个 driverbyte（含 6 个建议动作位）、13 个 Sense Key、20 组 ASC/ASCQ | [[skills/scsi-error-code-diagnosis]] |
+| 处置与恢复 | `scsi_complete()` 五种结局；EH 线程按 LUN → I_T nexus → port → HA 逐级升级 | [[concepts/scsi-error-handling]] |
+
+判据提醒：只有 driverbyte 含 `DRIVER_SENSE`（0x08）时 Sense Data 才是设备真实回报；hostbyte 非 `DID_OK` 时设备根本没回过话，此时解读 Sense Key 会得到完全错误的结论。 ^[inferred]
+
 验证工具链：`sg3_utils`（`sg_inq` 查 INQUIRY、`sg_readcap` 查容量、`sg_turs` 测就绪、`sg_verify` 校验 LBA 区间、`sg_sync` 刷缓存）。
 
 ## 未解问题
 
-- 中间层的错误恢复状态机（EH，`scsi_eh_*`）只有结论级描述，缺超时/重试/设备重置的分支条件。
+- ~~中间层的错误恢复状态机（EH，`scsi_eh_*`）只有结论级描述，缺超时/重试/设备重置的分支条件。~~ 已由 `SCSI错误处理 代码分析.md` 补上判决分支与 LIBSAS 四级升级路径（见 [[concepts/scsi-error-handling]]）；仍缺的是重试计数的具体实现、超时值来源，以及通用 `scsi_unjam_host()` 与 LIBSAS 路径在升级粒度上的差异。
 - 多队列（blk-mq）与 SCSI 中间层队列的对接方式未展开。
 - SG_IO 透传（`sg` 驱动）与普通块 IO 的路径差异未覆盖。
 - UFS/NVMe 这类"不走 SCSI 命令集"的设备如何与本文模型对照，需另找来源。
+- Sense Key 表缺 `0x09`（VENDOR_SPECIFIC）与 `0x0c`（EQUAL）两键，源文未收录。 ^[ambiguous]
 
 ## 来源
 
 - `raw/sources/Linux 操作系统/Linux 驱动管理/Linux SCSI 系统/Linux内核SCSI子系统.md` — 野火 RK356x 驱动教程第 7 章：SCSI 基础、三层架构、核心结构体与函数、标准命令族、中间层源码解析、虚拟 SCSI 主机驱动实验
-- 交叉：[[summaries/linux-block-subsystem]]（bio/request 如何进入 SCSI）、[[concepts/linux-io-stack]]（五层 IO 栈全局位置）
+- `raw/sources/Linux 操作系统/Linux 驱动管理/Linux SCSI 系统/SCSI协议 Sense Key错误码.md` — Sense Data 结构、hostbyte/driverbyte/Sense Key/ASC-ASCQ 四级码表与合并速查表（原文来源为 sulabs.net 与 xxxdk.xyz 两处博客）
+- `raw/sources/Linux 操作系统/Linux 驱动管理/Linux SCSI 系统/SCSI错误处理 代码分析.md` — 五种处置、`scsi_decide_disposition`、EH 触发条件与 LIBSAS 六步恢复（原文来源为 CSDN 博客，含 4 张未本地化流程图）
+- 交叉：[[summaries/linux-block-subsystem]]（bio/request 如何进入 SCSI）、[[concepts/linux-io-stack]]（五层 IO 栈全局位置）、[[skills/scsi-error-code-diagnosis]]（四级错误码排查）、[[concepts/scsi-error-handling]]（EH 恢复架构）

@@ -2,7 +2,7 @@
 title: Agent 系统架构设计：从执行循环到智能协作
 category: summaries
 tags: [AI, Agent, 执行循环, Skill, Memory, Sub-agent]
-summary: Agent执行循环Observe-Think-Act架构：AgentLoop/AgentRunner分离设计、Skill vs Tool方法论区分、三层Memory（短期Session+中期history.jsonl+长期memory.md）+Consolidator压缩+Dream知识提取、Sub-agent完整AgentLoop实例+并发控制+禁止递归spawn、声明式架构+渐进式上下文加载+单一职责三大设计原则
+summary: Agent 执行循环 Observe-Think-Act 架构：AgentLoop/AgentRunner 分离、Skill vs Tool 边界、三层 Memory（Session+history.jsonl+memory.md）+Consolidator 压缩 +Dream 提取；Sub-agent 复用 AgentLoop、并发控制、禁止递归 spawn。附声明式架构与渐进式上下文加载原则。
 source_dir: AI 人工智能/AI Agent/Agent架构设计
 source_files: [Agent 系统架构设计：从执行循环到智能协作.md]
 provenance:

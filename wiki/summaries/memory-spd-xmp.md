@@ -15,12 +15,12 @@ lifecycle: draft
 lifecycle_changed: 2026-11-06
 tier: supporting
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-10
 ---
 
 # 内存频率SPD、XMP
 
-SPD与XMP的入门摘要。与ECC纠错整合后的概念页见 [[concepts/memory-spd-xmp-ecc]]。
+SPD与XMP的入门摘要。与ECC纠错整合后的概念页见 [[concepts/memory-spd-xmp-ecc]]；SPD 所在的物理层次（DIMM → Rank → Chip）见 [[concepts/dram-physical-hierarchy]]。
 
 ## 核心观点
 

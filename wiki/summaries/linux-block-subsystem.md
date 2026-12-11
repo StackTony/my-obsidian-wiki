@@ -24,7 +24,7 @@ lifecycle: draft
 lifecycle_changed: 2026-11-11
 tier: supporting
 created: 2026-11-11
-updated: 2026-11-11
+updated: 2026-12-10
 ---
 
 # Linux 块设备子系统
@@ -75,6 +75,7 @@ updated: 2026-11-11
 
 - 往上：VFS 的 `submit_bio` 进入块层；Page Cache 命中时不进块层（见 [[concepts/page-cache-vs-buffer-cache]]）。
 - 往下：现代 SSD/NVMe 走自己的队列，SATA/SCSI 盘经 [[summaries/linux-scsi-subsystem]] 转成 SCSI 命令。
+- 失败：SCSI 命令失败后，块层看到的是 SCSI 中间层消化过的结果——Sense 解析与重试在 [[concepts/scsi-error-handling]]，错误码怎么读在 [[skills/scsi-error-code-diagnosis]]。
 - 横向：调度器（Noop/Deadline/CFQ/BFQ）在 blk-mq 下变成 `mq-deadline`、`bfq`、`kyber`、`none` 的选择，见 [[concepts/linux-io-stack]]。
 
 ## 未解问题
