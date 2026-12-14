@@ -278,12 +278,8 @@ AI 嘴上跟你说一句「搞定了」，你怎么知道它是真的做完了�
 
 ![](https://ucc.alicdn.com/pic/developer-ecology/76njhrqo4f6z2_ca9f8cf655764f6bbbb8998f1e509e11.png?x-oss-process=image/resize,w_1400/format,webp)
 
-OK 就分享到这里，如果你想系统学习 AI 编程，欢迎阅读我免费开源的 [《Vibe Coding 零基础入门教程》](https://ai.codefather.cn/vibe)，上千张图、几十万字，带你从 0 开始快速学会 AI 编程，做出自己的产品、跑通变现全流程，一次拿捏。
+
 
 > 开源指路：[https://github.com/liyupi/ai-guide](https://github.com/liyupi/ai-guide)
 
 ![AI 编程教程](https://ucc.alicdn.com/pic/developer-ecology/76njhrqo4f6z2_90767257c30e47a9aacb33009f2b7ba0.png?x-oss-process=image/resize,w_1400/format,webp)
-
-我是鱼皮，持续分享 AI 编程干货。觉得有用的话记得点赞收藏和关注~
-
-你最常用的提示词技巧是什么？欢迎评论区聊聊。
