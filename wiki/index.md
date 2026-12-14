@@ -18,6 +18,7 @@ updated: 2026-12-10
 - [binary-tree-basics](summaries/binary-tree-basics.md) — 二叉树核心概念、三种形态、五个性质、四种遍历、链式/顺序存储与高频面试题原文摘要 — `数据结构` `二叉树` `遍历` `BST`
 - [red-black-tree-detail](summaries/red-black-tree-detail.md) — 红黑树五大性质、与4阶B树等价、12种插入情况、5类删除修复、AVL vs红黑树完整对比原文摘要 — `数据结构` `红黑树` `AVL` `平衡树`
 - [avl-redblack-btree-intro](summaries/avl-redblack-btree-intro.md) — BST→AVL→红黑树→B/B+树演进路线、各树特性对比、B+树更适合数据库索引的两大原因 — `数据结构` `AVL` `红黑树` `B树` `B+树`
+- [234-tree-predecessor](summaries/234-tree-predecessor.md) — 234树三类结点与红黑树的三组对应、插入分裂与删除借调的全部情形、四结点插入的变色逻辑 — `数据结构` `234树` `红黑树` `B树` `平衡树`
 - [graph-algorithms-overview](summaries/graph-algorithms-overview.md) — 图论算法学习路线全景图：BFS/DFS→并查集→最短路→拓扑→MST→强连通→二分图→网络流 — `数据结构` `图论` `BFS` `DFS` `最短路`
 
 ## Summaries (Linux)
@@ -207,6 +208,7 @@ updated: 2026-12-10
 - [binary-tree-basics](concepts/binary-tree-basics.md) — 二叉树核心概念：三种形态、五个性质、链式/顺序存储、四种遍历方式与高频面试题型 — `数据结构` `二叉树` `遍历` `递归` `BST`
 - [red-black-tree](concepts/red-black-tree.md) — 红黑树五大性质、与4阶B树等价性、12种插入+5类删除修复策略、AVL vs红黑树选型指南 — `数据结构` `红黑树` `AVL` `平衡树` `B树`
 - [b-tree-bplus-tree](concepts/b-tree-bplus-tree.md) — B树与B+树的多路搜索结构、B+树更适合数据库索引的两大原因、B树vsB+树关键差异 — `数据结构` `B树` `B+树` `数据库索引` `磁盘IO`
+- [234-tree](concepts/234-tree.md) — 234树三类结点的结构与命名由来、插入分裂与删除借调的全部情形，以及与红黑树的结点级映射 — `数据结构` `234树` `B树` `红黑树` `平衡树`
 - [graph-algorithms](concepts/graph-algorithms.md) — 图论核心算法全景：BFS/DFS遍历、最短路(Dijkstra/SPFA/Floyd)、拓扑排序、MST、并查集、Tarjan SCC、二分图匹配、网络流 — `数据结构` `图论` `BFS` `DFS` `最短路` `拓扑排序`
 
 ## Concepts (消息队列 & IO优化)

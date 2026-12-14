@@ -4,6 +4,14 @@ title: Wiki Log
 
 # Wiki Log
 
+## [2026-12-11] INGEST | 234树入库（红黑树的几何来源）
+
+- [2026-12-11T18:02] INGEST source="数据结构与算法/树/红黑树前传—234树.md" pages_updated=2 pages_created=2 mode=direct staged=false sha256=44bf318b
+- [2026-12-11T18:02] MERGE target="concepts/red-black-tree.md" sources=3 base_confidence=0.82（未变）— `## 与4阶B树的等价性` 由 3 条泛述扩为结点映射表（2结点↔单黑 / 3结点左倾↔红左子 / 3结点右倾↔红右子 / 4结点↔黑中红两边）+ 「一对多」结论；挂上 `derived_from [[concepts/234-tree]]`
+- [2026-12-11T18:02] MERGE target="concepts/b-tree-bplus-tree.md" sources=2 base_confidence=0.70→0.72 — 新增「特例：234树 = 4阶B树」，把 m=4 落到「子结点数∈[2,4]、关键字数∈[1,3]」
+- [2026-12-11T18:03] INDEX entries_added=2 entries_updated=0 total=271→273 sections="Summaries (数据结构与算法),Concepts (数据结构与算法)"
+- [2026-12-11T18:03] DRIFT-FLAG source="数据结构与算法/树/红黑树讲解.md" manifest_size=37075 disk_size=36407 manifest_sha256=bc295760 disk_sha256=27d036c9 status=unresolved — 未在本次请求范围内，已上报未处置
+
 ## [2026-12-11] DAILY-UPDATE | 日维护轮（freshness + index + hot + 周度 lint）
 
 - [2026-12-11T09:49] DAILY-UPDATE fresh=972 stale=43 missing=6 index_added=0 hot_refreshed=true lint=ran

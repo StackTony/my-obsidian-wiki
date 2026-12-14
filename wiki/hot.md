@@ -9,6 +9,7 @@ updated: 2026-12-11
 
 ## Recent Activity
 
+- [2026-12-11] INGEST — **红黑树补上「几何来源」**：`红黑树前传—234树` 入库（新源 1，2 新建 / 2 更新）。新建 [[summaries/234-tree-predecessor]] 与 [[concepts/234-tree]]（三类结点 + 插入分裂 / 删除借调的全部情形 + 结点级映射表）；[[concepts/red-black-tree]] 的「与4阶B树的等价性」由 3 条泛述扩成 4 行映射表并挂 `derived_from`；[[concepts/b-tree-bplus-tree]] 新增「234树 = 4阶B树」特例小节。来源 1021→**1022**，页 271→**273**（concepts 121→122）。**顺带发现**：`红黑树讲解.md` 实测漂移（磁盘 36,407 B / `27d036c9` vs 账本 37,075 B / `bc295760`，mtime 17:25:20），不在本次请求范围内，已挂 `DRIFT-FLAG` 待裁。
 - [2026-12-11] DAILY-UPDATE — 维护轮（无内容变更）：来源 **fresh 972 / stale 43 / missing 6**（43 条实测 37 条纯 CRLF 行尾漂移、**6 条真实内容变化**；6 条缺失中 3 条是改名：`OK【NO.560】`、`OK【NO.586】` 两份为纯改名，`Deepseek Harness/DSH几个插件推荐.md` → `Deepseek/` 为改名并**真删 5842→882 B**；另 3 条真消失，仅 `Linux 缓存IO和直接IO.md` 曾产页）。索引 271 条、悬空 0、漏收 0，**无需增删**。本轮触发周度 `wiki-lint`（距上次 10 天）。
 - [2026-12-10] INGEST — **SCSI 从「架构」补到「失败路径」**：Linux SCSI 系统三件套收口（新源 2，2 新建 / 4 更新）。新建 [[skills/scsi-error-code-diagnosis]]（hostbyte→driverbyte→Sense Key→ASC/ASCQ 四级查表 + `sg_sense` 取证）与 [[concepts/scsi-error-handling]]（`scsi_decide_disposition` 五种处置 + EH 触发条件 + LIBSAS 的 LUN→I_T nexus→port→HA 四级升级）；[[summaries/linux-scsi-subsystem]] 由单源升为三源并挂上两条失败路径指针。来源 1019→**1021**，页 270→**272**（concepts 120→121，skills 25→26）。
 - [2026-12-10] RENAME — 摘要页改名，消除与 concepts 的 basename 冲突：`dram-physical-hierarchy`→`memory-physical-structure`、`memory-interleaving`→`interleaving-four-levels`（6 处链接、2 条索引、3 条账本）。
@@ -28,6 +29,7 @@ updated: 2026-12-11
 
 ## Key Takeaways
 
+- **红黑树的旋转与变色不是调参技巧，是 234树 分裂/借调的几何投影** ^[inferred]：红黑树是 234树（4阶B树）的二叉化表示，一个黑结点 + 其红子结点共同对应 234树 的一个多关键字结点。四个规则的投影是——父与叔伯变黑、祖父变红 = 4结点分裂；兄弟染红、父染黑 = 2结点借调。由此红黑树五条性质里的「黑高相等」等价于「234树 所有叶子在同一层」。记规则不如记这张映射表。
 - **「读错误」和「处理错误」是两个不同的消费场景** ^[inferred]：前者是查表（`hostbyte → driverbyte → Sense Key → ASC/ASCQ` 四级，越往后越具体），后者是状态机（五种处置 + 四级升级复位）。合成一页会让架构页长出查表附录，所以拆成 skills + concepts 两页。
 - **EH 的升级顺序是按「影响半径」排的** ^[inferred]：LUN → I_T nexus → port → HA，每一步只是把更多设备卷进复位。判据是「能不能只牺牲一个 LUN」，所以先问 `TASK_IS_AT_LUN`，不能才往上走。
 - **内存层级不是设计出来的，是被位宽逼出来的** ^[inferred]：CPU 内存接口 64 bit，单颗 DRAM 只有 4/8/16 bit，所以必须并联多颗凑够位宽——那个并联单位就是 Rank。`64 / 8 = 8` 颗 x8 颗粒构成一个 64 bit Rank。每一层（Bank→Chip→Rank→DIMM→Channel）都在回答同一个问题。

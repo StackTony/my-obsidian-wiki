@@ -3,23 +3,25 @@ title: 红黑树
 category: concepts
 tags: [数据结构, 红黑树, AVL, 平衡树, B树]
 source_dir: 数据结构与算法/树
-source_files: [红黑树讲解.md, AVL树、红黑树以及B树介绍.md]
+source_files: [红黑树讲解.md, AVL树、红黑树以及B树介绍.md, 红黑树前传—234树.md]
 summary: 红黑树五大性质、与4阶B树等价性、12种插入+5类删除修复策略、AVL vs红黑树选型指南
 provenance:
-  extracted: 0.80
-  inferred: 0.15
+  extracted: 0.78
+  inferred: 0.17
   ambiguous: 0.05
 base_confidence: 0.82
 lifecycle: draft
 lifecycle_changed: 2026-06-11
 tier: supporting
 created: 2026-06-11
-updated: 2026-06-18
+updated: 2026-12-11
 relationships:
   - target: "[[concepts/binary-tree-basics]]"
     type: extends
   - target: "[[concepts/b-tree-bplus-tree]]"
     type: related_to
+  - target: "[[concepts/234-tree]]"
+    type: derived_from
 ---
 
 # 红黑树
@@ -42,13 +44,24 @@ relationships:
 
 ## 与4阶B树的等价性
 
-红黑树与4阶B树（2-3-4树）具有等价性——将红色节点上移到与父节点同层，就形成4阶B树结构：
+红黑树与4阶B树（2-3-4树）具有等价性——将红色节点上移到与父节点同层，就形成4阶B树结构。完整的结点模型与插入/删除规则见 [[concepts/234-tree]]，本页只列映射结论：
 
-- 黑色节点+红色子节点融合 → 1个B树节点
-- 黑色节点在中间，红色节点在两边
+| 234树结点 | 红黑树形态 |
+|-----------|-----------|
+| 2结点（1 元素 a） | 单个**黑色结点 a** |
+| 3结点（a<b）左倾 | 红色 a 作为黑色 b 的**左子** |
+| 3结点（a<b）右倾 | 红色 b 作为黑色 a 的**右子** |
+| 4结点（a,b,c） | **黑色 b 居中**，红 a 左、红 c 右 |
+
+三条推论：
+
+- 黑色节点 + 红色子节点融合 → 1个B树节点
 - 红黑树的黑色节点数 = 4阶B树节点总数
+- 一棵 234树 对应**多棵**红黑树（3结点可左倾或右倾），故二者是**一对多**
 
-这种等价性是理解红黑树插入/删除修复策略的关键框架——所有修复本质上都是在维护等价B树的结构约束。^[inferred]
+这种等价性是理解红黑树插入/删除修复策略的关键框架——所有修复本质上都是在维护等价B树的结构约束，旋转与变色不是调参技巧，而是 234树 分裂/借调的几何投影。^[inferred]
+
+具体对应关系：插入时父与叔伯变黑、祖父变红 = 4结点分裂后中间元素提升；删除时"兄弟染红、父染黑" = 2结点向父兄借调。^[inferred]
 
 ## 插入操作（12种情况）
 
@@ -110,3 +123,4 @@ relationships:
 
 - [[summaries/red-black-tree-detail]] — 红黑树详解原文摘要
 - [[summaries/avl-redblack-btree-intro]] — AVL/红黑树/B树介绍原文摘要
+- [[summaries/234-tree-predecessor]] — 234树前传原文摘要（结点映射与分裂/借调规则的来源）

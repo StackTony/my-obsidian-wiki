@@ -2089,6 +2089,21 @@
       "note": "Source file replaced: 红黑树详解.md → 红黑树讲解.md (content updated)",
       "modified_at": "2026-07-20T15:48"
     },
+    "数据结构与算法/树/红黑树前传—234树.md": {
+      "ingested_at": "2026-12-11",
+      "size_bytes": 12145,
+      "content_hash": "sha256:44bf318b084786fe079333677afb0cee0fdb2fc16a236e6ba05556749643143c",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [
+        "summaries/234-tree-predecessor.md",
+        "concepts/234-tree.md"
+      ],
+      "pages_updated": [
+        "concepts/red-black-tree.md",
+        "concepts/b-tree-bplus-tree.md"
+      ]
+    },
     "AI 人工智能/AI Agent/RAG/高级RAG/SAG/SAG 核心思路介绍（利用SQL构建查询时的Hyperedge超边）.md": {
       "ingested_at": "2026-06-22",
       "size_bytes": 6614,

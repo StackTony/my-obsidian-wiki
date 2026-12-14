@@ -3,23 +3,25 @@ title: B树与B+树
 category: concepts
 tags: [数据结构, B树, B+树, 数据库索引, 磁盘IO]
 source_dir: 数据结构与算法/树
-source_files: [AVL树、红黑树以及B树介绍.md]
-summary: B树与B+树的多路搜索结构、B+树更适合数据库索引的两大原因、B树vsB+树关键差异
+source_files: [AVL树、红黑树以及B树介绍.md, 红黑树前传—234树.md]
+summary: B树与B+树的多路搜索结构、B+树更适合数据库索引的两大原因、B树vsB+树关键差异；含 234树 作为 4阶B树 的特例
 provenance:
   extracted: 0.75
   inferred: 0.20
   ambiguous: 0.05
-base_confidence: 0.70
+base_confidence: 0.72
 lifecycle: draft
 lifecycle_changed: 2026-06-11
 tier: supporting
 created: 2026-06-11
-updated: 2026-06-11
+updated: 2026-12-11
 relationships:
   - target: "[[concepts/red-black-tree]]"
     type: related_to
   - target: "[[concepts/binary-tree-basics]]"
     type: derived_from
+  - target: "[[concepts/234-tree]]"
+    type: related_to
 ---
 
 # B树与B+树
@@ -47,6 +49,12 @@ m阶B树的关键约束：
 6. 关键字有序：K[1] < K[2] < ... < K[m-1]
 7. 指针P[i]指向关键字范围(K[i-1], K[i])的子树
 8. 所有叶子节点位于同一层
+
+### 特例：234树 = 4阶B树
+
+[[concepts/234-tree]] 就是 m=4 的 B树：每个结点最多 3 个关键字、4 个子结点，最少 2 个子结点。它的价值在于提供了一个**结点只有三种形态**的极简模型——2结点、3结点、4结点——于是插入只有"升格/分裂"、删除只有"降格/借调"四种动作，可以穷举。红黑树正是这个极简模型的二叉表示。
+
+m阶B树的一般约束在 m=4 时落到：非根非叶结点子结点数 ∈ [2, 4]，关键字数 ∈ [1, 3]。
 
 **搜索**：从根节点二分查找，命中则结束，否则进入对应范围的子节点，重复直到叶子节点或指针为空。
 
@@ -77,3 +85,5 @@ B+树是B树的变体，关键差异：
 ## 来源
 
 - [[summaries/avl-redblack-btree-intro]] — AVL/红黑树/B树介绍原文摘要
+- [[summaries/234-tree-predecessor]] — 234树前传原文摘要（4阶B树特例的插入/删除规则）
+- [[concepts/234-tree]] — 234树 = 4阶B树 的完整结点模型

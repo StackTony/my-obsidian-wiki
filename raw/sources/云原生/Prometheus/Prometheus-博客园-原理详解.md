@@ -115,10 +115,6 @@ http_requests_total{status="404",method="GET"}
 
 > 上面提到了K-V存储，当然是使用了LevelDB的引擎，它的特点是顺序读写性能非常高，这是非常符合时间序列的存储的。
 
-官方资料
-
-> 链接： [https://pan.baidu.com/s/1NL0iGYf-7ReqqhUEyr9Oiw](https://pan.baidu.com/s/1NL0iGYf-7ReqqhUEyr9Oiw)  
-> 提取码：8888
 
 ### 3）Metric类型
 
